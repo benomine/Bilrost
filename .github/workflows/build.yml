@@ -11,14 +11,15 @@ env:
 
 jobs:
   build:
-    name: Build (Release, multi-target)
+    name: Build and pack (net10.0 + net11.0)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "10.0.x"
-          include-preview-version: true
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Restore
         run: dotnet restore Bifrost.slnx
       - name: Build

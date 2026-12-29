@@ -6,6 +6,7 @@ const isUserOrOrganizationSite = project === `${owner}.github.io`;
 const config = {
   title: "Bifrost",
   tagline: "Restartable, chunk-oriented batch processing for .NET",
+  favicon: "img/bifrost-icon.png",
   url: owner ? `https://${owner}.github.io` : "https://github.com",
   baseUrl: isUserOrOrganizationSite ? "/" : project ? `/${project}/` : "/",
   onBrokenLinks: "throw",
@@ -35,6 +36,10 @@ const config = {
       respectPrefersColorScheme: true,
     },
     navbar: {
+      logo: {
+        alt: "Bifrost logo",
+        src: "img/bifrost-logo.png",
+      },
       title: "Bifrost",
       items: [
         {

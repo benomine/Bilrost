@@ -14,8 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "10.0.x"
-          include-preview-version: true
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Build Release
         run: dotnet build Bifrost.slnx -c Release
       - name: Pack
@@ -23,8 +24,8 @@ jobs:
       - name: Publish to NuGet
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: dotnet nuget push "artifacts/nupkg/*.nupkg" --api-key "$env:NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "artifacts/nupkg/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" "artifacts/nupkg/*.nupkg" --title "${{ github.ref_name }} --notes-from-tag"
+        run: gh release create "$GITHUB_REF_NAME" "artifacts/nupkg/*.nupkg" --title "$GITHUB_REF_NAME" --notes-from-tag

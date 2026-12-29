@@ -1,46 +1,156 @@
 :root {
-  --ifm-color-primary: #216d72;
-  --ifm-color-primary-dark: #1e6267;
-  --ifm-color-primary-darker: #1c5d62;
-  --ifm-color-primary-darkest: #174c50;
-  --ifm-color-primary-light: #24787d;
-  --ifm-color-primary-lighter: #267d82;
-  --ifm-color-primary-lightest: #2b8e94;
-  --bifrost-ink: #143238;
-  --bifrost-mist: #e9f4f2;
+  --bifrost-nord-polar-night: #2e3440;
+  --bifrost-nord-polar-night-soft: #3b4252;
+  --bifrost-nord-snow-storm: #d8dee9;
+  --bifrost-nord-snow: #eceff4;
+  --bifrost-nord-frost: #8fbcbb;
+  --bifrost-nord-frost-rgb: 143 188 187;
+  --bifrost-nord-frost-bright: #88c0d0;
+  --bifrost-nord-frost-bright-rgb: 136 192 208;
+  --bifrost-nord-blue: #5e81ac;
+  --bifrost-nord-blue-rgb: 94 129 172;
+  --bifrost-nord-blue-light: #81a1c1;
+  --bifrost-nord-blue-light-rgb: 129 161 193;
+  --bifrost-nord-purple: #b48ead;
+  --bifrost-nord-purple-rgb: 180 142 173;
+  --bifrost-nord-yellow: #ebcb8b;
+  --bifrost-nord-yellow-rgb: 235 203 139;
+  --ifm-color-primary: #4c566a;
+  --ifm-color-primary-dark: #434c5e;
+  --ifm-color-primary-darker: #3b4252;
+  --ifm-color-primary-darkest: #2e3440;
+  --ifm-color-primary-light: #5d687d;
+  --ifm-color-primary-lighter: #6f7a8e;
+  --ifm-color-primary-lightest: #8390a3;
+  --ifm-background-color: var(--bifrost-nord-snow);
+  --ifm-background-surface-color: #e5e9f0;
+  --ifm-font-color-base: var(--bifrost-nord-polar-night);
+  --ifm-heading-color: var(--bifrost-nord-polar-night);
+  --ifm-card-background-color: #fff;
+  --ifm-navbar-background-color: var(--bifrost-nord-polar-night);
+  --ifm-navbar-link-color: var(--bifrost-nord-snow-storm);
+  --ifm-navbar-link-hover-color: var(--bifrost-nord-frost-bright);
+  --ifm-navbar-shadow: 0 1px 0 var(--bifrost-nord-polar-night-soft);
+  --ifm-footer-background-color: var(--bifrost-nord-polar-night-soft);
+  --bifrost-ink: var(--bifrost-nord-polar-night);
+  --bifrost-sidebar-rail: var(--bifrost-nord-snow-storm);
+  --bifrost-rune-marker: var(--bifrost-nord-blue);
 }
 
 [data-theme="dark"] {
-  --ifm-color-primary: #70c4bd;
-  --ifm-color-primary-dark: #56b9b1;
-  --ifm-color-primary-darker: #49b3aa;
-  --ifm-color-primary-darkest: #319c93;
-  --ifm-color-primary-light: #8ad0c9;
-  --ifm-color-primary-lighter: #97d6d0;
-  --ifm-color-primary-lightest: #bce6e2;
-  --bifrost-ink: #e9f4f2;
-  --bifrost-mist: #1c3235;
+  --ifm-color-primary: var(--bifrost-nord-frost-bright);
+  --ifm-color-primary-dark: #79b4c3;
+  --ifm-color-primary-darker: #6da9b8;
+  --ifm-color-primary-darkest: #5c95a4;
+  --ifm-color-primary-light: #9acbd8;
+  --ifm-color-primary-lighter: #acd5df;
+  --ifm-color-primary-lightest: #c4e1e8;
+  --ifm-background-color: var(--bifrost-nord-polar-night);
+  --ifm-background-surface-color: var(--bifrost-nord-polar-night-soft);
+  --ifm-font-color-base: var(--bifrost-nord-snow-storm);
+  --ifm-heading-color: var(--bifrost-nord-snow);
+  --ifm-card-background-color: var(--bifrost-nord-polar-night-soft);
+  --ifm-navbar-background-color: var(--bifrost-nord-polar-night);
+  --ifm-navbar-link-color: var(--bifrost-nord-snow-storm);
+  --ifm-navbar-link-hover-color: var(--bifrost-nord-frost-bright);
+  --ifm-navbar-shadow: 0 1px 0 var(--bifrost-nord-polar-night-soft);
+  --ifm-footer-background-color: var(--bifrost-nord-polar-night-soft);
+  --bifrost-ink: var(--bifrost-nord-snow);
+  --bifrost-sidebar-rail: #4c566a;
+  --bifrost-rune-marker: var(--bifrost-nord-frost-bright);
+}
+
+[data-theme="dark"] .button--primary {
+  color: var(--bifrost-nord-polar-night);
 }
 
 .bifrostHero {
-  background:
-    radial-gradient(ellipse at 82% 18%, rgb(91 183 166 / 32%), transparent 34%),
-    linear-gradient(125deg, #102d35 0%, #174c53 60%, #216d72 100%);
-  color: #fff;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(
+    125deg,
+    var(--bifrost-nord-polar-night) 0%,
+    var(--bifrost-nord-polar-night-soft) 62%,
+    #434c5e 100%
+  );
+  color: var(--bifrost-nord-snow);
   padding: 6rem 0;
   text-align: left;
 }
 
+.bifrostHero::before {
+  background:
+    radial-gradient(
+      ellipse at 62% 34%,
+      rgb(var(--bifrost-nord-frost-rgb) / 46%),
+      transparent 36%
+    ),
+    radial-gradient(
+      ellipse at 79% 38%,
+      rgb(var(--bifrost-nord-frost-bright-rgb) / 38%),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 91% 31%,
+      rgb(var(--bifrost-nord-blue-light-rgb) / 28%),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 78% 53%,
+      rgb(var(--bifrost-nord-blue-rgb) / 16%),
+      transparent 43%
+    ),
+    radial-gradient(
+      ellipse at 69% 63%,
+      rgb(var(--bifrost-nord-purple-rgb) / 18%),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 86% 72%,
+      rgb(var(--bifrost-nord-yellow-rgb) / 14%),
+      transparent 38%
+    ),
+    linear-gradient(
+      112deg,
+      transparent 8%,
+      rgb(var(--bifrost-nord-frost-rgb) / 7%) 25%,
+      rgb(var(--bifrost-nord-frost-bright-rgb) / 24%) 43%,
+      rgb(var(--bifrost-nord-blue-light-rgb) / 12%) 58%,
+      transparent 76%
+    );
+  content: "";
+  filter: blur(28px);
+  inset: -22% -8% -32% 26%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.bifrostHero .container {
+  position: relative;
+}
+
 .bifrostHero .hero__subtitle {
-  color: rgb(255 255 255 / 84%);
+  color: rgb(236 239 244 / 84%);
   max-width: 42rem;
 }
 
 .bifrostEyebrow {
-  color: #9de0cf;
+  color: var(--bifrost-nord-frost);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.14em;
+}
+
+.bifrostHero .button--outline.button--primary {
+  border-color: var(--bifrost-nord-frost-bright);
+  color: var(--bifrost-nord-frost-bright);
+}
+
+.bifrostHero .button--outline.button--primary:hover {
+  background: rgb(var(--bifrost-nord-frost-bright-rgb) / 12%);
 }
 
 .bifrostHeroActions {
@@ -67,9 +177,107 @@
   min-height: 5rem;
 }
 
+.navbar__logo {
+  height: 2.5rem;
+}
+
+.navbar__brand {
+  margin-right: 2rem;
+}
+
+.navbar__title {
+  color: var(--bifrost-nord-snow);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.navbar__item {
+  padding-inline: 1rem;
+}
+
+.navbar__link {
+  position: relative;
+}
+
+.navbar__link:hover,
+.navbar__link--active {
+  color: var(--bifrost-nord-frost-bright);
+}
+
+.navbar__link--active::after {
+  background-color: var(--bifrost-nord-frost-bright);
+  border-radius: 999px;
+  bottom: calc(-1 * var(--ifm-navbar-item-padding-vertical));
+  content: "";
+  height: 2px;
+  left: calc(-1 * var(--ifm-navbar-item-padding-horizontal));
+  position: absolute;
+  right: calc(-1 * var(--ifm-navbar-item-padding-horizontal));
+}
+
+.bifrostReadingProgress {
+  background: linear-gradient(
+    90deg,
+    var(--bifrost-nord-frost),
+    var(--bifrost-nord-frost-bright)
+  );
+  height: 3px;
+  left: 0;
+  pointer-events: none;
+  position: fixed;
+  right: 0;
+  top: var(--ifm-navbar-height);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  z-index: calc(var(--ifm-z-index-fixed) + 1);
+}
+
+.theme-doc-sidebar-container .menu__list .menu__list {
+  border-inline-start: 1px solid var(--bifrost-sidebar-rail);
+  margin-inline-start: 0.5rem;
+  padding-inline-start: var(--ifm-menu-link-padding-horizontal);
+}
+
+.theme-doc-sidebar-container
+  .menu__list
+  .menu__list
+  > .menu__list-item
+  > .menu__link--active:not(.menu__link--sublist) {
+  position: relative;
+}
+
+.theme-doc-sidebar-container
+  .menu__list
+  .menu__list
+  > .menu__list-item
+  > .menu__link--active:not(.menu__link--sublist)::before {
+  color: var(--bifrost-rune-marker);
+  content: "ᛒ";
+  font-family: "Segoe UI Symbol", "Noto Sans Runic", "Noto Sans Symbols 2", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  left: calc(-1 * (var(--ifm-menu-link-padding-horizontal) + 0.5rem + 1px));
+  line-height: 1;
+  position: absolute;
+  text-align: center;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+}
+
 @media (max-width: 600px) {
+  .navbar__brand {
+    margin-right: 1.25rem;
+  }
+
   .bifrostHero {
     padding: 4rem 0;
+  }
+
+  .bifrostHero::before {
+    inset: -16% -34% -22% 10%;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 20%);
   }
 
   .bifrostFeatureCard {

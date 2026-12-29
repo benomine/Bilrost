@@ -16,6 +16,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Authors>Bifrost</Authors>
     <Product>Bifrost</Product>
+    <PackageIcon>bifrost-icon.png</PackageIcon>
     <Version>1.0.0</Version>
     <RepositoryType>git</RepositoryType>
     <DebugType>portable</DebugType>
@@ -23,6 +24,10 @@
     <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
     <UseArtifactsOutput>true</UseArtifactsOutput>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)assets/bifrost-icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
   <!-- Performance baseline: batch jobs are throughput-bound, so the release
        pipeline is tuned for sustained bulk workloads. -->

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>Bifrost.Aspire.Hosting</RootNamespace>
     <PackageId>Bifrost.Aspire.Hosting</PackageId>
     <Description>Aspire AppHost extensions for Bifrost: batch-aware SQL Server / PostgreSQL / SQLite resources with schema auto-initialisation and job worker projects.</Description>

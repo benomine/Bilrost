@@ -1,5 +1,9 @@
 # Bifrost
 
+<p align="center">
+  <img src="assets/bifrost-icon.png" alt="Bifrost logo" width="144" />
+</p>
+
 A **Spring Batch–style batch framework for .NET**, built for `net10.0` and `net11.0` (SDK 11.0.101).
 Job/step execution with persistent metadata, restartability, chunk-oriented processing, retry/skip
 policies, listeners, first-class telemetry, and out-of-the-box persistence for **MSSQL**, **PostgreSQL**,

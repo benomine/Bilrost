@@ -8,22 +8,31 @@ on:
 
 jobs:
   unit:
-    name: Unit tests (TUnit + MTP)
+    name: Unit tests (${{ matrix.tfm }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tfm: [net10.0, net11.0]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "10.0.x"
-          include-preview-version: true
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Build test project
-        run: dotnet build tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release
+        run: dotnet build tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release -f ${{ matrix.tfm }}
       - name: Run unit tests (MTP)
-        run: dotnet test tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release --no-build
+        run: dotnet test tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release -f ${{ matrix.tfm }} --no-build
 
   integration:
-    name: Integration tests (MSSQL + Postgres + SQLite)
+    name: Integration tests (${{ matrix.tfm }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tfm: [net10.0, net11.0]
     services:
       postgres:
         image: postgres:17
@@ -45,7 +54,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "10.0.x"
-          include-preview-version: true
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Run integration tests against live engines
-        run: dotnet test tests/Bifrost.Integration.Tests/Bifrost.Integration.Tests.csproj -c Release
+        run: dotnet test tests/Bifrost.Integration.Tests/Bifrost.Integration.Tests.csproj -c Release -f ${{ matrix.tfm }}
