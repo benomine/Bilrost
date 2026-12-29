@@ -1,0 +1,14 @@
+bin/
+obj/
+.artifacts/
+artifacts/
+*.nupkg
+*.user
+.vs/
+TestResults/
+*.binlog
+coverage*.xml
+.probe*/
+*.log
+.idea/
+*.testid

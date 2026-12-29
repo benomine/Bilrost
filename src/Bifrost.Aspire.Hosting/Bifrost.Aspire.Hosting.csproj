@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Bifrost.Aspire.Hosting</RootNamespace>
+    <PackageId>Bifrost.Aspire.Hosting</PackageId>
+    <Description>Aspire AppHost extensions for Bifrost: batch-aware SQL Server / PostgreSQL / SQLite resources with schema auto-initialisation and job worker projects.</Description>
+    <IsAspireHost>false</IsAspireHost>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bifrost.Data\Bifrost.Data.csproj" />
+    <ProjectReference Include="..\Bifrost.Data.SqlServer\Bifrost.Data.SqlServer.csproj" />
+    <ProjectReference Include="..\Bifrost.Data.Postgres\Bifrost.Data.Postgres.csproj" />
+    <ProjectReference Include="..\Bifrost.Data.Sqlite\Bifrost.Data.Sqlite.csproj" />
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.SqlServer" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.MySql" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>Bifrost.Csv</RootNamespace>
+    <Description>CSV item reader/writer for Bifrost, built on Sep (span-native CSV engine).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Bifrost/Bifrost.csproj" />
+    <ProjectReference Include="../Bifrost.Extensions.DependencyInjection/Bifrost.Extensions.DependencyInjection.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Sep" />
+  </ItemGroup>
+</Project>

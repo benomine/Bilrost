@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>Bifrost.Data</RootNamespace>
+    <PackageId>Bifrost.Data</PackageId>
+    <Description>Dialect-neutral relational job repository, schema DDL, connection factory, Span-friendly execution-context serialization. Providers: SqlServer, Postgres, Sqlite.</Description>
+    <PackageTags>batch;job-repository;sqlserver;postgres;sqlite</PackageTags>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Bifrost/Bifrost.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+</Project>

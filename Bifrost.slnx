@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bifrost/Bifrost.csproj" />
+    <Project Path="src/Bifrost.Extensions.DependencyInjection/Bifrost.Extensions.DependencyInjection.csproj" />
+    <Project Path="src/Bifrost.Data/Bifrost.Data.csproj" />
+    <Project Path="src/Bifrost.Data.SqlServer/Bifrost.Data.SqlServer.csproj" />
+    <Project Path="src/Bifrost.Data.Postgres/Bifrost.Data.Postgres.csproj" />
+    <Project Path="src/Bifrost.Data.Sqlite/Bifrost.Data.Sqlite.csproj" />
+    <Project Path="src/Bifrost.Data.MySql/Bifrost.Data.MySql.csproj" />
+    <Project Path="src/Bifrost.Csv/Bifrost.Csv.csproj" />
+    <Project Path="src/Bifrost.Excel/Bifrost.Excel.csproj" />
+    <Project Path="src/Bifrost.FixedWidth/Bifrost.FixedWidth.csproj" />
+    <Project Path="src/Bifrost.Telemetry/Bifrost.Telemetry.csproj" />
+    <Project Path="src/Bifrost.Aspire/Bifrost.Aspire.csproj" />
+    <Project Path="src/Bifrost.Aspire.Hosting/Bifrost.Aspire.Hosting.csproj" />
+    <Project Path="src/Bifrost.Testing/Bifrost.Testing.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj" />
+    <Project Path="tests/Bifrost.Integration.Tests/Bifrost.Integration.Tests.csproj" />
+  </Folder>
+  <!-- Samples (worker + Aspire AppHost/service) are deferred: the csproj stubs under
+       samples/ have no entry point yet, so they stay out of the solution build. -->
+</Solution>

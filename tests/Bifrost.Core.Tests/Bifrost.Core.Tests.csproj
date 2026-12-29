@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Bifrost.Core.Tests</RootNamespace>
+    <!-- Unit tests use no SqlClient, so the invariant-mode perf setting is safe here. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- MTP mode: tests run as a console application (OutputType Exe via Directory.Build.props). -->
+    <TestingPlatformReportFormat>junit</TestingPlatformReportFormat>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bifrost\Bifrost.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Data.Sqlite\Bifrost.Data.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Testing\Bifrost.Testing.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Platform.MSBuild" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
+  </ItemGroup>
+
+</Project>

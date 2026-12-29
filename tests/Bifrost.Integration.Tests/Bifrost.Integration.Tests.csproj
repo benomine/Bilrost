@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Bifrost.Integration.Tests</RootNamespace>
+    <TestingPlatformReportFormat>junit</TestingPlatformReportFormat>
+    <!-- Integration tests need a running container engine (Podman / Docker). -->
+    <DefineConstants>$(DefineConstants);INTEGRATION_TESTS</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bifrost\Bifrost.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Data\Bifrost.Data.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Data.SqlServer\Bifrost.Data.SqlServer.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Data.Postgres\Bifrost.Data.Postgres.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Data.Sqlite\Bifrost.Data.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Extensions.DependencyInjection\Bifrost.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Testing\Bifrost.Testing.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Platform.MSBuild" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+</Project>
