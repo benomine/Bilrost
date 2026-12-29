@@ -124,11 +124,13 @@ public sealed class SepCsvReader<T> : IItemReader<T>, IAsyncDisposable
     private Outcome MapRow(SepReader sepReader, out T? item)
     {
         var row = sepReader.Current;
-        int lineFrom = row.LineNumberFrom;
         int lineTo = row.LineNumberToExcl;
         item = default;
 
-        if (lineFrom <= _resumeToLine)
+        // The cursor holds the exclusive end line of the last consumed row. A row is skipped
+        // only when it was fully consumed, so a row starting exactly at the cursor is mapped:
+        // comparing the start line would drop the row right after the checkpoint.
+        if (lineTo <= _resumeToLine)
         {
             return Outcome.Skip;
         }

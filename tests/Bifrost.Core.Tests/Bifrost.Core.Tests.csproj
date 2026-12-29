@@ -20,6 +20,10 @@
     <ProjectReference Include="..\..\src\Bifrost.Data.MySql\Bifrost.Data.MySql.csproj" />
     <ProjectReference Include="..\..\src\Bifrost.Extensions.DependencyInjection\Bifrost.Extensions.DependencyInjection.csproj" />
     <ProjectReference Include="..\..\src\Bifrost.Testing\Bifrost.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Csv\Bifrost.Csv.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Excel\Bifrost.Excel.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.FixedWidth\Bifrost.FixedWidth.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Telemetry\Bifrost.Telemetry.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
