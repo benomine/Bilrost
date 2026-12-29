@@ -87,7 +87,9 @@ public sealed class MiniExcelItemReader<T> : IItemReader<T>, IAsyncDisposable
         if (context.Contains(RowCursorKey))
         {
             _resumeToRow = context.GetAsLong(RowCursorKey);
-            _consumedRows = _resumeToRow;
+            // Le curseur est un nombre de lignes à rejouer : le compteur repart de 0,
+            // sinon la première ligne reluée serait comptée comme déjà consommée.
+            _consumedRows = 0;
             ResetSource();
         }
     }
@@ -103,13 +105,15 @@ public sealed class MiniExcelItemReader<T> : IItemReader<T>, IAsyncDisposable
     private Outcome MapRow(out T? item)
     {
         var row = (IDictionary<string, object?>)_enumerator!.Current;
-        _consumedRows++;
         item = default;
 
-        if (_consumedRows <= _resumeToRow)
+        if (_consumedRows < _resumeToRow)
         {
+            _consumedRows++;
             return Outcome.Skip;
         }
+
+        _consumedRows++;
 
         if (_skipRemaining > 0)
         {

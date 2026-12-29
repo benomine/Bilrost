@@ -17,12 +17,15 @@ public sealed class MiniExcelReaderOptions
 /// </summary>
 public sealed class MiniExcelWriterOptions
 {
-    /// <summary>When true, the first chunk creates the sheet (<c>SaveAsAsync</c>).</summary>
+    /// <summary>When true, the first chunk creates the sheet (<c>SaveAsAsync</c>). When false, the writer only appends to an existing sheet.</summary>
     public bool CreateSheet { get; init; } = true;
 
-    /// <summary>When true, appended chunks overwrite the existing sheet (<c>InsertAsync</c>).</summary>
+    /// <summary>
+    /// Reserved for the append path: MiniExcel throws "Sheet already exists" when the sheet is
+    /// present and this flag is false. The writer rewrites the sheet, so this flag has no effect.
+    /// </summary>
     public bool Overwrite { get; init; }
 
-    /// <summary>Emitted with the first chunk; appended chunks do not repeat the header.</summary>
+    /// <summary>Emitted as the first row of every sheet rewrite.</summary>
     public bool WriteHeader { get; init; } = true;
 }
