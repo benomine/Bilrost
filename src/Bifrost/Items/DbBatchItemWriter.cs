@@ -89,6 +89,12 @@ public sealed class DbBatchItemWriter<T> : IItemWriter<T>, IDisposable, IAsyncDi
         await _transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         _transaction.Dispose();
         _transaction = _transactional && _connection is not null ? _connection.BeginTransaction() : null;
+        if (_command is not null)
+        {
+            // La commande réutilisée d'un chunk à l'autre doit pointer sur la nouvelle
+            // transaction, sinon l'exécution échoue côté provider.
+            _command.Transaction = _transaction;
+        }
     }
 
     private async ValueTask EnsureOpenAsync(CancellationToken cancellationToken)

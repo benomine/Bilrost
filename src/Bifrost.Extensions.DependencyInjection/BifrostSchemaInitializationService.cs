@@ -1,4 +1,5 @@
 using Bifrost.Data;
+
 using Microsoft.Extensions.Hosting;
 
 namespace Bifrost.Extensions.DependencyInjection;

@@ -1,4 +1,5 @@
 using Bifrost;
+
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bifrost.Data.MySql;

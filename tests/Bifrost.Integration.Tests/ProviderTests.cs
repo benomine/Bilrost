@@ -1,4 +1,5 @@
 using Bifrost.Testing;
+
 using TUnit.Core;
 
 namespace Bifrost.Integration.Tests;

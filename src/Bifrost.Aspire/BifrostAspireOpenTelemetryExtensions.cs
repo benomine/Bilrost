@@ -1,4 +1,5 @@
 using Bifrost.Telemetry;
+
 using OpenTelemetry;
 
 namespace Bifrost.Aspire;

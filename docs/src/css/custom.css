@@ -1,0 +1,78 @@
+:root {
+  --ifm-color-primary: #216d72;
+  --ifm-color-primary-dark: #1e6267;
+  --ifm-color-primary-darker: #1c5d62;
+  --ifm-color-primary-darkest: #174c50;
+  --ifm-color-primary-light: #24787d;
+  --ifm-color-primary-lighter: #267d82;
+  --ifm-color-primary-lightest: #2b8e94;
+  --bifrost-ink: #143238;
+  --bifrost-mist: #e9f4f2;
+}
+
+[data-theme="dark"] {
+  --ifm-color-primary: #70c4bd;
+  --ifm-color-primary-dark: #56b9b1;
+  --ifm-color-primary-darker: #49b3aa;
+  --ifm-color-primary-darkest: #319c93;
+  --ifm-color-primary-light: #8ad0c9;
+  --ifm-color-primary-lighter: #97d6d0;
+  --ifm-color-primary-lightest: #bce6e2;
+  --bifrost-ink: #e9f4f2;
+  --bifrost-mist: #1c3235;
+}
+
+.bifrostHero {
+  background:
+    radial-gradient(ellipse at 82% 18%, rgb(91 183 166 / 32%), transparent 34%),
+    linear-gradient(125deg, #102d35 0%, #174c53 60%, #216d72 100%);
+  color: #fff;
+  padding: 6rem 0;
+  text-align: left;
+}
+
+.bifrostHero .hero__subtitle {
+  color: rgb(255 255 255 / 84%);
+  max-width: 42rem;
+}
+
+.bifrostEyebrow {
+  color: #9de0cf;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.bifrostHeroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.bifrostFeatureCard {
+  background: var(--ifm-card-background-color);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 0.75rem;
+  height: 100%;
+  padding: 1.5rem;
+}
+
+.bifrostFeatureCard h2 {
+  color: var(--bifrost-ink);
+  font-size: 1.25rem;
+}
+
+.bifrostFeatureCard p {
+  min-height: 5rem;
+}
+
+@media (max-width: 600px) {
+  .bifrostHero {
+    padding: 4rem 0;
+  }
+
+  .bifrostFeatureCard {
+    margin-bottom: 1rem;
+  }
+}

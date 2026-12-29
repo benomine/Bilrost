@@ -122,7 +122,7 @@ public sealed class FlatFileItemReader<T> : IItemReader<T>, IDisposable, IAsyncD
         if (context.Contains(LineCursorKey))
         {
             _resumeToLine = context.GetAsLong(LineCursorKey);
-            _consumedLines = _resumeToLine;
+            _consumedLines = 0;
         }
     }
 
@@ -150,6 +150,12 @@ public sealed class FlatFileItemReader<T> : IItemReader<T>, IDisposable, IAsyncD
 
         if (_consumedLines <= _resumeToLine)
         {
+            // Replay: the skipped lines are physical lines already read, header lines included.
+            if (_headerRemaining > 0)
+            {
+                _headerRemaining--;
+            }
+
             return Outcome.Skip;
         }
 
