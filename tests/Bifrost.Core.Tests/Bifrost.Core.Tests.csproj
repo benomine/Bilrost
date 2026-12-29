@@ -24,7 +24,9 @@
     <ProjectReference Include="..\..\src\Bifrost.Excel\Bifrost.Excel.csproj" />
     <ProjectReference Include="..\..\src\Bifrost.FixedWidth\Bifrost.FixedWidth.csproj" />
     <ProjectReference Include="..\..\src\Bifrost.Telemetry\Bifrost.Telemetry.csproj" />
+    <ProjectReference Include="..\..\src\Bifrost.Aspire\Bifrost.Aspire.csproj" />
     <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
