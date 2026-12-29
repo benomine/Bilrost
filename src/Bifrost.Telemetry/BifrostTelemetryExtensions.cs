@@ -19,6 +19,9 @@ public static class BifrostTelemetryExtensions
         this IServiceCollection services, Action<BifrostTelemetryConfiguration>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);
+        // Register the options so that AddBifrostTelemetry() without a configure action
+        // still resolves BifrostTelemetryListener with the default names.
+        services.AddOptions<BifrostTelemetryConfiguration>();
         if (configure is not null)
         {
             services.Configure(configure);
