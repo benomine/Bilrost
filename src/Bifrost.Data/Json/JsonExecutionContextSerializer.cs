@@ -44,6 +44,12 @@ public sealed class JsonExecutionContextSerializer : IExecutionContextSerializer
     private static ExecutionContext? ReadFrom(ReadOnlySpan<byte> utf8Json)
     {
         var reader = new Utf8JsonReader(utf8Json);
+        // Le converter attend un reader déjà avancé sur le StartArray, comme dans JsonSerializer.
+        if (!reader.Read())
+        {
+            return null;
+        }
+
         return Converter.Read(ref reader, typeof(ExecutionContext), Options);
     }
 
