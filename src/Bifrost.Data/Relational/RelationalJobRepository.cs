@@ -84,8 +84,8 @@ public sealed class RelationalJobRepository : IJobRepository, IJobExplorer
         _options = options ?? new RelationalJobRepositoryOptions();
         _maxContextBytes = Math.Min(_options.MaxContextBytes, _dialect.MaxContextBytes);
         _useSequences = _dialect.IdentityStrategy == IdentityStrategy.Sequence;
-        _jobSequenceSql = relational.NextIdSql(BatchTables.JobSequence);
-        _stepSequenceSql = relational.NextIdSql(BatchTables.StepSequence);
+        _jobSequenceSql = relational.NextIdSql(BifrostTables.JobSequence);
+        _stepSequenceSql = relational.NextIdSql(BifrostTables.StepSequence);
 
         _sql = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -126,36 +126,36 @@ public sealed class RelationalJobRepository : IJobRepository, IJobExplorer
         // Statement key -> (table, operation) for the bifrost.db.execute activity and metrics.
         _statementInfo = new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
-            [InsertInstance] = (BatchTables.JobInstance, "insert"),
-            [InsertInstanceReturning] = (BatchTables.JobInstance, "insert"),
-            [SelectInstance] = (BatchTables.JobInstance, "read"),
-            [SelectInstanceById] = (BatchTables.JobInstance, "read"),
-            [SelectJobInstancesPage] = (BatchTables.JobInstance, "read"),
-            [SelectJobInstanceCount] = (BatchTables.JobInstance, "read"),
-            [SelectJobExecution] = (BatchTables.JobExecution, "read"),
-            [InsertJobExecution] = (BatchTables.JobExecution, "insert"),
-            [InsertJobExecutionReturning] = (BatchTables.JobExecution, "insert"),
-            [UpdateJobExecution] = (BatchTables.JobExecution, "update"),
-            [SelectLatestJobExecution] = (BatchTables.JobExecution, "read"),
-            [SelectJobExecutionsForInstance] = (BatchTables.JobExecution, "read"),
-            [SelectLastStepExecutionBefore] = (BatchTables.StepExecution, "read"),
-            [SelectJobComplete] = (BatchTables.JobExecution, "read"),
-            [SelectJobRunning] = (BatchTables.JobExecution, "read"),
-            [InsertJobParams] = (BatchTables.JobExecutionParams, "insert"),
-            [SelectJobParams] = (BatchTables.JobExecutionParams, "read"),
-            [InsertJobContext] = (BatchTables.JobExecutionContext, "insert"),
-            [UpdateJobContext] = (BatchTables.JobExecutionContext, "update"),
-            [SelectJobContext] = (BatchTables.JobExecutionContext, "read"),
-            [InsertStepExecution] = (BatchTables.StepExecution, "insert"),
-            [InsertStepExecutionReturning] = (BatchTables.StepExecution, "insert"),
-            [UpdateStepExecution] = (BatchTables.StepExecution, "update"),
-            [SelectStepExecutions] = (BatchTables.StepExecution, "read"),
-            [SelectStepExecutionById] = (BatchTables.StepExecution, "read"),
-            [SelectLastStepExecutions] = (BatchTables.StepExecution, "read"),
-            [SelectStepStatus] = (BatchTables.StepExecution, "read"),
-            [InsertStepContext] = (BatchTables.StepExecutionContext, "insert"),
-            [UpdateStepContext] = (BatchTables.StepExecutionContext, "update"),
-            [SelectStepContext] = (BatchTables.StepExecutionContext, "read"),
+            [InsertInstance] = (BifrostTables.JobInstance, "insert"),
+            [InsertInstanceReturning] = (BifrostTables.JobInstance, "insert"),
+            [SelectInstance] = (BifrostTables.JobInstance, "read"),
+            [SelectInstanceById] = (BifrostTables.JobInstance, "read"),
+            [SelectJobInstancesPage] = (BifrostTables.JobInstance, "read"),
+            [SelectJobInstanceCount] = (BifrostTables.JobInstance, "read"),
+            [SelectJobExecution] = (BifrostTables.JobExecution, "read"),
+            [InsertJobExecution] = (BifrostTables.JobExecution, "insert"),
+            [InsertJobExecutionReturning] = (BifrostTables.JobExecution, "insert"),
+            [UpdateJobExecution] = (BifrostTables.JobExecution, "update"),
+            [SelectLatestJobExecution] = (BifrostTables.JobExecution, "read"),
+            [SelectJobExecutionsForInstance] = (BifrostTables.JobExecution, "read"),
+            [SelectLastStepExecutionBefore] = (BifrostTables.StepExecution, "read"),
+            [SelectJobComplete] = (BifrostTables.JobExecution, "read"),
+            [SelectJobRunning] = (BifrostTables.JobExecution, "read"),
+            [InsertJobParams] = (BifrostTables.JobExecutionParams, "insert"),
+            [SelectJobParams] = (BifrostTables.JobExecutionParams, "read"),
+            [InsertJobContext] = (BifrostTables.JobExecutionContext, "insert"),
+            [UpdateJobContext] = (BifrostTables.JobExecutionContext, "update"),
+            [SelectJobContext] = (BifrostTables.JobExecutionContext, "read"),
+            [InsertStepExecution] = (BifrostTables.StepExecution, "insert"),
+            [InsertStepExecutionReturning] = (BifrostTables.StepExecution, "insert"),
+            [UpdateStepExecution] = (BifrostTables.StepExecution, "update"),
+            [SelectStepExecutions] = (BifrostTables.StepExecution, "read"),
+            [SelectStepExecutionById] = (BifrostTables.StepExecution, "read"),
+            [SelectLastStepExecutions] = (BifrostTables.StepExecution, "read"),
+            [SelectStepStatus] = (BifrostTables.StepExecution, "read"),
+            [InsertStepContext] = (BifrostTables.StepExecutionContext, "insert"),
+            [UpdateStepContext] = (BifrostTables.StepExecutionContext, "update"),
+            [SelectStepContext] = (BifrostTables.StepExecutionContext, "read"),
         };
     }
 
@@ -173,7 +173,7 @@ public sealed class RelationalJobRepository : IJobRepository, IJobExplorer
             if (instance is null)
             {
                 var instanceId = _useSequences
-                    ? Scalar(connection, _jobSequenceSql, BatchTables.JobSequence, "next")
+                    ? Scalar(connection, _jobSequenceSql, BifrostTables.JobSequence, "next")
                     : InsertReturningId(connection, InsertInstanceReturning, (slot, state) =>
                     {
                         SetString(slot.Parameters[0], state.jobName);
@@ -195,7 +195,7 @@ public sealed class RelationalJobRepository : IJobRepository, IJobExplorer
             }
 
             var executionId = _useSequences
-                ? Scalar(connection, _jobSequenceSql, BatchTables.JobSequence, "next")
+                ? Scalar(connection, _jobSequenceSql, BifrostTables.JobSequence, "next")
                 : InsertReturningId(connection, InsertJobExecutionReturning, (slot, state) =>
                 {
                     SetLong(slot.Parameters[0], state.instanceId);
@@ -254,7 +254,7 @@ public sealed class RelationalJobRepository : IJobRepository, IJobExplorer
             var step = jobExecution.CreateStepExecution(configuration);
             var started = DateTimeOffset.UtcNow;
             var id = _useSequences
-                ? Scalar(connection, _stepSequenceSql, BatchTables.StepSequence, "next")
+                ? Scalar(connection, _stepSequenceSql, BifrostTables.StepSequence, "next")
                 : InsertReturningId(connection, InsertStepExecutionReturning, (slot, state) =>
                 {
                     SetLong(slot.Parameters[0], state.jobExecutionId);
@@ -927,17 +927,17 @@ public sealed class RelationalJobRepository : IJobRepository, IJobExplorer
             SetString(slot.Parameters[1], parameter.Name);
             SetString(slot.Parameters[2], TypeCode(parameter.Type));
             SetString(slot.Parameters[3], FormatValue(parameter));
-            SetString(slot.Parameters[4], parameter.Identifying ? BatchTables.IdentifyingYes : BatchTables.IdentifyingNo);
+            SetString(slot.Parameters[4], parameter.Identifying ? BifrostTables.IdentifyingYes : BifrostTables.IdentifyingNo);
             Execute(slot, InsertJobParams);
         }
     }
 
     private static string TypeCode(JobParameterType type) => type switch
     {
-        JobParameterType.Long => BatchTables.TypeLong,
-        JobParameterType.Double => BatchTables.TypeDouble,
-        JobParameterType.Date => BatchTables.TypeDate,
-        _ => BatchTables.TypeString,
+        JobParameterType.Long => BifrostTables.TypeLong,
+        JobParameterType.Double => BifrostTables.TypeDouble,
+        JobParameterType.Date => BifrostTables.TypeDate,
+        _ => BifrostTables.TypeString,
     };
 
     private static string? FormatValue(JobParameter parameter) => parameter.Value switch
@@ -963,7 +963,7 @@ public sealed class RelationalJobRepository : IJobRepository, IJobExplorer
                 var name = reader.GetString(0);
                 var type = reader.GetString(1);
                 var raw = reader.IsDBNull(2) ? null : reader.GetString(2);
-                var identifying = reader.GetString(3) == BatchTables.IdentifyingYes;
+                var identifying = reader.GetString(3) == BifrostTables.IdentifyingYes;
                 list.Add(DecodeParameter(name, type, raw, identifying));
             }
 
@@ -979,9 +979,9 @@ public sealed class RelationalJobRepository : IJobRepository, IJobExplorer
     {
         return type switch
         {
-            BatchTables.TypeLong => new JobParameter(name, raw is null ? 0L : long.Parse(raw, CultureInfo.InvariantCulture), JobParameterType.Long, identifying),
-            BatchTables.TypeDouble => new JobParameter(name, raw is null ? 0d : double.Parse(raw, CultureInfo.InvariantCulture), JobParameterType.Double, identifying),
-            BatchTables.TypeDate => new JobParameter(name, raw is null ? default : DateTime.Parse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind), JobParameterType.Date, identifying),
+            BifrostTables.TypeLong => new JobParameter(name, raw is null ? 0L : long.Parse(raw, CultureInfo.InvariantCulture), JobParameterType.Long, identifying),
+            BifrostTables.TypeDouble => new JobParameter(name, raw is null ? 0d : double.Parse(raw, CultureInfo.InvariantCulture), JobParameterType.Double, identifying),
+            BifrostTables.TypeDate => new JobParameter(name, raw is null ? default : DateTime.Parse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind), JobParameterType.Date, identifying),
             _ => new JobParameter(name, raw ?? string.Empty, JobParameterType.String, identifying),
         };
     }

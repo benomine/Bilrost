@@ -12,7 +12,7 @@ Select one provider package and configure it through the Bifrost builder:
 builder.Services.AddBifrost(options => options
     .UsePostgres(
         builder.Configuration.GetConnectionString("batch"),
-        schemaName: "batch")
+        schemaName: "bifrost")
     .EnsureSchemaOnStartup()
     .AddJob<ImportJob>());
 ```
@@ -21,9 +21,13 @@ builder.Services.AddBifrost(options => options
 production, ensure the application's database identity has the permissions required by your chosen
 schema-management strategy.
 
-The schema name is `batch` by default. SQL Server and PostgreSQL use a database schema; MySQL and
-MariaDB qualify tables with a schema/table prefix. SQLite stores its metadata in a SQLite database
-file. See [providers](../reference/packages.md#database-providers) for details.
+The schema name is `bifrost` by default. SQL Server and PostgreSQL use a database schema; MySQL,
+MariaDB, and SQLite use a table-name prefix. See
+[providers](../reference/packages.md#database-providers) for details.
+
+If deployments create database objects through migrations instead of Bifrost's startup initializer,
+use the complete provider-specific DDL in
+[Manual schema migrations](./manual-schema-migrations.md).
 
 ## Metadata tables
 
@@ -36,9 +40,9 @@ The schema contains:
 - `BATCH_STEP_EXECUTION`
 - `BATCH_STEP_EXECUTION_CONTEXT`
 
-Provider-specific sequences or identity mechanisms allocate metadata IDs. SQLite emulates sequences
-with a `BATCH_SEQUENCE` table. PostgreSQL and SQL Server use native sequences; MySQL/MariaDB use
-provider-specific identity behavior.
+Provider-specific sequences or identity mechanisms allocate metadata IDs. PostgreSQL and SQL Server
+use native sequences. SQLite, MySQL, and MariaDB use auto-increment columns; their generated schema
+also includes a seeded `BATCH_SEQUENCE` counter table.
 
 ## Context size
 

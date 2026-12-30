@@ -5,6 +5,7 @@ artifacts/
 *.nupkg
 *.user
 .vs/
+.idea/
 TestResults/
 *.binlog
 coverage*.xml
@@ -12,3 +13,5 @@ coverage*.xml
 *.log
 .idea/
 *.testid
+*.db
+node_modules/

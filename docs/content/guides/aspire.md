@@ -15,7 +15,7 @@ builder.AddBifrostPostgres(
         .AddJob<ImportJob>()
         .UseChunkSize(1000));
 
-builder.Services.AddOpenTelemetry()
+builder.AddOpenTelemetry()
     .WithBifrostTelemetry();
 ```
 

@@ -17,7 +17,7 @@ public sealed class RelationalJobRepositoryOptions
 public sealed class BatchOptions
 {
     /// <summary>Schema owning the batch tables.</summary>
-    public string SchemaName { get; set; } = "batch";
+    public string SchemaName { get; set; } = "bifrost";
 
     /// <summary>Items committed per transaction when a step does not specify its own chunk size.</summary>
     public int DefaultChunkSize { get; set; } = 100;

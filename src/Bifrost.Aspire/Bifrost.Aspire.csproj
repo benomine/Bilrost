@@ -19,6 +19,7 @@
     <ProjectReference Include="../Bifrost.Data.MySql/Bifrost.Data.MySql.csproj" />
     <PackageReference Include="Aspire.Npgsql" />
     <PackageReference Include="Aspire.Microsoft.Data.SqlClient" />
+    <PackageReference Include="Microsoft.Data.SqlClient.Extensions.Azure" />
     <PackageReference Include="OpenTelemetry" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />

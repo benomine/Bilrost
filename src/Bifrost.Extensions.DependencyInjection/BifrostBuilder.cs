@@ -3,6 +3,7 @@ using Bifrost.Engine;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Bifrost.Extensions.DependencyInjection;
 
@@ -47,7 +48,7 @@ public sealed class BifrostBuilder
     }
 
     /// <summary>Registers a relational provider: connection factory, dialect, serializer, repository, explorer.</summary>
-    public BifrostBuilder UseRelational(IBifrostRelationalRegistrar registrar, string connectionString, string schemaName = "batch")
+    public BifrostBuilder UseRelational(IBifrostRelationalRegistrar registrar, string connectionString, string schemaName = "bifrost")
     {
         ArgumentNullException.ThrowIfNull(registrar);
         ArgumentException.ThrowIfNullOrEmpty(connectionString);
@@ -58,7 +59,7 @@ public sealed class BifrostBuilder
     }
 
     /// <summary>Generic form of <see cref="UseRelational"/>, AOT friendly: <c>x.UseRegistrar&lt;PostgresRelationalRegistrar&gt;(cs)</c>.</summary>
-    public BifrostBuilder UseRegistrar<TRegistrar>(string connectionString, string schemaName = "batch")
+    public BifrostBuilder UseRegistrar<TRegistrar>(string connectionString, string schemaName = "bifrost")
         where TRegistrar : IBifrostRelationalRegistrar, new()
         => UseRelational(new TRegistrar(), connectionString, schemaName);
 
@@ -166,7 +167,16 @@ public sealed class BifrostBuilder
 
         if (_relational && _schemaOnStartup)
         {
-            Services.AddHostedService<BifrostSchemaInitializationService>();
+            int firstHostedService = 0;
+            while (firstHostedService < Services.Count &&
+                   Services[firstHostedService].ServiceType != typeof(IHostedService))
+            {
+                firstHostedService++;
+            }
+
+            Services.Insert(
+                firstHostedService,
+                ServiceDescriptor.Singleton<IHostedService, BifrostSchemaInitializationService>());
         }
     }
 }

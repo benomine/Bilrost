@@ -38,7 +38,7 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddBifrost(options => options
     .UsePostgres(
         builder.Configuration.GetConnectionString("batch"),
-        schemaName: "batch")
+        schemaName: "bifrost")
     .EnsureSchemaOnStartup()
     .UseChunkSize(500)
     .AddJob<ImportJob>());

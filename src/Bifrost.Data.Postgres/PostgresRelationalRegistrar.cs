@@ -34,7 +34,7 @@ public sealed class PostgresRelationalRegistrar : IBifrostRelationalRegistrar
         services.AddSingleton<ISqlDialect>(dialect);
         services.AddSingleton<IExecutionContextSerializer>(serializer);
         services.AddSingleton(options);
-        services.AddSingleton<BatchSchemaInitializer>();
+        services.AddSingleton<BifrostSchemaInitializer>();
         services.AddNpgsqlDataSource(connectionString);
 
         var repository = new RelationalJobRepository(factory, dialect, serializer, options);

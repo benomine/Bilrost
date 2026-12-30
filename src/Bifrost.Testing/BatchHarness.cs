@@ -1,10 +1,7 @@
 using Bifrost.Data;
-using Bifrost.Engine;
 using Bifrost.Extensions.DependencyInjection;
 
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Bifrost.Testing;
 
@@ -62,8 +59,8 @@ public sealed class BatchHarness : IAsyncDisposable
     /// <summary>Creates the batch schema (relational harnesses only; idempotent).</summary>
     public ValueTask EnsureSchemaAsync(CancellationToken cancellationToken = default)
     {
-        BatchSchemaInitializer? initializer = GetProvider()
-            .GetService<BatchSchemaInitializer>();
+        BifrostSchemaInitializer? initializer = GetProvider()
+            .GetService<BifrostSchemaInitializer>();
         if (initializer is null)
         {
             return ValueTask.CompletedTask;
@@ -75,8 +72,8 @@ public sealed class BatchHarness : IAsyncDisposable
     /// <summary>Drops then recreates the batch schema (isolation between test runs).</summary>
     public async ValueTask ResetSchemaAsync(CancellationToken cancellationToken = default)
     {
-        BatchSchemaInitializer? initializer = GetProvider()
-            .GetService<BatchSchemaInitializer>();
+        BifrostSchemaInitializer? initializer = GetProvider()
+            .GetService<BifrostSchemaInitializer>();
         if (initializer is null)
         {
             return;

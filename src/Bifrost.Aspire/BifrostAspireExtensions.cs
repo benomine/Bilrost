@@ -29,7 +29,7 @@ public static class BifrostAspireExtensions
     public static IHostApplicationBuilder AddBifrostPostgres(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "batch",
+        string schemaName = "bifrost",
         Action<BifrostBuilder>? configure = null,
         Action<NpgsqlSettings>? configureSettings = null,
         bool healthCheck = true)
@@ -43,7 +43,7 @@ public static class BifrostAspireExtensions
     public static IHostApplicationBuilder AddBifrostSqlServer(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "batch",
+        string schemaName = "bifrost",
         Action<BifrostBuilder>? configure = null,
         Action<MicrosoftDataSqlClientSettings>? configureSettings = null,
         bool healthCheck = true)
@@ -57,7 +57,7 @@ public static class BifrostAspireExtensions
     public static IHostApplicationBuilder AddBifrostMySql(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "batch",
+        string schemaName = "bifrost",
         Action<BifrostBuilder>? configure = null,
         bool healthCheck = true)
     {
@@ -69,7 +69,7 @@ public static class BifrostAspireExtensions
     public static IHostApplicationBuilder AddBifrostMariaDb(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "batch",
+        string schemaName = "bifrost",
         Action<BifrostBuilder>? configure = null,
         bool healthCheck = true)
         => builder.AddBifrostMySql(connectionName, schemaName, configure, healthCheck);
@@ -78,7 +78,7 @@ public static class BifrostAspireExtensions
     public static IHostApplicationBuilder AddBifrostSqlite(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "batch",
+        string schemaName = "bifrost",
         Action<BifrostBuilder>? configure = null,
         bool healthCheck = true)
     {

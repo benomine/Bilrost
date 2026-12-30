@@ -1,6 +1,3 @@
-using System.Data;
-using System.Data.Common;
-
 namespace Bifrost.Data;
 
 /// <summary>
@@ -8,12 +5,12 @@ namespace Bifrost.Data;
 /// and are executed one command at a time on a single connection, so the DDL is idempotent and
 /// allocation-free per table.
 /// </summary>
-public sealed class BatchSchemaInitializer
+public sealed class BifrostSchemaInitializer
 {
     private readonly ISqlDialect _dialect;
     private readonly IConnectionFactory _factory;
 
-    public BatchSchemaInitializer(ISqlDialect dialect, IConnectionFactory factory)
+    public BifrostSchemaInitializer(ISqlDialect dialect, IConnectionFactory factory)
     {
         ArgumentNullException.ThrowIfNull(dialect);
         ArgumentNullException.ThrowIfNull(factory);

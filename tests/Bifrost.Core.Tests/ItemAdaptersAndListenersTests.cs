@@ -3,15 +3,13 @@ using Bifrost.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
 
-using TUnit.Core;
-
 namespace Bifrost.Core.Tests;
 
 /// <summary>
-/// Tests des blocs de construction des items : écrivain composite (éventail dans l'ordre),
-/// adaptateur de callback sur span, reader sur flux async (épuisement), buffer de chunk
-/// (AddRange et overflow), durée d'un step, registre in-memory des jobs (Register/Names/
-/// IsJobComplete) et agrégateur de listeners (step, chunk, retry) sur un step exécuté.
+/// Tests for item construction blocks: composite writer (ordered fan-out), span callback
+/// adapter, async stream reader (exhaustion), chunk buffer (AddRange and overflow), step
+/// duration, in-memory job registry (Register/Names/IsJobComplete), and listener aggregator
+/// (step, chunk, retry) on an executed step.
 /// </summary>
 [NotInParallel]
 public sealed class ItemAdaptersAndListenersTests
@@ -90,10 +88,10 @@ public sealed class ItemAdaptersAndListenersTests
 
         await Assert.That(items.Count).IsEqualTo(3);
         await Assert.That(items[^1]).IsEqualTo("3");
-        // Une seule factory appelée pendant le drainage.
+        // Only one factory is called while draining.
         await Assert.That(created).IsEqualTo(1);
 
-        // Le reader ne garde pas l'énumérateur après l'épuisement : il rouvre la source.
+        // After exhaustion, the reader does not retain the enumerator; it reopens the source.
         string? restarted = await reader.ReadAsync(CancellationToken.None);
         await Assert.That(restarted).IsEqualTo("1");
         await Assert.That(created).IsEqualTo(2);
@@ -150,22 +148,22 @@ public sealed class ItemAdaptersAndListenersTests
         JobExecution job = repository.CreateJobExecution("duration-job", JobParameters.Empty, isRestart: false);
         StepExecution pending = repository.CreateStepExecution(job, new StepConfiguration("timed", "duration-job", JobParameters.Empty, 0), isRestart: false);
 
-        // Sans heure de départ, la durée est nulle.
+        // Without a start time, the duration is zero.
         await Assert.That(pending.Duration.Milliseconds).IsEqualTo(0L);
 
         pending.StartTime = new DateTimeOffset(2024, 3, 1, 12, 0, 0, TimeSpan.Zero);
         pending.EndTime = pending.StartTime.Value + TimeSpan.FromSeconds(2);
         await Assert.That(pending.Duration.Milliseconds).IsEqualTo(2000L);
 
-        // En cours, la fin est implicite (UtcNow) : la durée est positive.
+        // While running, the end time is implicit (UtcNow), so the duration is positive.
         StepExecution running = repository.CreateStepExecution(job, new StepConfiguration("live", "duration-job", JobParameters.Empty, 0), isRestart: false);
-        running.StartTime = DateTimeOffset.UtcNow - TimeSpan.FromSeconds(1);
+        running.StartTime = DateTimeOffset.UtcNow - TimeSpan.FromSeconds(2);
         await Assert.That(pending.Duration.ToTimeSpan()).IsEqualTo(TimeSpan.FromSeconds(2));
         await Assert.That(running.Duration.Milliseconds).IsGreaterThan(1000L);
         await Assert.That(running.Duration.ToString()).IsNotEmpty();
     }
 
-    // ---------- InMemoryJobRepository : registre ----------
+    // ---------- InMemoryJobRepository ----------
 
     [Test]
     public async Task In_Memory_Repository_Registers_Jobs_And_Lists_Names_In_Order()
@@ -200,14 +198,14 @@ public sealed class ItemAdaptersAndListenersTests
         repository.Update(fresh);
 
         await Assert.That(repository.IsJobComplete(fresh.JobInstance, parameters)).IsTrue();
-        // Une exécution d'une autre instance ne rend pas cette instance complète.
+        // An execution of another instance does not mark this instance as complete.
         JobParameters other = new JobParametersBuilder().AddLong("run.id", 2L).ToJobParameters();
         JobExecution second = repository.CreateJobExecution("complete-job", other, isRestart: false);
         await Assert.That(repository.IsJobComplete(second.JobInstance, parameters)).IsFalse();
         ExpectThrow<ArgumentNullException>(() => repository.IsJobComplete(null!, parameters));
     }
 
-    // ---------- Agrégateur de listeners ----------
+    // ---------- Listener aggregator ----------
 
     [Test]
     public async Task Listener_Aggregator_Fires_Step_Chunk_And_Retry_Hooks()
@@ -249,12 +247,12 @@ public sealed class ItemAdaptersAndListenersTests
 
         await Assert.That(written.Count).IsEqualTo(4);
         await Assert.That(step.CommitCount).IsEqualTo(2);
-        // Avant/après le step.
+        // Before and after the step.
         await Assert.That(listener.StepHooks).IsEqualTo(2);
-        // BeforeChunk sur chaque tentative (2 chunks pleins + la lecture qui donne la fin
-        // d'entrée), AfterChunk seulement quand le chunk n'est pas vide.
+        // BeforeChunk runs on every attempt (two full chunks plus the read that signals
+        // end of input); AfterChunk runs only when the chunk is not empty.
         await Assert.That(listener.ChunkHooks).IsEqualTo(5);
-        // Le ChunkStep ouvre et ferme une seule série de retry par step, une par phase.
+        // ChunkStep opens and closes one retry sequence per step, once for each phase.
         await Assert.That(listener.Opened).IsEqualTo(3);
         await Assert.That(listener.Closed).IsEqualTo(3);
     }
@@ -284,10 +282,10 @@ public sealed class ItemAdaptersAndListenersTests
             CancellationToken.None);
 
         BatchAssertions.AssertFailed(execution);
-        // Le chunk avorte à l'écriture : BeforeChunk appelé, AfterChunk jamais.
+        // The chunk aborts during writing: BeforeChunk is called, but AfterChunk is not.
         await Assert.That(listener.ChunkHooks).IsEqualTo(1);
         await Assert.That(listener.ChunkErrors).IsEqualTo(1);
-        // Aucun retry listener enregistré ici : Open/Close ne sont pas appelés.
+        // No retry listener is registered here, so Open/Close are not called.
         await Assert.That(listener.Opened).IsEqualTo(0);
         await Assert.That(listener.Closed).IsEqualTo(0);
     }
@@ -308,7 +306,7 @@ public sealed class ItemAdaptersAndListenersTests
 
     // ---------- Helpers ----------
 
-    /// <summary>Job nommé sans corps, pour tester le registre du repository.</summary>
+    /// <summary>Named no-op job used to test repository registration.</summary>
     sealed class NamedJob(string name) : IJob
     {
         public string Name => name;
@@ -320,7 +318,7 @@ public sealed class ItemAdaptersAndListenersTests
             => new(jobExecution);
     }
 
-    /// <summary>Compte chaque famille de hooks de l'agrégateur.</summary>
+    /// <summary>Counts each family of aggregator hooks.</summary>
     sealed class CountingListener
         : IStepExecutionListener, IChunkListener, IRetryListener
     {

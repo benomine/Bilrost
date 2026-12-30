@@ -54,6 +54,7 @@ public interface IJobExplorer
 {
     JobExecution? GetJobExecution(long id);
     JobInstance? GetJobInstance(string jobName, JobParameters jobParameters);
+    /// <summary>Returns a page of job instances, ordered newest first.</summary>
     IReadOnlyList<JobInstance> GetJobInstances(string jobName, int offset, int limit);
     IReadOnlyList<JobExecution> GetJobExecutionsForJob(JobInstance instance);
     IReadOnlyList<StepExecution> GetStepExecutions(long jobExecutionId);

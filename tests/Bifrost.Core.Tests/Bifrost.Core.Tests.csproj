@@ -14,27 +14,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Bifrost\Bifrost.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Data.Sqlite\Bifrost.Data.Sqlite.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Data.Postgres\Bifrost.Data.Postgres.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Data.SqlServer\Bifrost.Data.SqlServer.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Data.MySql\Bifrost.Data.MySql.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Extensions.DependencyInjection\Bifrost.Extensions.DependencyInjection.csproj" />
     <ProjectReference Include="..\..\src\Bifrost.Testing\Bifrost.Testing.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Csv\Bifrost.Csv.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Excel\Bifrost.Excel.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.FixedWidth\Bifrost.FixedWidth.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Telemetry\Bifrost.Telemetry.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Aspire\Bifrost.Aspire.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Aspire.Hosting\Bifrost.Aspire.Hosting.csproj" />
-    <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <Compile Include="..\Bifrost.Tests.Shared\TestJobs.cs" Link="TestJobs.cs" />
     <PackageReference Include="TUnit" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" />
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
     <PackageReference Include="Microsoft.Testing.Platform.MSBuild" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
   </ItemGroup>
 
 </Project>

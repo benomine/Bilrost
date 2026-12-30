@@ -8,18 +8,18 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Bifrost.Core.Tests;
 
 /// <summary>
-/// Couvre les opérateurs d'engine : <see cref="DefaultJobOperator"/>, <see cref="DefaultJobLauncher"/>,
-/// les pages de lecture du dépôt en mémoire, la mise en forme des paramètres, l'incrémenteur
-/// <c>run.id</c>, le lecteur « no write » et les <c>Dispose()</c> synchrones des lecteurs/écrivains.
+/// Covers engine operators: <see cref="DefaultJobOperator"/>, <see cref="DefaultJobLauncher"/>,
+/// in-memory repository paging, parameter formatting, the <c>run.id</c> incrementer, the
+/// no-write reader, and synchronous <c>Dispose()</c> on readers and writers.
 /// </summary>
 [NotInParallel]
 public sealed class EngineOperatorTests
 {
     record Row(int Id, string Name);
 
-    // --- Jobs de test -------------------------------------------------------
+    // --- Test jobs ----------------------------------------------------------
 
-    /// <summary>Job incrémenté : trois items écrits, un run.id qui augmente à chaque lancement.</summary>
+    /// <summary>Incrementing job: writes three items and increases run.id on each launch.</summary>
     sealed class TickJob : IJob
     {
         public static readonly List<int> Written = [];
@@ -54,7 +54,7 @@ public sealed class EngineOperatorTests
         }
     }
 
-    /// <summary>Job non redémarrable : l'opérateur doit refuser une reprise.</summary>
+    /// <summary>Non-restartable job: the operator must reject a restart.</summary>
     sealed class StrictJob : IJob
     {
         private readonly IJobRepository _repository;
@@ -80,7 +80,7 @@ public sealed class EngineOperatorTests
         }
     }
 
-    /// <summary>Job bloqué sur une source : observable en lancement asynchrone et en arrêt coopératif.</summary>
+    /// <summary>Job blocked on a source, observable during asynchronous launch and cooperative stop.</summary>
     sealed class GateJob : IJob
     {
         public static TaskCompletionSource Gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -111,7 +111,7 @@ public sealed class EngineOperatorTests
         }
     }
 
-    /// <summary>Job qui échoue : la voie asynchrone du relanceur doit persister l'échec.</summary>
+    /// <summary>Failing job: the launcher's asynchronous path must persist the failure.</summary>
     sealed class BoomJob : IJob
     {
         public string Name => "boom-job";
@@ -221,7 +221,7 @@ public sealed class EngineOperatorTests
     static Row MapRow(System.Data.Common.DbDataReader reader)
         => new(Convert.ToInt32(reader.GetValue(0), System.Globalization.CultureInfo.InvariantCulture), reader.GetString(1));
 
-    // --- Operateur ---------------------------------------------------------
+    // --- Operator -----------------------------------------------------------
 
     [Test]
     public async Task Operator_Constructor_Guards_Reject_Missing_Dependencies()
@@ -310,7 +310,7 @@ public sealed class EngineOperatorTests
         await Assert.That(secondExecution.StepExecutions.Count).IsEqualTo(1);
         await Assert.That(secondExecution.StepExecutions[0].Status).IsEqualTo(StepStatus.Skipped);
 
-        // Les étapes déjà terminées ne sont pas rejouées : rien de nouveau n'est écrit.
+        // Completed steps are not replayed, so nothing new is written.
         await Assert.That(TickJob.Written.Count).IsEqualTo(3);
     }
 
@@ -393,7 +393,7 @@ public sealed class EngineOperatorTests
         await Assert.That(unknown.IsEmpty).IsTrue();
     }
 
-    // --- Lanceur -----------------------------------------------------------
+    // --- Launcher ----------------------------------------------------------
 
     [Test]
     public async Task Launcher_Runs_Async_And_Returns_The_Fresh_Execution_Immediately()
@@ -468,7 +468,7 @@ public sealed class EngineOperatorTests
         await ExpectThrowAsync<ArgumentNullException>(() => launcher.StartAsync(job, null!, CancellationToken.None).AsTask());
     }
 
-    // --- Pages de lecture du dépôt ---------------------------------------
+    // --- Repository paging ------------------------------------------------
 
     [Test]
     public async Task InMemoryRepository_Pages_Instances_By_Most_Recent_First_And_Guards_Its_Reads()
@@ -547,7 +547,7 @@ public sealed class EngineOperatorTests
         await Assert.That(stepContext.GetAsInt("step-probe")).IsEqualTo(2);
     }
 
-    // --- Paramètres et incrémenteur --------------------------------------
+    // --- Parameters and incrementer --------------------------------------
 
     [Test]
     public async Task Parameters_Render_Keys_For_Every_Type_And_Skip_Non_Identifying_Ones()
@@ -576,7 +576,7 @@ public sealed class EngineOperatorTests
         var c = new JobParametersBuilder().AddLong("id", 1).AddString("s", "y").ToJobParameters();
         var d = new JobParametersBuilder().AddLong("id", 1).AddString("s", "x").AddString("note", "n", identifying: false).ToJobParameters();
 
-        // L'égalité suit la clé identifiante ; un paramètre non identifiant ne change ni la clé ni la signature.
+        // Equality uses the identifying key; a non-identifying parameter changes neither the key nor the signature.
         await Assert.That(a.Equals(b)).IsTrue();
         await Assert.That(a.GetHashCode()).IsEqualTo(b.GetHashCode());
         await Assert.That(a.Equals(c)).IsFalse();
@@ -621,7 +621,7 @@ public sealed class EngineOperatorTests
         await Assert.That(names.Count).IsEqualTo(4);
         await Assert.That(names[0]).IsEqualTo("id");
 
-        // Un nom ajouté deux fois est remplacé par la dernière valeur.
+        // A duplicate name is replaced with the latest value.
         var replaced = new JobParametersBuilder().AddString("s", "a").AddString("s", "b").ToJobParameters();
         await Assert.That(replaced.Count).IsEqualTo(1);
         await Assert.That(replaced.GetAsString("s")).IsEqualTo("b");
@@ -659,11 +659,11 @@ public sealed class EngineOperatorTests
         await Assert.That(created.GetAsLong("run.id")).IsEqualTo(1L);
         await Assert.That(created.Count).IsEqualTo(2);
 
-        // L'incrémenteur ne modifie pas la source.
+        // The incrementer leaves the source unchanged.
         await Assert.That(baseParameters.GetAsLong("run.id")).IsEqualTo(4L);
     }
 
-    // --- Lecteur « no write » --------------------------------------------
+    // --- No-write reader --------------------------------------------------
 
     [Test]
     public async Task NoWriteItemReader_Counts_Reads_And_Delegates_The_Memory_Cursor()
@@ -702,7 +702,7 @@ public sealed class EngineOperatorTests
 
         var context = new ExecutionContext();
         reader.Save(context);
-        // La ligne d'en-tête est consommée physiquement : le curseur marque 2 lignes lues.
+        // The header line is physically consumed, so the cursor records two lines read.
         await Assert.That(context.GetAsLong(FlatFileItemReader<Row>.LineCursorKey)).IsEqualTo(2);
 
         var second = new FlatFileItemReader<Row>(
@@ -881,7 +881,7 @@ public sealed class EngineOperatorTests
             writer.Dispose();
             await Assert.That(CountRows(path)).IsEqualTo(0);
 
-            // Second écrivain, avec commit : la ligne est bien écrite.
+            // The second writer commits, so the row is persisted.
             var committed = new DbBatchItemWriter<Row>(
                 () => new SqliteConnection($"Data Source={path}"),
                 "INSERT INTO rows(id, name) VALUES($id, $name)",

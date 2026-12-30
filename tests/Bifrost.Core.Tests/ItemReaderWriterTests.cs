@@ -1,18 +1,15 @@
 using System.Text;
 
-using Bifrost;
 using Bifrost.Items;
 
 using Microsoft.Data.Sqlite;
 
-using TUnit.Core;
-
 namespace Bifrost.Core.Tests;
 
 /// <summary>
-/// Tests de la voie items : lecteur/écrivain de fichiers plats (buffers rendus, refill,
-/// en-tête/pied de page, reprise sur curseur), mappers de records (délimité et tokenisé
-/// avec quotes), reader paginé par clé (keyset) et writer SQL paramétré, sur SQLite.
+/// Item pipeline tests: flat-file reader/writer (buffer refill, headers/footers, cursor resume),
+/// delimited and tokenized record mappers with quoting, a keyset-paged reader, and a
+/// parameterized SQL writer using SQLite.
 /// </summary>
 [NotInParallel]
 public class ItemReaderWriterTests
@@ -32,7 +29,7 @@ public class ItemReaderWriterTests
         await Assert.That(rows.Count).IsEqualTo(3);
         await Assert.That(rows[0]).IsEqualTo(new Row(1, "alice"));
         await Assert.That(rows[^1]).IsEqualTo(new Row(3, "carol"));
-        // En-tête + 3 lignes : la ligne vide terminale n'est pas consommée.
+        // Header plus 3 rows: the trailing empty line is not consumed.
         await Assert.That(reader.LinesRead).IsEqualTo(4);
     }
 
@@ -75,8 +72,8 @@ public class ItemReaderWriterTests
     [Test]
     public async Task FlatFileReader_Refills_The_Buffer_Across_Lines()
     {
-        // 2000 lignes de ~40 octets : au-delà du buffer de 64 000, le refill compacte
-        // la queue non consommée, ce qui couvre le chemin tail/copy de FillAsync.
+        // 2,000 lines of about 40 bytes exceed the 64,000-byte buffer. Refill compacts
+        // the unconsumed tail, covering FillAsync's tail/copy path.
         var builder = new StringBuilder("id,name\n");
         for (int i = 1; i <= 2000; i++)
         {
@@ -213,8 +210,8 @@ public class ItemReaderWriterTests
             new RowExtractor(),
             new FlatFileWriterOptions { BufferSize = 1024 });
 
-        // 1023 caractères : le record remplit le buffer (flush du record seul), puis la
-        // marge de record force EnsureRecordRoom à doubler la location pour le suivant.
+        // 1,023 characters fill the buffer (flushing the record alone), then the record
+        // margin makes EnsureRecordRoom double the allocation for the next one.
         string wide = new('z', 1021);
         await writer.WriteAsync(new[] { new Row(1, wide) }, CancellationToken.None);
         await writer.WriteAsync(new[] { new Row(2, wide) }, CancellationToken.None);
@@ -231,7 +228,7 @@ public class ItemReaderWriterTests
         ExpectThrow<ArgumentNullException>(() => new FlatFileItemWriter<Row>(new MemoryStream([]), null!));
     }
 
-    // ---------- Mappers de records ----------
+    // ---------- Record mappers ----------
 
     [Test]
     public async Task DelimitedMapper_Parses_Each_Column_As_A_Span()
@@ -371,7 +368,7 @@ public class ItemReaderWriterTests
 
         await Assert.That(rows.Count).IsEqualTo(7);
         await Assert.That(reader.ItemsRead).IsEqualTo(7);
-        await Assert.That(pages[0]).IsEqualTo(3); // 3 lignes, 3 lignes, 1 ligne
+        await Assert.That(pages[0]).IsEqualTo(3); // 3 rows, 3 rows, 1 row
         await reader.DisposeAsync();
         SqliteConnection.ClearAllPools();
         File.Delete(path);
@@ -438,7 +435,7 @@ public class ItemReaderWriterTests
 
         await reader.ReadAsync(CancellationToken.None);
         await reader.ReadAsync(CancellationToken.None);
-        await reader.ReadAsync(CancellationToken.None); // page vide : épuisé
+        await reader.ReadAsync(CancellationToken.None); // Empty page: the reader is exhausted.
 
         await Assert.That(opens[0]).IsEqualTo(1);
         await Assert.That((await reader.ReadAsync(CancellationToken.None))).IsNull();
@@ -472,11 +469,11 @@ public class ItemReaderWriterTests
         await Assert.That(writer.RowsAffected).IsEqualTo(2);
         await writer.CommitAsync(CancellationToken.None);
 
-        // Les lignes commises sont visibles par la suite ; la transaction repart.
+        // Committed rows are visible to later reads; a new transaction begins.
         await writer.WriteAsync(new[] { new Row(3, "carol") }, CancellationToken.None);
         await Assert.That(writer.RowsAffected).IsEqualTo(3);
 
-        // Le deuxième chunk est en transaction en attente : non visible hors de la connexion.
+        // The second chunk is in a pending transaction and is not visible outside this connection.
         List<Row> committed = ReadRows(path);
         await Assert.That(committed.Count).IsEqualTo(2);
 
@@ -652,7 +649,7 @@ public class ItemReaderWriterTests
     static System.Data.Common.DbParameter BuildParameter(System.Data.Common.DbConnection connection, string name, System.Data.DbType type)
         => new SqliteParameter { ParameterName = name, DbType = type };
 
-    // Mapper d'une ligne délimitée id,name.
+    // Maps a delimited id,name row.
     sealed class RowMapper : IRecordMapper<Row>
     {
         public Row Map(ReadOnlySpan<char> record, long line)
@@ -669,12 +666,12 @@ public class ItemReaderWriterTests
         }
     }
 
-    // Extracteur d'une ligne délimitée id,name.
+    // Extracts values from a delimited id,name row.
     sealed class RowExtractor : IRecordExtractor<Row>
     {
         public void Extract(Row item, Span<char> destination, out int charsWritten)
         {
-            // Le writer réserve la place du séparateur : destination = place - séparateur.
+            // The writer reserves space for the separator: destination = place - separator.
             if (!item.Id.TryFormat(destination, out int idLength, default, System.Globalization.CultureInfo.InvariantCulture))
             {
                 charsWritten = 0;

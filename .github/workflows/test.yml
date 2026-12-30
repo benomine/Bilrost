@@ -21,10 +21,20 @@ jobs:
           dotnet-version: |
             10.0.x
             11.0.x
-      - name: Build test project
-        run: dotnet build tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release -f ${{ matrix.tfm }}
+      - name: Build unit test projects
+        run: |
+          set -euo pipefail
+          mapfile -t projects < <(find tests -mindepth 2 -maxdepth 2 -type f -name '*.Tests.csproj' ! -path 'tests/Bifrost.Integration.Tests/*' | sort)
+          for project in "${projects[@]}"; do
+            dotnet build "$project" -c Release -f ${{ matrix.tfm }}
+          done
       - name: Run unit tests (MTP)
-        run: dotnet test tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release -f ${{ matrix.tfm }} --no-build
+        run: |
+          set -euo pipefail
+          mapfile -t projects < <(find tests -mindepth 2 -maxdepth 2 -type f -name '*.Tests.csproj' ! -path 'tests/Bifrost.Integration.Tests/*' | sort)
+          for project in "${projects[@]}"; do
+            dotnet test "$project" -c Release -f ${{ matrix.tfm }} --no-build
+          done
 
   integration:
     name: Integration tests (${{ matrix.tfm }})
@@ -59,3 +69,34 @@ jobs:
             11.0.x
       - name: Run integration tests against live engines
         run: dotnet test tests/Bifrost.Integration.Tests/Bifrost.Integration.Tests.csproj -c Release -f ${{ matrix.tfm }}
+
+  dashboard-e2e:
+    name: Dashboard browser tests (${{ matrix.tfm }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tfm: [net10.0, net11.0]
+    env:
+      BIFROST_SAMPLE_TFM: ${{ matrix.tfm }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/Bifrost.Dashboard.Playwright/package-lock.json
+      - name: Install Playwright test dependencies
+        run: npm ci
+        working-directory: tests/Bifrost.Dashboard.Playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: tests/Bifrost.Dashboard.Playwright
+      - name: Run dashboard browser tests
+        run: npm test
+        working-directory: tests/Bifrost.Dashboard.Playwright

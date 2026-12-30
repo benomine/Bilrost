@@ -16,6 +16,7 @@ observable execution.
 - SQL Server, PostgreSQL, SQLite, MySQL, and MariaDB support.
 - CSV, Excel, and fixed-width file adapters.
 - OpenTelemetry integration and .NET Aspire integration.
+- A read-only Fluent UI Blazor dashboard for ASP.NET Core hosts.
 
 ## Get started
 
@@ -32,6 +33,8 @@ observable execution.
 | Set up relational metadata storage | [Persistence](guides/persistence.md) |
 | Configure retry and skip behavior | [Retry and skip](guides/retry-and-skip.md) |
 | Export traces and metrics | [Telemetry](guides/telemetry.md) |
+| View persisted job executions in a Blazor app | [Dashboard](guides/dashboard.md) |
+| Run a complete example application | [Samples](guides/samples.md) |
 | Run Bifrost in an Aspire application | [Aspire](guides/aspire.md) |
 | Read and write common file formats | [File formats](guides/file-formats.md) |
 | Write Bifrost tests | [Testing](guides/testing.md) |

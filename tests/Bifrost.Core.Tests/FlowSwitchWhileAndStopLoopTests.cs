@@ -1,26 +1,24 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Linq;
-using Bifrost;
+
 using Bifrost.Engine;
-using Bifrost.Items;
 using Bifrost.Testing;
+
 using Microsoft.Extensions.DependencyInjection;
-using TUnit.Core;
 
 namespace Bifrost.Core.Tests;
 
 /// <summary>
-/// Branches de flux peu battues : le switch dont l'étape d'entrée n'est pas déclarée,
-/// le switch et le while dont l'étape échoue, l'arrêt demandé observé en tête de la
-/// boucle externe du chunk, les constructeurs de <c>NoRetryException</c> et le repli
-/// de contexte d'étape quand la repository n'a pas encore de copie persistée.
+/// Less-covered flow branches: a switch with an undeclared entry step, a switch and while
+/// whose step fails, a stop request observed at the start of the outer chunk loop,
+/// <c>NoRetryException</c> constructors, and step-context fallback when the repository
+/// has no persisted copy yet.
 /// </summary>
 [NotInParallel]
 public sealed class FlowSwitchWhileAndStopLoopTests
 {
     [Test]
-    public async Task Switch_Sort_Quand_L_Etape_D_Entre_N_Est_Pas_Declaree()
+    public async Task Switch_Continues_When_Entry_Step_Is_Not_Declared()
     {
         await using BatchHarness harness = BatchHarness.InMemory();
         IJobRepository repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -42,7 +40,7 @@ public sealed class FlowSwitchWhileAndStopLoopTests
     }
 
     [Test]
-    public async Task Switch_Echoue_Quand_L_Etape_D_Entre_Echoue()
+    public async Task Switch_Fails_When_Entry_Step_Fails()
     {
         await using BatchHarness harness = BatchHarness.InMemory();
         IJobRepository repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -64,7 +62,7 @@ public sealed class FlowSwitchWhileAndStopLoopTests
     }
 
     [Test]
-    public async Task While_Echoue_Quand_L_Etape_du_Cycle_Echoue()
+    public async Task While_Fails_When_Loop_Step_Fails()
     {
         await using BatchHarness harness = BatchHarness.InMemory();
         IJobRepository repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -83,7 +81,7 @@ public sealed class FlowSwitchWhileAndStopLoopTests
     }
 
     [Test]
-    public async Task Stop_Demande_Se_Voit_En_Tete_De_La_Boucle_Externe_Du_Chunk()
+    public async Task Stop_Request_Is_Observed_At_The_Start_Of_The_Outer_Chunk_Loop()
     {
         LoopJob.Entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         LoopJob.Gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -105,7 +103,7 @@ public sealed class FlowSwitchWhileAndStopLoopTests
         JobExecution final = await WaitForInactiveAsync(harness.Explorer, running.Id);
 
         StepExecution step = harness.Explorer.GetStepExecutions(running.Id)[0];
-        // Le premier chunk (taille 1) a été écrit ; l'arrêt se déclare à la tête de la boucle suivante.
+        // The first chunk (size 1) was written; the stop is observed at the start of the next loop.
         await Assert.That(step.Status).IsEqualTo(StepStatus.Skipped);
         await Assert.That(step.ExitStatus.IsStopped).IsTrue();
         await Assert.That(step.ReadCount).IsEqualTo(2);
@@ -114,7 +112,7 @@ public sealed class FlowSwitchWhileAndStopLoopTests
     }
 
     [Test]
-    public async Task Constructeurs_NoRetry_Purent_Le_Message_Et_L_Exception_Interieure()
+    public async Task NoRetryException_Constructors_Set_Message_And_Inner_Exception()
     {
         NoRetryException single = new("politique refuse la reprise");
         await Assert.That(single.Message).IsEqualTo("politique refuse la reprise");
@@ -127,7 +125,7 @@ public sealed class FlowSwitchWhileAndStopLoopTests
     }
 
     [Test]
-    public async Task Contexte_Etape_Renvoie_L_Exemplaire_De_L_Etape_Quand_Rien_N_Est_Persiste()
+    public async Task StepContext_Returns_Step_Execution_Context_When_No_Persisted_Copy_Exists()
     {
         await using BatchHarness harness = BatchHarness.InMemory();
         IJobRepository repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -135,7 +133,7 @@ public sealed class FlowSwitchWhileAndStopLoopTests
         JobParameters parameters = new JobParametersBuilder().AddLong("run.id", 55L).ToJobParameters();
         JobExecution job = repository.CreateJobExecution("context-fallback-job", parameters, false);
         var configuration = new StepConfiguration("fallback-step", "context-fallback-job", parameters, (int)job.Id, "context-fallback-job");
-        // Id inconnu de la repository : rien n'est persisté, la lecture retombe sur le contexte de l'étape.
+        // Unknown repository ID: nothing is persisted, so the read falls back to the step context.
         StepExecution step = new(new StepExecutionId(9999L), job, configuration);
         step.ExecutionContext.Put("offset", 7L);
 
@@ -197,7 +195,7 @@ public sealed class FlowSwitchWhileAndStopLoopTests
         return execution;
     }
 
-    /// <summary>Job d'un chunk de taille 1 : la deuxième lecture attend une barrière.</summary>
+    /// <summary>One-item chunk job: the second read waits at a gate.</summary>
     sealed class LoopJob : IJob
     {
         public static TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);

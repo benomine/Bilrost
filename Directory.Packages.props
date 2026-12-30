@@ -15,10 +15,12 @@
     <NpgsqlVersion>11.0.0</NpgsqlVersion>
     <OpenTelemetryVersion>1.22.0</OpenTelemetryVersion>
     <YamlDotNetVersion>18.1.2</YamlDotNetVersion>
+    <FluentUiBlazorVersion>5.2.0</FluentUiBlazorVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="$(SqlClientVersion)" />
+    <PackageVersion Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="$(SqlClientVersion)" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="$(MsExtVersion)" />
     <PackageVersion Include="Npgsql" Version="$(NpgsqlVersion)" />
     <PackageVersion Include="MySqlConnector" Version="$(MySqlConnectorVersion)" />
@@ -70,5 +72,8 @@
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="$(OpenTelemetryVersion)" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="$(OpenTelemetryVersion)" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.SqlClient" Version="$(OpenTelemetryVersion)" />
+    <PackageVersion Include="Microsoft.FluentUI.AspNetCore.Components" Version="$(FluentUiBlazorVersion)" />
+    <PackageVersion Include="Microsoft.FluentUI.AspNetCore.Components.Charts" Version="$(FluentUiBlazorVersion)" />
+    <PackageVersion Include="Microsoft.FluentUI.AspNetCore.Components.Icons" Version="$(FluentUiBlazorVersion)" />
   </ItemGroup>
 </Project>

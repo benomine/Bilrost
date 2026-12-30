@@ -36,7 +36,7 @@ Register the job with the host's Bifrost builder:
 
 ```csharp
 builder.Services.AddBifrost(options => options
-    .UsePostgres(builder.Configuration.GetConnectionString("batch"), schemaName: "batch")
+    .UsePostgres(builder.Configuration.GetConnectionString("batch"), schemaName: "bifrost")
     .EnsureSchemaOnStartup()
     .AddJob<ImportJob>()
     .AddJobWorker<ImportJob>(parameters: "run.id=1 file=orders.csv"));

@@ -15,6 +15,7 @@ Bifrost is divided into projects/packages by capability:
 | `Bifrost.Excel` | Excel (`.xlsx`) readers and writers |
 | `Bifrost.FixedWidth` | Fixed-width file adapters |
 | `Bifrost.Telemetry` | OpenTelemetry integration over BCL tracing and metrics |
+| `Bifrost.Dashboard` | Read-only Fluent UI Blazor dashboard for persisted job executions |
 | `Bifrost.Aspire` | Aspire service-side integration |
 | `Bifrost.Aspire.Hosting` | Aspire AppHost resources and references |
 | `Bifrost.Testing` | TUnit testing harnesses, fixtures, and assertions |
@@ -40,6 +41,7 @@ types and read back as UTC instants.
 - Add `Bifrost.Data` and the chosen relational provider when relational metadata is required.
 - Add a file adapter package to read or write its format.
 - Add `Bifrost.Telemetry` when exporting Bifrost activities and metrics.
+- Add `Bifrost.Dashboard` to display registered jobs and recent execution history in an ASP.NET Core Blazor host.
 - Add the Aspire packages only to the corresponding Aspire service or AppHost project.
 - Add `Bifrost.Testing` to test projects rather than production applications.
 

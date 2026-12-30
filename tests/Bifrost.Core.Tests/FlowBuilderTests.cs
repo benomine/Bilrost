@@ -8,15 +8,15 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Bifrost.Core.Tests;
 
 /// <summary>
-/// Tests de la voie fluent : FlowBuilder (séquence Next, Split parallèle avec maxSize,
-/// Decision par état, Switch par exit count, While), JobBuilder (Steps/Flow/Listener/
-/// Incrementer), l'agrégateur de listeners du ChunkStep, et les politiques retry / skip.
-/// Les steps écrivent dans un sink partagé : la classe est sérialisée.
+/// Fluent API tests: FlowBuilder (Next sequence, parallel Split with maxSize, state-based
+/// Decision, Switch by exit count, While), JobBuilder (Steps/Flow/Listener/Incrementer),
+/// ChunkStep listener aggregation, and retry/skip policies. Steps write to a shared sink,
+/// so this class is serialized.
 /// </summary>
 [NotInParallel]
 public class FlowBuilderTests
 {
-    // ---------- FlowBuilder : séquence ----------
+    // ---------- FlowBuilder: sequence ----------
 
     [Test]
     public async Task Flow_Runs_Steps_In_Order()
@@ -158,8 +158,8 @@ public class FlowBuilderTests
         IJobRepository repository = harness.GetProvider().GetRequiredService<IJobRepository>();
         ConcurrentQueue<string> sink = new();
 
-        // La seconde exécution de "first" par le switch est Skipped (règle de reprise sur la
-        // même instance de job), donc l'ExitCount visible du switch vaut 0.
+        // The switch's second execution of "first" is Skipped (restart rule for the same
+        // job instance), so the ExitCount visible to the switch is 0.
         IJob job = Batch.Job("flow-switch")
             .Flow(Batch.Flow("main")
                 .Next(Step("first", 2, sink, repository))
@@ -232,8 +232,8 @@ public class FlowBuilderTests
 
         IStep body = Step("body", 1, sink, repository, b => b.Listener(new CountingListener(() => iterations++)));
 
-        // La condition porte sur le nombre d'exécutions du step : les itérations 2 et 3
-        // sont Skipped par la règle de reprise, le listener n'est donc appelé qu'une fois.
+        // The condition checks the number of step executions: iterations 2 and 3 are
+        // Skipped by the restart rule, so the listener is called only once.
         IJob job = Batch.Job("flow-while")
             .Flow(Batch.Flow("main").While(job => job.StepExecutions.Count(s => s.StepName == "body") < 3, body).Build())
             .Build(repository);
@@ -241,9 +241,9 @@ public class FlowBuilderTests
         JobExecution execution = await RunAsync(harness, job, 10);
 
         BatchAssertions.AssertCompleted(execution);
-        // Trois passages dans la boucle : les deux premiers exécutent le corps (le reader
-        // est épuisé dès le second, donc rien n'est écrit), le troisième est Skipped par la
-        // règle de reprise sur la même instance de job.
+        // Three loop passes: the first two execute the body (the reader is exhausted on the
+        // second pass, so nothing is written); the third is Skipped by the restart rule
+        // for the same job instance.
         await Assert.That(iterations).IsEqualTo(2);
         await Assert.That(execution.StepExecutions.Count(s => s.StepName == "body")).IsEqualTo(3);
         await Assert.That(execution.StepExecutions.Count(s => s.StepName == "body" && s.Status == StepStatus.Completed)).IsEqualTo(2);
@@ -274,8 +274,8 @@ public class FlowBuilderTests
         BatchAssertions.AssertStepCounts(BatchAssertions.Step(execution, "inner-step"), 3, 3);
         await Assert.That(listener.Before).IsEqualTo(1);
         await Assert.That(listener.After).IsEqualTo(1);
-        // Le flow s'expose comme un step nommé d'après l'identifiant du flow ("inner"),
-        // en plus du step ordinaire et du step interne.
+        // The flow is exposed as a step named after its ID ("inner"), alongside the regular
+        // step and the inner step.
         await Assert.That(execution.StepExecutions.Count).IsEqualTo(3);
         await Assert.That(execution.StepExecutions.Any(s => s.StepName == "inner")).IsTrue();
     }
@@ -317,8 +317,8 @@ public class FlowBuilderTests
         JobExecution second = await harness.Launcher.StartAsync(job, parameters, CancellationToken.None);
 
         BatchAssertions.AssertCompleted(second);
-        // Le flow est lui-même un step : sa dernière exécution est Completed, donc la
-        // seconde exécution est Skipped et les steps internes ne sont jamais créés.
+        // The flow is itself a step: its last execution is Completed, so the second
+        // execution is Skipped and the inner steps are never created.
         BatchAssertions.AssertStepSkipped(BatchAssertions.Step(second, "main"));
         await Assert.That(second.StepExecutions.Count(s => s.StepName == "x")).IsEqualTo(0);
         await Assert.That(sink.Count).IsEqualTo(0);
@@ -365,9 +365,9 @@ public class FlowBuilderTests
         await Assert.That(step.FilterCount).IsEqualTo(1);
         await Assert.That(step.CommitCount).IsEqualTo(2);
         await Assert.That(listener.StepEvents).IsEqualTo(2);
-        // 2 chunks ouverts et commités (le 3e item filtre, la fin d'entrée clôt le 2e chunk),
-        // 4 écritures (2 chunks x 2 hooks), 5 lectures (4 items + la fin d'entrée),
-        // 8 traitement (2 hooks x 4 items).
+        // 2 chunks opened and committed (the 3rd item is filtered, and end-of-input closes
+        // the 2nd chunk), 4 writes (2 chunks x 2 hooks), 5 reads (4 items + end-of-input),
+        // and 8 process hooks (2 hooks x 4 items).
         await Assert.That(listener.ChunkEvents).IsEqualTo(4);
         await Assert.That(listener.ReadEvents).IsEqualTo(5);
         await Assert.That(listener.ProcessEvents).IsEqualTo(4);
@@ -569,7 +569,7 @@ public class FlowBuilderTests
         await Assert.That(sink.Count).IsEqualTo(3);
     }
 
-    // ---------- Gardes ----------
+    // ---------- Guards ----------
 
     [Test]
     public Task Step_Build_Requires_Reader_Processor_And_Writer()
@@ -652,14 +652,14 @@ public class FlowBuilderTests
             .Writer(new ItemWriterDelegate<string>((_, _) => ValueTask.CompletedTask))
             .Build(new InMemoryJobRepository());
 
-    /// <summary>Renvoie l'état "full" quand le dernier step a écrit le nombre attendu d'items.</summary>
+    /// <summary>Returns the "full" state when the last step wrote the expected number of items.</summary>
     sealed class WriteCountDecider(int expected) : IDecider
     {
         public ExitStatus Decide(StepExecution lastStepExecution, JobExecution jobExecution)
             => lastStepExecution.WriteCount == expected ? new ExitStatus("full") : new ExitStatus("empty");
     }
 
-    /// <summary>Listener de step qui appelle un actionnaire à chaque fin de step.</summary>
+    /// <summary>Step listener that invokes a callback after each step.</summary>
     sealed class CountingListener(Action after) : IStepExecutionListener
     {
         public ValueTask BeforeStepAsync(StepExecution execution, CancellationToken cancellationToken) => ValueTask.CompletedTask;
@@ -680,7 +680,7 @@ public class FlowBuilderTests
         }
     }
 
-    /// <summary>Enregistre tous les hooks : step, chunk, lecture, traitement, écriture.</summary>
+    /// <summary>Records every hook: step, chunk, read, process, and write.</summary>
     sealed class RecordingListener
         : IStepExecutionListener, IChunkListener, IItemReadListener<string>,
           IItemProcessListener<string, string>, IItemWriteListener<string>

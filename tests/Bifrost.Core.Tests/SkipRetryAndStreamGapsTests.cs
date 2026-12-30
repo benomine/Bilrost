@@ -1,25 +1,25 @@
 using System.Data.Common;
 using System.Text;
-using Bifrost;
+
 using Bifrost.Engine;
 using Bifrost.Items;
 using Bifrost.Testing;
+
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using TUnit.Core;
 
 namespace Bifrost.Core.Tests;
 
 /// <summary>
-/// Couvre les chemins de saut, de reprise et d'échec du step à chunks, ainsi que
-/// les fins de fichier FlatFile, les flushs internes du writer et les `Dispose()`
-/// synchrones des lecteurs/écrivains relationnels.
+/// Covers chunk-step skip, retry, and failure paths; flat-file end-of-file behavior;
+/// internal writer flushes; and synchronous <c>Dispose()</c> on relational readers
+/// and writers.
 /// </summary>
 [NotInParallel]
 public sealed class SkipRetryAndStreamGapsTests
 {
     [Test]
-    public async Task Reader_Skip_Compte_L_Echec_De_Lecture_Et_Passe_A_L_Item_Suivant()
+    public async Task Reader_Skip_Counts_Read_Failure_And_Continues_With_Next_Item()
     {
         await using var harness = BatchHarness.InMemory();
         var repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -47,7 +47,7 @@ public sealed class SkipRetryAndStreamGapsTests
     }
 
     [Test]
-    public async Task Reader_Retry_Rejoue_L_Echec_De_Lecture_Et_Complte()
+    public async Task Reader_Retry_Replays_Read_Failure_And_Completes()
     {
         await using var harness = BatchHarness.InMemory();
         var repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -68,12 +68,12 @@ public sealed class SkipRetryAndStreamGapsTests
         StepExecution stepExecution = BatchAssertions.Step(execution, "retry-read");
         await Assert.That(stepExecution.ReadSkipCount).IsEqualTo(0);
         await Assert.That(stepExecution.WriteCount).IsEqualTo(4);
-        // 1 échec + 4 items + la lecture finale null.
+        // 1 failure + 4 items + the final null read.
         await Assert.That(reader.Calls).IsEqualTo(6);
     }
 
     [Test]
-    public async Task Reader_Echec_Non_Traite_Met_Le_Step_En_Echec()
+    public async Task Reader_Unhandled_Failure_Fails_Step()
     {
         await using var harness = BatchHarness.InMemory();
         var repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -90,8 +90,8 @@ public sealed class SkipRetryAndStreamGapsTests
         IJob job = Batch.Job("fatal-read-job").Steps(step).Build(repository);
         JobExecution execution = await harness.Launcher.StartAsync(job, NewRun(3), CancellationToken.None);
 
-        // Le classificateur ne connait que InvalidCastException : une exception non classee est
-        // sautable jusqu'a la limite, la suivante est fatale (MarkFailed).
+        // The classifier only knows InvalidCastException: an unclassified exception is
+        // skippable up to the limit; the next one is fatal (MarkFailed).
         BatchAssertions.AssertFailed(execution);
         StepExecution stepExecution = BatchAssertions.Step(execution, "fatal-read");
         await Assert.That(stepExecution.Status).IsEqualTo(StepStatus.Failed);
@@ -100,7 +100,7 @@ public sealed class SkipRetryAndStreamGapsTests
     }
 
     [Test]
-    public async Task Processor_Skip_Appelle_Le_Skip_Listener_Et_Compte_Le_Saut()
+    public async Task Processor_Skip_Invokes_Skip_Listener_And_Counts_Skipped_Item()
     {
         await using var harness = BatchHarness.InMemory();
         var repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -136,7 +136,7 @@ public sealed class SkipRetryAndStreamGapsTests
     }
 
     [Test]
-    public async Task Processor_Retry_Rejoue_Le_Traitement_Et_Ecrit_L_Item()
+    public async Task Processor_Retry_Replays_Processing_And_Writes_Item()
     {
         await using var harness = BatchHarness.InMemory();
         var repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -172,7 +172,7 @@ public sealed class SkipRetryAndStreamGapsTests
     }
 
     [Test]
-    public async Task Write_Echec_Declenche_L_Ecouteur_D_Ecriture_Et_L_Erreur_De_Chunk()
+    public async Task Writer_Failure_Invokes_Write_Listener_And_Chunk_Error_Handler()
     {
         await using var harness = BatchHarness.InMemory();
         var repository = harness.GetProvider().GetRequiredService<IJobRepository>();
@@ -197,12 +197,12 @@ public sealed class SkipRetryAndStreamGapsTests
         await Assert.That(stepExecution.RollbackCount).IsEqualTo(1);
         await Assert.That(writeListener.Errors).IsEqualTo(1);
         await Assert.That(chunkListener.ChunkErrors).IsEqualTo(1);
-        // Le chunk echoue : AfterChunkAsync n'est pas appele, seulement l'erreur de chunk.
+        // The chunk failed: AfterChunkAsync is not called; only the chunk-error hook runs.
         await Assert.That(chunkListener.ChunkHooks).IsEqualTo(0);
     }
 
     [Test]
-    public async Task FlatFile_Lit_L_Entete_Les_Lignes_Vides_Et_Le_Footer()
+    public async Task FlatFile_Reads_Header_Blank_Lines_And_Footer()
     {
         string content = "id,name\n\n1,alice\n2,bob\nfooter\n";
         await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(content));
@@ -220,13 +220,13 @@ public sealed class SkipRetryAndStreamGapsTests
         }
 
         await Assert.That(rows).IsEquivalentTo(new[] { "1,alice", "2,bob" });
-        // entete, ligne vide, 2 lignes de donnees, footer
+        // Header, blank line, 2 data lines, footer.
         await Assert.That(reader.LinesRead).IsEqualTo(5);
         await reader.DisposeAsync();
     }
 
     [Test]
-    public async Task FlatFile_S_Arrete_A_La_Derniere_Ligne_Sans_Saut_De_Ligne()
+    public async Task FlatFile_Stops_At_Final_Line_Without_Trailing_Newline()
     {
         string content = "entete\n1,alice\n2,bob\nfooter";
         await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(content));
@@ -248,7 +248,7 @@ public sealed class SkipRetryAndStreamGapsTests
     }
 
     [Test]
-    public async Task FlatFile_Writer_Flush_A_La_Fin_D_Un_Chunk_Et_A_Finish()
+    public async Task FlatFile_Writer_Flushes_At_Chunk_End_And_On_Finish()
     {
         using var stream = new MemoryStream();
         var writer = new FlatFileItemWriter<string>(stream, new FlatFileExtractor(), new FlatFileWriterOptions
@@ -267,7 +267,7 @@ public sealed class SkipRetryAndStreamGapsTests
     }
 
     [Test]
-    public async Task FlatFile_Writer_Ecrit_En_Registre_Quand_La_Ligne_Depasse_Le_Buffer()
+    public async Task FlatFile_Writer_Flushes_And_Grows_Buffer_When_Record_Exceeds_Capacity()
     {
         using var stream = new MemoryStream();
         var writer = new FlatFileItemWriter<string>(stream, new FlatFileExtractor(), new FlatFileWriterOptions
@@ -280,14 +280,14 @@ public sealed class SkipRetryAndStreamGapsTests
         await writer.FinishAsync(CancellationToken.None);
         string text = Encoding.UTF8.GetString(stream.ToArray());
 
-        // La premiere ligne remplit le registre ; la suivante declenche le flush puis
-        // l'agrandissement du buffer (EnsureRecordRoom double la capacite).
+        // The first line fills the buffer; the next triggers a flush and then grows the
+        // buffer (EnsureRecordRoom doubles its capacity).
         await Assert.That(text).IsEqualTo($"{longRecord}\nqueue\n");
         writer.Dispose();
     }
 
     [Test]
-    public async Task FlatFile_Writer_Flush_Un_Entete_Long_Puis_Les_Lignes_Courtes()
+    public async Task FlatFile_Writer_Flushes_Long_Header_Before_Short_Lines()
     {
         using var stream = new MemoryStream();
         var writer = new FlatFileItemWriter<string>(stream, new FlatFileExtractor(), new FlatFileWriterOptions
@@ -301,13 +301,13 @@ public sealed class SkipRetryAndStreamGapsTests
         await writer.FinishAsync(CancellationToken.None);
         string text = Encoding.UTF8.GetString(stream.ToArray());
 
-        // L'entete depasse le buffer : AppendLineAsync flushe en cours de ligne.
+        // The header exceeds the buffer, so AppendLineAsync flushes mid-line.
         await Assert.That(text).IsEqualTo($"{new string('h', 2048)}\na\nb\n");
         writer.Dispose();
     }
 
     [Test]
-    public async Task Get_Step_ExecutionContext_Snapshote_Le_Contexte_Persiste()
+    public async Task Get_Step_ExecutionContext_Snapshots_Persisted_Context()
     {
         var repository = new InMemoryJobRepository();
         var job = new NamedJob("context-job");
@@ -325,13 +325,13 @@ public sealed class SkipRetryAndStreamGapsTests
         await Assert.That(after.Contains("reader.cursor")).IsTrue();
         await Assert.That(after.Get("reader.cursor")).IsEqualTo(42L);
 
-        // Le snapshot est indépendant : modifier la copie ne touche pas la copie persistée.
+        // The snapshot is independent: changing the copy does not affect the persisted copy.
         after.Put("reader.cursor", 99L);
         await Assert.That(repository.GetStepExecutionContext(stepExecution).Get("reader.cursor")).IsEqualTo(42L);
     }
 
     [Test]
-    public async Task Paged_Item_Reader_Dispose_Synchrone_Ferme_La_Connection()
+    public async Task Paged_Item_Reader_Synchronous_Dispose_Closes_Connection()
     {
         string database = Path.Combine(Path.GetTempPath(), $"bifrost-paged-{Guid.NewGuid():N}.db");
         SqliteConnection connection = NewConnection(database);
@@ -360,13 +360,13 @@ public sealed class SkipRetryAndStreamGapsTests
         reader.Dispose();
         await Assert.That(reader.ItemsRead).IsEqualTo(1);
 
-        // Le pool SQLite garde des connexions ouvertes : il faut le purger avant de supprimer le fichier.
+        // The SQLite pool keeps connections open; clear it before deleting the file.
         SqliteConnection.ClearAllPools();
         File.Delete(database);
     }
 
     [Test]
-    public async Task Db_Batch_Item_Writer_Dispose_Synchrone_Rouleback_La_Transaction()
+    public async Task Db_Batch_Item_Writer_Synchronous_Dispose_Rolls_Back_Transaction()
     {
         string database = Path.Combine(Path.GetTempPath(), $"bifrost-writer-{Guid.NewGuid():N}.db");
         SqliteConnection connection = NewConnection(database);
@@ -394,11 +394,11 @@ public sealed class SkipRetryAndStreamGapsTests
         SqliteConnection verify = NewConnection(database);
         SqliteCommand command = verify.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM page_test;";
-        // Les lignes semees subsistent, les 2 inserts du chunk sont annules par le rollback.
+        // The seeded rows remain; the chunk's 2 inserts are canceled by the rollback.
         await Assert.That(Convert.ToInt32(command.ExecuteScalar())).IsEqualTo(3);
         verify.Dispose();
 
-        // Le pool SQLite garde des connexions ouvertes : il faut le purger avant de supprimer le fichier.
+        // The SQLite pool keeps connections open; clear it before deleting the file.
         SqliteConnection.ClearAllPools();
         File.Delete(database);
     }
@@ -439,7 +439,7 @@ public sealed class SkipRetryAndStreamGapsTests
         }
     }
 
-    /// <summary>Lecteur qui échoue les <c>throwFirst</c> premiers appels, puis donne 4 items.</summary>
+    /// <summary>Reader that fails on the first <c>throwFirst</c> calls, then returns 4 items.</summary>
     sealed class FlakyReader(int throwFirst) : IItemReader<string>
     {
         public int Calls;
@@ -462,7 +462,7 @@ public sealed class SkipRetryAndStreamGapsTests
         }
     }
 
-    /// <summary>Compte les hooks de lecture.</summary>
+    /// <summary>Counts read hooks.</summary>
     sealed class ReadListener : IItemReadListener<string>
     {
         public int After;
@@ -548,7 +548,7 @@ public sealed class SkipRetryAndStreamGapsTests
         }
     }
 
-    /// <summary>Le mapper filtre les lignes vides en retournant null.</summary>
+    /// <summary>The mapper filters empty lines by returning null.</summary>
     sealed class FlatFileMapper : IRecordMapper<string>
     {
         public string? Map(ReadOnlySpan<char> record, long line)

@@ -14,7 +14,7 @@ public sealed class SqlServerSqlDialect : RelationalSqlDialect
 {
     private readonly string _schemaName;
 
-    /// <summary>Creates a dialect that owns the given schema (default <c>batch</c>). The schema name is
+    /// <summary>Creates a dialect that owns the given schema (default <c>bifrost</c>). The schema name is
     /// used verbatim, so its case is preserved in every bracket-quoted identifier.</summary>
     public SqlServerSqlDialect(string schemaName)
     {
@@ -51,7 +51,7 @@ public sealed class SqlServerSqlDialect : RelationalSqlDialect
 
     /// <summary>
     /// Selects the next value of a schema-qualified sequence:
-    /// <c>SELECT NEXT VALUE FOR [batch].[BATCH_JOB_SEQ]</c>. Both parts are bracket-quoted, so the
+    /// <c>SELECT NEXT VALUE FOR [bifrost].[BATCH_JOB_SEQ]</c>. Both parts are bracket-quoted, so the
     /// case of the schema and sequence names is preserved.
     /// </summary>
     public override string NextIdSql(string sequenceName)
@@ -73,16 +73,16 @@ public sealed class SqlServerSqlDialect : RelationalSqlDialect
     /// <c>sys.sequences</c>; SQL Server has no <c>CREATE SEQUENCE IF NOT EXISTS</c>.</summary>
     protected override IEnumerable<string> CreateSequenceSql =>
     [
-        GuardedCreateSequence(BatchTables.JobSequence),
-        GuardedCreateSequence(BatchTables.StepSequence),
+        GuardedCreateSequence(BifrostTables.JobSequence),
+        GuardedCreateSequence(BifrostTables.StepSequence),
     ];
 
     /// <summary>Idempotent <c>DROP SEQUENCE</c> for the job and step sequences, guarded by
     /// <c>sys.sequences</c>.</summary>
     protected override IEnumerable<string> DropSequenceSql =>
     [
-        GuardedDropSequence(BatchTables.JobSequence),
-        GuardedDropSequence(BatchTables.StepSequence),
+        GuardedDropSequence(BifrostTables.JobSequence),
+        GuardedDropSequence(BifrostTables.StepSequence),
     ];
 
     /// <summary>

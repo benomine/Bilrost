@@ -1,0 +1,11 @@
+body {
+    font-family: "Segoe UI", sans-serif;
+    margin: 0;
+}
+
+.sample-layout,
+.sample-home {
+    margin: 0 auto;
+    max-width: 90rem;
+    padding: 1.5rem;
+}

@@ -11,9 +11,9 @@ namespace Bifrost.Extensions.DependencyInjection;
 /// </summary>
 public sealed class BifrostSchemaInitializationService : IHostedService
 {
-    private readonly BatchSchemaInitializer _initializer;
+    private readonly BifrostSchemaInitializer _initializer;
 
-    public BifrostSchemaInitializationService(BatchSchemaInitializer initializer)
+    public BifrostSchemaInitializationService(BifrostSchemaInitializer initializer)
     {
         ArgumentNullException.ThrowIfNull(initializer);
         _initializer = initializer;

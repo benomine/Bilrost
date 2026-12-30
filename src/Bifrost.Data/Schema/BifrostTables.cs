@@ -1,10 +1,10 @@
 namespace Bifrost.Data;
 
 /// <summary>
-/// Canonical table, column, and sequence names of the batch schema.
+/// Canonical table, column, and sequence names of the bifrost schema.
 /// Column names are identical across all dialects; only column types differ.
 /// </summary>
-public static class BatchTables
+public static class BifrostTables
 {
     public const string JobInstance = "BATCH_JOB_INSTANCE";
     public const string JobExecution = "BATCH_JOB_EXECUTION";

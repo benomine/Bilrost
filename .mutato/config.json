@@ -1,0 +1,45 @@
+{
+  "$schema": "https://mutato.dev/schema/v1/config.json",
+  "projects": [
+    "src/Bifrost/Bifrost.csproj",
+    "src/Bifrost.Csv/Bifrost.Csv.csproj",
+    "src/Bifrost.Data/Bifrost.Data.csproj",
+    "src/Bifrost.Data.MySql/Bifrost.Data.MySql.csproj",
+    "src/Bifrost.Data.Postgres/Bifrost.Data.Postgres.csproj",
+    "src/Bifrost.Data.Sqlite/Bifrost.Data.Sqlite.csproj",
+    "src/Bifrost.Data.SqlServer/Bifrost.Data.SqlServer.csproj",
+    "src/Bifrost.Excel/Bifrost.Excel.csproj",
+    "src/Bifrost.Extensions.DependencyInjection/Bifrost.Extensions.DependencyInjection.csproj",
+    "src/Bifrost.Dashboard/Bifrost.Dashboard.csproj",
+    "src/Bifrost.FixedWidth/Bifrost.FixedWidth.csproj",
+    "src/Bifrost.Telemetry/Bifrost.Telemetry.csproj",
+    "src/Bifrost.Testing/Bifrost.Testing.csproj"
+  ],
+  "test-projects": [
+    "tests/Bifrost.Testing.Tests/Bifrost.Testing.Tests.csproj",
+    "tests/Bifrost.Data.Tests/Bifrost.Data.Tests.csproj",
+    "tests/Bifrost.Data.Sqlite.Tests/Bifrost.Data.Sqlite.Tests.csproj",
+    "tests/Bifrost.Extensions.DependencyInjection.Tests/Bifrost.Extensions.DependencyInjection.Tests.csproj",
+    "tests/Bifrost.Telemetry.Tests/Bifrost.Telemetry.Tests.csproj",
+    "tests/Bifrost.FixedWidth.Tests/Bifrost.FixedWidth.Tests.csproj",
+    "tests/Bifrost.Csv.Tests/Bifrost.Csv.Tests.csproj",
+    "tests/Bifrost.Excel.Tests/Bifrost.Excel.Tests.csproj",
+    "tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj",
+    "tests/Bifrost.Dashboard.Tests/Bifrost.Dashboard.Tests.csproj"
+  ],
+
+  "configuration": "Release",
+  "target-framework": "net11.0",
+  // Common settings (uncomment to use). Keys share the CLI flag names; any flag
+  // overrides its key. Relative paths resolve against the folder holding .mutato/.
+  // "filter": "My.Namespace.OrType",                        // restrict what gets mutated
+  // "since": "auto",                                        // only mutate what changed: in GitHub Actions a pull request's or merge queue's changes (any other event, such as a push, runs everything), outside CI since the default branch; or a git ref
+  // "workers": 4,                                           // parallel warm hosts (default: physical cores, at most CPUs-1)
+  // "timeout": 10,                                          // per-mutant budget ceiling, seconds
+  // "configuration": "Release",                             // build configuration (default Debug): match what your CI tests
+  // "audit-percent": 25,                                    // re-decide 25% of mutants in a 2nd pass to detect leaked static state
+  // "recheck": false,                                       // skip the 2nd baseline pass (on by default: idempotence check + cold-route first-touch mutants)
+  // "json-report": ".mutato/reports/mutation-report.json",  // Stryker-schema report
+  // "html-report": ".mutato/reports/my-report.html",        // HTML report (default: .mutato/reports/mutation-report.html)
+  // "thresholds": { "high": 80, "break": 60 },              // score colours; below break exits 2 (CI gate)
+}

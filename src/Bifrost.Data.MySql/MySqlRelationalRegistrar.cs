@@ -1,5 +1,3 @@
-using Bifrost;
-
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bifrost.Data.MySql;
@@ -33,7 +31,7 @@ public sealed class MySqlRelationalRegistrar : IBifrostRelationalRegistrar
         services.AddSingleton<ISqlDialect>(dialect);
         services.AddSingleton<IExecutionContextSerializer>(serializer);
         services.AddSingleton(options);
-        services.AddSingleton<BatchSchemaInitializer>();
+        services.AddSingleton<BifrostSchemaInitializer>();
 
         var repository = new RelationalJobRepository(factory, dialect, serializer, options);
         services.AddSingleton<IJobRepository>(repository);

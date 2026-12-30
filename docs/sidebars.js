@@ -26,6 +26,8 @@ const sidebars = {
         "guides/persistence",
         "guides/retry-and-skip",
         "guides/telemetry",
+        "guides/dashboard",
+        "guides/samples",
         "guides/aspire",
         "guides/file-formats",
         "guides/testing",

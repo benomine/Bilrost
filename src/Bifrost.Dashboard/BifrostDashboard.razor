@@ -1,0 +1,533 @@
+@page "/bifrost"
+@attribute [Authorize]
+@implements IAsyncDisposable
+@using System.Globalization
+@using Microsoft.FluentUI.AspNetCore.Components.Charts
+@using Icons = Microsoft.FluentUI.AspNetCore.Components.Icons
+@using Microsoft.Extensions.Logging
+@inject IJobExplorer JobExplorer
+@inject IJobRegistry JobRegistry
+@inject ILogger<BifrostDashboard> Logger
+
+<PageTitle>Bifrost dashboard</PageTitle>
+
+<div class="dashboard-shell" data-theme="@(_isDarkTheme ? "dark" : "light")">
+    <main class="bifrost-dashboard">
+        <header class="dashboard-header">
+            <div class="dashboard-intro">
+                <p class="dashboard-kicker">OPERATIONS</p>
+                <h1>Bifrost dashboard</h1>
+                <p>Read-only view of registered jobs and their latest persisted executions.</p>
+            </div>
+            <div class="dashboard-actions">
+                <button class="theme-toggle" type="button"
+                        aria-label="@($"Switch to {(_isDarkTheme ? "light" : "dark")} theme")"
+                        title="@($"Switch to {(_isDarkTheme ? "light" : "dark")} theme")" @onclick="ToggleTheme">
+                    @if (_isDarkTheme)
+                    {
+                        <FluentIcon Icon="@(Icons.Regular.Size20.WeatherSunny)" />
+                    }
+                    else
+                    {
+                        <FluentIcon Icon="@(Icons.Regular.Size20.WeatherMoon)" />
+                    }
+                </button>
+                <label class="auto-refresh-toggle">
+                    <input type="checkbox" aria-label="Enable auto-refresh" @bind="_autoRefreshEnabled" />
+                    <span>Auto-refresh <span class="auto-refresh-interval">(30s)</span></span>
+                </label>
+                <button class="refresh-button" type="button" @onclick="RefreshAsync">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.ArrowSync)" />
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        @if (_refreshError is not null)
+        {
+            <div class="refresh-error" role="alert">@_refreshError</div>
+        }
+
+        @if (_loading)
+        {
+            <p class="loading-state" role="status">Loading job history...</p>
+        }
+        else if (_jobs.Count == 0)
+        {
+            <FluentCard class="dashboard-card">
+                <div class="empty-state">
+                    <h2>No registered jobs</h2>
+                    <p>Register jobs with Bifrost before opening the dashboard.</p>
+                </div>
+            </FluentCard>
+        }
+        else
+        {
+            <section class="summary-grid" aria-label="Execution summary">
+                <FluentCard class="dashboard-card summary-card">
+                    <div class="summary-card-content">
+                        <h2 class="summary-label">Registered jobs</h2>
+                        <p class="summary-value">@_jobs.Count</p>
+                    </div>
+                </FluentCard>
+                <FluentCard class="dashboard-card summary-card">
+                    <div class="summary-card-content">
+                        <h2 class="summary-label">Job instances</h2>
+                        <p class="summary-value">@_jobs.Sum(job => job.InstanceCount)</p>
+                    </div>
+                </FluentCard>
+                <FluentCard class="dashboard-card summary-card summary-card-failed">
+                    <div class="summary-card-content summary-card-failed-content">
+                        <h2 class="summary-label">Recent failed executions</h2>
+                        <p class="summary-value">@RecentExecutions.Count(execution => execution.Status == JobStatus.Failed)
+                        </p>
+                    </div>
+                </FluentCard>
+                <FluentCard class="dashboard-card summary-card summary-card-running">
+                    <div class="summary-card-content summary-card-running-content">
+                        <h2 class="summary-label">Recent running executions</h2>
+                        <p class="summary-value">@RecentExecutions.Count(execution => execution.Status == JobStatus.Running)
+                        </p>
+                    </div>
+                </FluentCard>
+            </section>
+
+            @if (RecentExecutions.Count > 0 || _executionTrendChartData.Count > 0)
+            {
+                <section class="chart-grid" aria-label="Execution charts">
+                    @if (RecentExecutions.Count > 0)
+                    {
+                        <FluentCard class="dashboard-card chart-card">
+                            <div class="chart-card-content">
+                                <FluentDonutChart ChartTitle="Recent execution status" ChartData="@StatusChartData"
+                                                  ValueInsideDonut="@RecentExecutions.Count.ToString()" InnerRadius="55" Width="100%"
+                                                  RoundedCorners="true" />
+                                <p class="chart-caption">
+                                    Latest execution for up to ten recent instances per registered job.
+                                </p>
+                            </div>
+                        </FluentCard>
+                    }
+                    @if (_executionTrendChartData.Count > 0)
+                    {
+                        <FluentCard class="dashboard-card chart-card">
+                            <div class="chart-card-content">
+                                <FluentLineChart ChartTitle="All job executions over time" ChartData="@_executionTrendChartData"
+                                                 ShowMarkers="true" Width="100%" RoundedCorners="true"
+                                                 XAxisTitle="All persisted executions by UTC start date and status." />
+                            </div>
+                        </FluentCard>
+                    }
+                </section>
+            }
+
+            <section class="jobs-section" aria-label="Registered jobs">
+                <div class="job-list-toolbar">
+                    <div>
+                        <h2 class="section-heading">Jobs</h2>
+                        <p class="job-filter-count" aria-live="polite">@FilteredJobs.Count of @_jobs.Count jobs</p>
+                    </div>
+                    <label class="job-filter">
+                        <span>Filter jobs</span>
+                        <input type="search" aria-label="Filter jobs" placeholder="Search by job name" @bind="_jobFilter"
+                               @bind:event="oninput" />
+                    </label>
+                </div>
+
+                @if (FilteredJobs.Count == 0)
+                {
+                    <FluentCard class="dashboard-card">
+                        <div class="empty-state">
+                            <h2>No matching jobs</h2>
+                            <p>Try a different job name or clear the filter.</p>
+                        </div>
+                    </FluentCard>
+                }
+                else
+                {
+                    <div class="job-list">
+                        @foreach (JobSummary job in FilteredJobs)
+                        {
+                            <FluentCard class="dashboard-card job-card">
+                                <div class="job-card-content">
+                                    <div class="job-card-header">
+                                        <div>
+                                            <p class="job-kicker">REGISTERED JOB</p>
+                                            <h2 class="job-name">@job.Name</h2>
+                                        </div>
+                                        <p class="job-instance-count">
+                                            <strong>@job.InstanceCount</strong>
+                                            <span>instances</span>
+                                        </p>
+                                    </div>
+                                    @if (job.InstanceCount == 0)
+                                    {
+                                        <p class="empty-state">No executions have been persisted for this job.</p>
+                                    }
+                                    else
+                                    {
+                                        <div class="table-scroll">
+                                            <FluentDataGrid TGridItem="ExecutionSummary" ResizableColumns="true" AutoFit="true"
+                                                            SortMode="DataGridSortMode.Multiple"
+                                                            ItemsProvider="@(request => LoadExecutionsAsync(job, request))"
+                                                            Pagination="@job.Pagination" DisplayMode="DataGridDisplayMode.Table"
+                                                            aria-label="@($"Latest executions for {job.Name}")">
+                                                <PropertyColumn Property="@(execution => execution.JobName)" Title="Job" />
+                                                <PropertyColumn Property="@(execution => execution.InstanceId)" Title="Instance ID"
+                                                                Sortable="true" />
+                                                <TemplateColumn Title="Execution ID"
+                                                                SortBy="@(GridSort<ExecutionSummary>.ByAscending(execution => execution.Id))">
+                                                    @context.ExecutionLabel
+                                                </TemplateColumn>
+                                                <TemplateColumn Title="Status"
+                                                                SortBy="@(GridSort<ExecutionSummary>.ByAscending(execution => execution.Status))">
+                                                    <span class="status-badge @StatusClass(context.Status)">
+                                                        @(context.Status?.ToString() ?? "No execution")
+                                                    </span>
+                                                </TemplateColumn>
+                                                <PropertyColumn Property="@(execution => execution.ExitCode)" Title="Exit code"
+                                                                Sortable="true" />
+                                                <TemplateColumn Title="Started"
+                                                                SortBy="@(GridSort<ExecutionSummary>.ByAscending(execution => execution.StartTime))">
+                                                    @context.Started
+                                                </TemplateColumn>
+                                                <PropertyColumn Property="@(execution => execution.StepCount)" Title="Steps"
+                                                                Sortable="true" />
+                                            </FluentDataGrid>
+                                        </div>
+                                        @if (job.InstanceCount > job.Pagination.ItemsPerPage)
+                                        {
+                                            <div class="pagination-row" data-theme="@(_isDarkTheme ? "dark" : "light")">
+                                                <FluentPaginator State="@job.Pagination" />
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </FluentCard>
+                        }
+                    </div>
+                }
+            </section>
+        }
+
+        <time class="last-refreshed" datetime="@FormatTimestamp(_lastRefreshed)">
+            Last refreshed: @FormatTime(_lastRefreshed)
+        </time>
+    </main>
+</div>
+
+@code {
+    private const int RecentInstanceLimit = 10;
+    private const int HistoryInstancePageSize = 250;
+    private static readonly TimeSpan AutoRefreshInterval = TimeSpan.FromSeconds(30);
+
+    private readonly CancellationTokenSource _disposeTokenSource = new();
+    private IReadOnlyList<JobSummary> _jobs = [];
+    private bool _loading = true;
+    private bool _isDarkTheme;
+    private bool _autoRefreshEnabled = true;
+    private DateTimeOffset? _lastRefreshed;
+    private string _jobFilter = string.Empty;
+    private string? _refreshError;
+    private Task _autoRefreshTask = Task.CompletedTask;
+    private IReadOnlyList<LineChartSeries> _executionTrendChartData = [];
+
+    private IReadOnlyList<ExecutionSummary> RecentExecutions
+        => _jobs.SelectMany(job => job.RecentExecutions).ToArray();
+
+    private IReadOnlyList<DonutDataPoint> StatusChartData
+        => RecentExecutions
+            .GroupBy(execution => execution.Status)
+            .Select(group => new DonutDataPoint
+            {
+                Legend = group.Key?.ToString() ?? "No execution",
+                Data = group.Count(),
+                Color = DataVizPalette.Custom,
+                CustomColor = StatusChartColor(group.Key),
+            })
+            .ToArray();
+
+    private IReadOnlyList<JobSummary> FilteredJobs
+        => string.IsNullOrWhiteSpace(_jobFilter)
+            ? _jobs
+            : _jobs.Where(job => job.Name.Contains(_jobFilter, StringComparison.OrdinalIgnoreCase)).ToArray();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync();
+        _autoRefreshTask = RunAutoRefreshAsync(_disposeTokenSource.Token);
+    }
+
+    private void ToggleTheme() => _isDarkTheme = !_isDarkTheme;
+
+    private Task RefreshAsync()
+    {
+        _refreshError = null;
+        try
+        {
+            Dictionary<string, PaginationState> existingPagination = _jobs
+                .ToDictionary(job => job.Name, job => job.Pagination, StringComparer.Ordinal);
+            var jobs = new List<JobSummary>();
+            var executionCountsByStatusAndDay = new Dictionary<(DateOnly Day, JobStatus Status), int>();
+            var executionCountsByDay = new Dictionary<DateOnly, int>();
+            var activeDays = new SortedSet<DateOnly>();
+            foreach (string name in JobRegistry.Names.Order(StringComparer.Ordinal))
+            {
+                int instanceCount = JobExplorer.GetJobInstanceCount(name);
+                var recentExecutions = new List<ExecutionSummary>(Math.Min(instanceCount, RecentInstanceLimit));
+                var executionsForGrid = new List<ExecutionSummary>(instanceCount);
+                int offset = 0;
+                while (offset < instanceCount)
+                {
+                    int pageSize = Math.Min(HistoryInstancePageSize, instanceCount - offset);
+                    IReadOnlyList<JobInstance> instances = JobExplorer.GetJobInstances(name, offset, pageSize);
+                    if (instances.Count == 0)
+                    {
+                        break;
+                    }
+
+                    foreach (JobInstance instance in instances)
+                    {
+                        IReadOnlyList<JobExecution> executions = JobExplorer.GetJobExecutionsForJob(instance);
+                        ExecutionSummary summary = CreateExecutionSummary(
+                            name,
+                            instance,
+                            executions,
+                            includeStepCount: offset < RecentInstanceLimit);
+                        executionsForGrid.Add(summary);
+                        if (offset < RecentInstanceLimit)
+                        {
+                            recentExecutions.Add(summary);
+                        }
+
+                        foreach (JobExecution execution in executions)
+                        {
+                            if (execution.StartTime is not DateTimeOffset startTime)
+                            {
+                                continue;
+                            }
+
+                            DateOnly day = DateOnly.FromDateTime(startTime.UtcDateTime);
+                            var key = (day, execution.Status);
+                            executionCountsByStatusAndDay[key] =
+                                executionCountsByStatusAndDay.GetValueOrDefault(key) + 1;
+                            executionCountsByDay[day] = executionCountsByDay.GetValueOrDefault(day) + 1;
+                            activeDays.Add(day);
+                        }
+
+                        offset++;
+                    }
+                }
+
+                PaginationState pagination = existingPagination.TryGetValue(name, out PaginationState? existing)
+                    ? existing
+                    : new PaginationState { ItemsPerPage = RecentInstanceLimit };
+                jobs.Add(new JobSummary(name, instanceCount, recentExecutions, executionsForGrid, pagination));
+            }
+
+            IReadOnlyList<LineChartSeries> executionTrendChartData = BuildExecutionTrendChartData(
+                activeDays,
+                executionCountsByDay,
+                executionCountsByStatusAndDay);
+            _jobs = jobs;
+            _executionTrendChartData = executionTrendChartData;
+            _lastRefreshed = DateTimeOffset.UtcNow;
+        }
+        catch (Exception exception)
+        {
+            _refreshError = "Unable to refresh job history. See application logs for details.";
+            Logger.LogError(exception, "Unable to refresh Bifrost dashboard job history.");
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private async Task RunAutoRefreshAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(AutoRefreshInterval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                if (!_autoRefreshEnabled)
+                {
+                    continue;
+                }
+
+                await InvokeAsync(RefreshAsync);
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private ValueTask<GridItemsProviderResult<ExecutionSummary>> LoadExecutionsAsync(
+        JobSummary job,
+        GridItemsProviderRequest<ExecutionSummary> request)
+    {
+        int startIndex = Math.Min(request.StartIndex, job.InstanceCount);
+        int requestedCount = request.Count ?? job.Pagination.ItemsPerPage;
+        int pageSize = Math.Min(requestedCount, job.InstanceCount - startIndex);
+        if (request.GetSortByProperties().Any(sort => sort.PropertyName == nameof(ExecutionSummary.StepCount)))
+        {
+            LoadAllStepCounts(job);
+        }
+
+        ExecutionSummary[] executions = request
+            .ApplySorting(job.Executions.AsQueryable())
+            .Skip(startIndex)
+            .Take(pageSize)
+            .Select(EnsureStepCount)
+            .ToArray();
+
+        return ValueTask.FromResult(GridItemsProviderResult.From(executions, job.InstanceCount));
+    }
+
+    private void LoadAllStepCounts(JobSummary job)
+    {
+        for (int i = 0; i < job.Executions.Count; i++)
+        {
+            job.Executions[i] = EnsureStepCount(job.Executions[i]);
+        }
+    }
+
+    private ExecutionSummary EnsureStepCount(ExecutionSummary execution)
+        => execution.StepCount.HasValue
+            ? execution
+            : execution.Id is long executionId
+                ? execution with { StepCount = JobExplorer.GetStepExecutions(executionId).Count }
+                : execution with { StepCount = 0 };
+
+    private ExecutionSummary CreateExecutionSummary(
+        string jobName,
+        JobInstance instance,
+        IReadOnlyList<JobExecution> executions,
+        bool includeStepCount)
+    {
+        JobExecution? latest = executions.OrderByDescending(execution => execution.Id).FirstOrDefault();
+        if (latest is null)
+        {
+            return new ExecutionSummary(jobName, instance.Id, null, null, "Not available", null, 0);
+        }
+
+        int? stepCount = includeStepCount ? JobExplorer.GetStepExecutions(latest.Id).Count : null;
+        return new ExecutionSummary(
+            jobName,
+            instance.Id,
+            latest.Id,
+            latest.Status,
+            latest.ExitStatus.Code,
+            latest.StartTime,
+            stepCount);
+    }
+
+    private static IReadOnlyList<LineChartSeries> BuildExecutionTrendChartData(
+        IEnumerable<DateOnly> activeDays,
+        IReadOnlyDictionary<DateOnly, int> executionCountsByDay,
+        IReadOnlyDictionary<(DateOnly Day, JobStatus Status), int> executionCountsByStatusAndDay)
+    {
+        DateOnly[] days = activeDays.OrderBy(day => day).ToArray();
+        if (days.Length == 0)
+        {
+            return [];
+        }
+
+        var series = new List<LineChartSeries>
+        {
+            new()
+            {
+                Legend = "All executions",
+                Data = days.Select(day => new LineChartDataPoint
+                {
+                    X = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    Y = executionCountsByDay[day],
+                }).ToArray(),
+                Color = DataVizPalette.Custom,
+                CustomColor = "#5E81AC",
+            },
+        };
+
+        foreach (JobStatus status in Enum.GetValues<JobStatus>())
+        {
+            if (!executionCountsByStatusAndDay.Keys.Any(key => key.Status == status))
+            {
+                continue;
+            }
+
+            series.Add(new LineChartSeries
+            {
+                Legend = status == JobStatus.Unknown ? "Other" : status.ToString(),
+                Data = days.Select(day => new LineChartDataPoint
+                {
+                    X = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    Y = executionCountsByStatusAndDay.GetValueOrDefault((day, status)),
+                }).ToArray(),
+                Color = DataVizPalette.Custom,
+                CustomColor = StatusChartColor(status),
+            });
+        }
+
+        return series;
+    }
+
+    private static string StatusClass(JobStatus? status) => status switch
+    {
+        JobStatus.Completed => "completed",
+        JobStatus.Failed => "failed",
+        JobStatus.Running => "running",
+        _ => "other",
+    };
+
+    private static string StatusChartColor(JobStatus? status) => status switch
+    {
+        JobStatus.Completed => "#A3BE8C",
+        JobStatus.Failed => "#BF616A",
+        JobStatus.Running => "#88C0D0",
+        _ => "#EBCB8B",
+    };
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposeTokenSource.Cancel();
+        try
+        {
+            await _autoRefreshTask;
+        }
+        finally
+        {
+            _disposeTokenSource.Dispose();
+        }
+    }
+
+    private static string FormatTime(DateTimeOffset? value)
+        => value?.ToLocalTime().ToString("g") ?? "Not available";
+
+    private static string FormatTimestamp(DateTimeOffset? value)
+        => value?.ToString("O") ?? string.Empty;
+
+    private sealed record JobSummary(
+        string Name,
+        int InstanceCount,
+        IReadOnlyList<ExecutionSummary> RecentExecutions,
+        List<ExecutionSummary> Executions,
+        PaginationState Pagination);
+
+    private sealed record ExecutionSummary(
+        string JobName,
+        long InstanceId,
+        long? Id,
+        JobStatus? Status,
+        string ExitCode,
+        DateTimeOffset? StartTime,
+        int? StepCount)
+    {
+        public string ExecutionLabel => Id?.ToString() ?? "Not available";
+        public string Started => FormatTime(StartTime);
+    }
+}

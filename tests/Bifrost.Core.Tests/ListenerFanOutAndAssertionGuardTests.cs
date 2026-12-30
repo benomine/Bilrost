@@ -3,20 +3,17 @@ using Bifrost.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
 
-using TUnit.Core;
-
 namespace Bifrost.Core.Tests;
 
 /// <summary>
-/// Tests des chemins collectifs de l'agrégateur de listeners (plusieurs listeners du même
-/// type : les boucles de BeforeStep/AfterStep/BeforeChunk/AfterChunk/AfterChunkError) et
-/// des messages d'échec des helpers d'assertion <see cref="BatchAssertions" />, qui sont la
-/// surface publique de la bibliothèque de test.
+/// Tests for listener aggregator fan-out (multiple listeners of the same type through the
+/// BeforeStep/AfterStep/BeforeChunk/AfterChunk/AfterChunkError loops) and failure messages
+/// from the <see cref="BatchAssertions" /> helpers, the test library's public surface.
 /// </summary>
 [NotInParallel]
 public sealed class ListenerFanOutAndAssertionGuardTests
 {
-    // ---------- Fan-out de l'agrégateur ----------
+    // ---------- Aggregator fan-out ----------
 
     [Test]
     public async Task Aggregator_Fans_Out_Every_Hook_To_All_Registered_Listeners()
@@ -60,7 +57,7 @@ public sealed class ListenerFanOutAndAssertionGuardTests
         BatchAssertions.AssertCompleted(execution);
 
         await Assert.That(written.Count).IsEqualTo(4);
-        // Chaque listener voit les mêmes hooks : les boucles de l'agrégateur sont parcourues.
+        // Each listener receives the same hooks, exercising every aggregator loop.
         await Assert.That(first.StepHooks).IsEqualTo(2);
         await Assert.That(second.StepHooks).IsEqualTo(2);
         await Assert.That(first.ChunkHooks).IsEqualTo(5);
@@ -105,7 +102,7 @@ public sealed class ListenerFanOutAndAssertionGuardTests
         await Assert.That(second.ChunkHooks).IsEqualTo(1);
     }
 
-    // ---------- BatchAssertions : messages d'échec ----------
+    // ---------- BatchAssertions: failure messages ----------
 
     [Test]
     public async Task Assert_Completed_Rejects_A_Failed_Job_And_A_Non_Completed_Exit()
@@ -117,7 +114,7 @@ public sealed class ListenerFanOutAndAssertionGuardTests
 
         ExpectThrow<InvalidOperationException>(() => BatchAssertions.AssertCompleted(failed));
 
-        // Le step est terminé mais l'exit status n'est pas COMPLETED.
+        // The step is complete, but its exit status is not COMPLETED.
         JobExecution stopped = repository.CreateJobExecution("guard-job", JobParameters.Empty, isRestart: false);
         stopped.Status = JobStatus.Completed;
         stopped.ExitStatus = ExitStatus.Stopped;
@@ -140,7 +137,7 @@ public sealed class ListenerFanOutAndAssertionGuardTests
         step.IncrementWriteCount(1);
         step.IncrementWriteCount(1);
 
-        // Le bon couple passe, puis chaque désaccord lève avec son message.
+        // The matching pair passes; each mismatch then throws with its corresponding message.
         BatchAssertions.AssertStepCounts(step, 1, 2);
         ExpectThrow<InvalidOperationException>(() => BatchAssertions.AssertStepCounts(step, 2, 2));
         ExpectThrow<InvalidOperationException>(() => BatchAssertions.AssertStepCounts(step, 1, 1));
@@ -202,7 +199,7 @@ public sealed class ListenerFanOutAndAssertionGuardTests
 
     // ---------- Helper ----------
 
-    /// <summary>Compte chaque famille de hooks de l'agrégateur.</summary>
+    /// <summary>Counts each family of aggregator hooks.</summary>
     sealed class CountingListener
         : IStepExecutionListener, IChunkListener, IRetryListener
     {

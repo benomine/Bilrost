@@ -1,4 +1,5 @@
 using Bifrost.Testing;
+using Bifrost.Tests.Shared;
 
 namespace Bifrost.Core.Tests;
 

@@ -2,7 +2,6 @@ using Bifrost.Data.MySql;
 using Bifrost.Data.Postgres;
 using Bifrost.Data.Sqlite;
 using Bifrost.Data.SqlServer;
-using Bifrost.Extensions.DependencyInjection;
 
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Configurations;
@@ -15,7 +14,6 @@ using Testcontainers.MsSql;
 using Testcontainers.MySql;
 using Testcontainers.PostgreSql;
 
-using TUnit.Core;
 using TUnit.Core.Interfaces;
 
 namespace Bifrost.Testing;

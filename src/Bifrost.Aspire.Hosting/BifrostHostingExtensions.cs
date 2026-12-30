@@ -1,5 +1,3 @@
-using Aspire.Hosting.ApplicationModel;
-
 namespace Bifrost.Aspire.Hosting;
 
 /// <summary>

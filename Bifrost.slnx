@@ -14,11 +14,27 @@
     <Project Path="src/Bifrost.Aspire/Bifrost.Aspire.csproj" />
     <Project Path="src/Bifrost.Aspire.Hosting/Bifrost.Aspire.Hosting.csproj" />
     <Project Path="src/Bifrost.Testing/Bifrost.Testing.csproj" />
+    <Project Path="src/Bifrost.Dashboard/Bifrost.Dashboard.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj" />
+    <Project Path="tests/Bifrost.Data.Tests/Bifrost.Data.Tests.csproj" />
+    <Project Path="tests/Bifrost.Data.Sqlite.Tests/Bifrost.Data.Sqlite.Tests.csproj" />
+    <Project Path="tests/Bifrost.Extensions.DependencyInjection.Tests/Bifrost.Extensions.DependencyInjection.Tests.csproj" />
+    <Project Path="tests/Bifrost.Csv.Tests/Bifrost.Csv.Tests.csproj" />
+    <Project Path="tests/Bifrost.Excel.Tests/Bifrost.Excel.Tests.csproj" />
+    <Project Path="tests/Bifrost.FixedWidth.Tests/Bifrost.FixedWidth.Tests.csproj" />
+    <Project Path="tests/Bifrost.Telemetry.Tests/Bifrost.Telemetry.Tests.csproj" />
+    <Project Path="tests/Bifrost.Aspire.Tests/Bifrost.Aspire.Tests.csproj" />
+    <Project Path="tests/Bifrost.Aspire.Hosting.Tests/Bifrost.Aspire.Hosting.Tests.csproj" />
+    <Project Path="tests/Bifrost.Testing.Tests/Bifrost.Testing.Tests.csproj" />
     <Project Path="tests/Bifrost.Integration.Tests/Bifrost.Integration.Tests.csproj" />
+    <Project Path="tests/Bifrost.Dashboard.Tests/Bifrost.Dashboard.Tests.csproj" />
   </Folder>
-  <!-- Samples (worker + Aspire AppHost/service) are deferred: the csproj stubs under
-       samples/ have no entry point yet, so they stay out of the solution build. -->
+  <Folder Name="/samples/">
+    <Project Path="samples/Bifrost.Sample.AspNetCore/Bifrost.Sample.AspNetCore.csproj" />
+    <Project Path="samples/Bifrost.Sample.Worker/Bifrost.Sample.Worker.csproj" />
+    <Project Path="samples/Bifrost.Sample.Aspire/Bifrost.Sample.Aspire.AppHost/Bifrost.Sample.Aspire.AppHost.csproj" />
+    <Project Path="samples/Bifrost.Sample.Aspire/Bifrost.Sample.Aspire.Service/Bifrost.Sample.Aspire.Service.csproj" />
+  </Folder>
 </Solution>

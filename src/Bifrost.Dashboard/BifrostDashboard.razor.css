@@ -1,0 +1,602 @@
+.dashboard-shell {
+    --dashboard-background: #eceff4;
+    --dashboard-surface: #fff;
+    --dashboard-layer-2: #e5e9f0;
+    --dashboard-text: #2e3440;
+    --dashboard-muted: #4c566a;
+    --dashboard-border: #d8dee9;
+    --dashboard-accent: #5e81ac;
+    --dashboard-accent-hover: #4c6b8a;
+    --dashboard-accent-pressed: #434c5e;
+    --dashboard-action-foreground: #eceff4;
+    --dashboard-focus: rgb(94 129 172 / 25%);
+    --colorNeutralBackground1: var(--dashboard-surface);
+    --colorNeutralBackground2: var(--dashboard-layer-2);
+    --colorNeutralBackground3: var(--dashboard-layer-2);
+    --colorNeutralForeground1: var(--dashboard-text);
+    --colorNeutralForeground2: var(--dashboard-muted);
+    --colorNeutralForeground3: var(--dashboard-muted);
+    --colorNeutralBackgroundDisabled: var(--dashboard-layer-2);
+    --colorNeutralForegroundDisabled: var(--dashboard-muted);
+    --colorNeutralForegroundOnBrand: var(--dashboard-action-foreground);
+    --colorNeutralStroke1: var(--dashboard-border);
+    --colorNeutralStroke2: var(--dashboard-border);
+    --colorBrandBackground: var(--dashboard-accent);
+    --colorBrandBackgroundHover: var(--dashboard-accent-hover);
+    --colorBrandBackgroundPressed: var(--dashboard-accent-pressed);
+    --colorBrandForeground1: var(--dashboard-action-foreground);
+    --colorBrandStroke1: var(--dashboard-accent);
+    --neutral-foreground-rest: var(--dashboard-text);
+    --dashboard-completed: #4c6b3c;
+    --dashboard-completed-background: color-mix(in srgb, #a3be8c 22%, var(--dashboard-surface));
+    --dashboard-completed-border: rgb(163 190 140 / 48%);
+    --dashboard-failed: #9c3e49;
+    --dashboard-failed-background: color-mix(in srgb, #bf616a 16%, var(--dashboard-surface));
+    --dashboard-failed-border: rgb(191 97 106 / 42%);
+    --dashboard-running: #386c7c;
+    --dashboard-running-background: color-mix(in srgb, #88c0d0 22%, var(--dashboard-surface));
+    --dashboard-running-border: rgb(136 192 208 / 48%);
+    --dashboard-other: #80621f;
+    --dashboard-other-background: color-mix(in srgb, #ebcb8b 24%, var(--dashboard-surface));
+    --dashboard-other-border: rgb(235 203 139 / 55%);
+    background: var(--dashboard-background);
+    color: var(--dashboard-text);
+    color-scheme: light;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
+.dashboard-shell[data-theme="dark"] {
+    --dashboard-background: #2e3440;
+    --dashboard-surface: #3b4252;
+    --dashboard-layer-2: #434c5e;
+    --dashboard-text: #eceff4;
+    --dashboard-muted: #d8dee9;
+    --dashboard-border: #4c566a;
+    --dashboard-accent: #88c0d0;
+    --dashboard-accent-hover: #8fbcbb;
+    --dashboard-accent-pressed: #81a1c1;
+    --dashboard-action-foreground: #2e3440;
+    --dashboard-focus: rgb(136 192 208 / 30%);
+    --colorNeutralBackground1: var(--dashboard-surface);
+    --colorNeutralBackground2: var(--dashboard-layer-2);
+    --colorNeutralBackground3: var(--dashboard-layer-2);
+    --colorNeutralForeground1: var(--dashboard-text);
+    --colorNeutralForeground2: var(--dashboard-muted);
+    --colorNeutralForeground3: var(--dashboard-muted);
+    --colorNeutralBackgroundDisabled: var(--dashboard-layer-2);
+    --colorNeutralForegroundDisabled: var(--dashboard-muted);
+    --colorNeutralForegroundOnBrand: var(--dashboard-action-foreground);
+    --colorNeutralStroke1: var(--dashboard-border);
+    --colorNeutralStroke2: var(--dashboard-border);
+    --colorBrandBackground: var(--dashboard-accent);
+    --colorBrandBackgroundHover: var(--dashboard-accent-hover);
+    --colorBrandBackgroundPressed: var(--dashboard-accent-pressed);
+    --colorBrandForeground1: var(--dashboard-action-foreground);
+    --colorBrandStroke1: var(--dashboard-accent);
+    --neutral-foreground-rest: var(--dashboard-text);
+    --dashboard-completed: #a3be8c;
+    --dashboard-completed-background: color-mix(in srgb, #a3be8c 16%, var(--dashboard-surface));
+    --dashboard-completed-border: rgb(163 190 140 / 38%);
+    --dashboard-failed: #d08770;
+    --dashboard-failed-background: color-mix(in srgb, #d08770 16%, var(--dashboard-surface));
+    --dashboard-failed-border: rgb(208 135 112 / 38%);
+    --dashboard-running: #88c0d0;
+    --dashboard-running-background: color-mix(in srgb, #88c0d0 16%, var(--dashboard-surface));
+    --dashboard-running-border: rgb(136 192 208 / 38%);
+    --dashboard-other: #ebcb8b;
+    --dashboard-other-background: color-mix(in srgb, #ebcb8b 16%, var(--dashboard-surface));
+    --dashboard-other-border: rgb(235 203 139 / 38%);
+    color-scheme: dark;
+}
+
+.bifrost-dashboard {
+    display: grid;
+    gap: 2rem;
+    margin: 0 auto;
+    max-width: 100rem;
+    padding: clamp(1.25rem, 3vw, 3rem);
+    padding-bottom: 4rem;
+}
+
+.dashboard-header {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+}
+
+.dashboard-intro {
+    max-width: 52rem;
+}
+
+.dashboard-kicker,
+.job-kicker {
+    color: var(--dashboard-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin: 0 0 0.5rem;
+}
+
+.dashboard-intro h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.dashboard-intro>p:last-child {
+    color: var(--dashboard-muted);
+    line-height: 1.6;
+    margin: 0.8rem 0 0;
+}
+
+.dashboard-actions {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.theme-toggle {
+    align-items: center;
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 0.6rem;
+    color: var(--dashboard-text);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: 600;
+    min-height: 2.75rem;
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0.65rem;
+}
+
+.theme-toggle:hover {
+    background: var(--dashboard-layer-2);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--dashboard-accent);
+    outline-offset: 2px;
+}
+
+.auto-refresh-toggle {
+    align-items: center;
+    color: var(--dashboard-muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 0.9rem;
+    gap: 0.55rem;
+    white-space: nowrap;
+}
+
+.auto-refresh-toggle input {
+    accent-color: var(--dashboard-accent);
+    height: 1rem;
+    width: 1rem;
+}
+
+.auto-refresh-interval {
+    color: var(--dashboard-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.refresh-button {
+    align-items: center;
+    background: var(--dashboard-accent);
+    border: 1px solid var(--dashboard-accent);
+    border-radius: 0.6rem;
+    color: var(--dashboard-action-foreground);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: 700;
+    gap: 0.55rem;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.65rem 1rem;
+}
+
+.refresh-button:hover {
+    filter: brightness(0.94);
+}
+
+.refresh-button:focus-visible,
+.auto-refresh-toggle:focus-within {
+    outline: 2px solid var(--dashboard-accent);
+    outline-offset: 2px;
+}
+
+.refresh-error {
+    background: var(--dashboard-failed-background);
+    border: 1px solid var(--dashboard-failed-border);
+    border-radius: 0.75rem;
+    color: var(--dashboard-failed);
+    padding: 0.9rem 1.1rem;
+}
+
+.summary-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.bifrost-dashboard ::deep .dashboard-card {
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 1rem;
+    box-shadow: 0 0.35rem 1.25rem rgb(46 52 64 / 8%);
+    color: var(--dashboard-text);
+    overflow: hidden;
+    height: 100%;
+}
+
+.summary-card-content {
+    min-height: 8rem;
+    padding: 1.35rem 1.5rem;
+}
+
+.summary-label {
+    color: var(--dashboard-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+}
+
+.summary-value {
+    color: var(--dashboard-text);
+    font-size: 2.25rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+    margin: 1.15rem 0 0;
+}
+
+.summary-card-failed-content .summary-value {
+    color: var(--dashboard-failed);
+}
+
+.summary-card-running-content .summary-value {
+    color: var(--dashboard-running);
+}
+
+.chart-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline: auto;
+    width: 100%;
+}
+
+.chart-card {
+    min-width: 0;
+}
+
+.chart-card-content {
+    padding: 1.5rem;
+}
+
+.bifrost-dashboard ::deep fluent-donut-chart,
+.bifrost-dashboard ::deep fluent-line-chart {
+    --colorNeutralForeground1: var(--dashboard-text);
+    --neutral-foreground-rest: var(--dashboard-text);
+    color: var(--dashboard-text);
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.chart-caption {
+    color: var(--dashboard-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 0.5rem 0 0;
+    text-align: center;
+}
+
+.jobs-section {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.job-list-toolbar {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    justify-content: space-between;
+}
+
+.section-heading {
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+
+.job-filter-count {
+    color: var(--dashboard-muted);
+    font-size: 0.85rem;
+    margin: 0.3rem 0 0;
+}
+
+.job-filter {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 24rem;
+    width: 100%;
+}
+
+.job-filter span {
+    color: var(--dashboard-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.job-filter input {
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 0.6rem;
+    color: var(--dashboard-text);
+    font: inherit;
+    min-height: 2.75rem;
+    padding: 0.65rem 0.85rem;
+    width: 100%;
+}
+
+.job-filter input:focus-visible {
+    border-color: var(--dashboard-accent);
+    outline: 2px solid var(--dashboard-focus);
+    outline-offset: 1px;
+}
+
+.job-list {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.job-card-content {
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.job-card-header {
+    align-items: center;
+    border-bottom: 1px solid var(--dashboard-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.15rem;
+}
+
+.job-kicker {
+    margin-bottom: 0.35rem;
+}
+
+.job-name {
+    color: var(--dashboard-text);
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.job-instance-count {
+    align-items: baseline;
+    color: var(--dashboard-muted);
+    display: flex;
+    gap: 0.45rem;
+    margin: 0;
+}
+
+.job-instance-count strong {
+    color: var(--dashboard-text);
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.empty-state {
+    color: var(--dashboard-muted);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0.5rem 0;
+}
+
+.empty-state h2 {
+    color: var(--dashboard-text);
+    margin: 0 0 0.5rem;
+}
+
+.empty-state p {
+    margin: 0;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.pagination-row {
+    --colorNeutralBackground1: var(--dashboard-layer-2);
+    --colorNeutralBackground2: var(--dashboard-border);
+    --colorNeutralBackgroundDisabled: var(--dashboard-layer-2);
+    --colorNeutralForeground1: var(--dashboard-text);
+    --colorNeutralForeground2: var(--dashboard-text);
+    --colorNeutralForegroundDisabled: var(--dashboard-muted);
+    --colorNeutralStroke1: var(--dashboard-border);
+    --neutral-fill-rest: var(--dashboard-layer-2);
+    --neutral-fill-hover: var(--dashboard-border);
+    --neutral-fill-active: var(--dashboard-border);
+    --neutral-fill-disabled: var(--dashboard-layer-2);
+    --neutral-foreground-rest: var(--dashboard-text);
+    --neutral-foreground-hover: var(--dashboard-text);
+    --neutral-foreground-disabled: var(--dashboard-muted);
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.75rem;
+}
+
+.pagination-row[data-theme="dark"] {
+    --colorNeutralBackground1: #434c5e;
+    --colorNeutralBackground2: #4c566a;
+    --colorNeutralBackgroundDisabled: #434c5e;
+    --colorNeutralForeground1: #eceff4;
+    --colorNeutralForeground2: #eceff4;
+    --colorNeutralForegroundDisabled: #d8dee9;
+    --colorNeutralStroke1: #4c566a;
+    --neutral-fill-rest: #434c5e;
+    --neutral-fill-hover: #4c566a;
+    --neutral-fill-active: #4c566a;
+    --neutral-fill-disabled: #434c5e;
+    --neutral-foreground-rest: #eceff4;
+    --neutral-foreground-hover: #eceff4;
+    --neutral-foreground-disabled: #d8dee9;
+}
+
+.bifrost-dashboard ::deep table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.925rem;
+    min-width: 56rem;
+    width: 100%;
+}
+
+.bifrost-dashboard ::deep caption {
+    color: var(--dashboard-muted);
+    font-size: 0.825rem;
+    font-weight: 600;
+    padding: 0 0 0.75rem;
+    text-align: left;
+}
+
+.bifrost-dashboard ::deep th {
+    background: var(--dashboard-layer-2);
+    color: var(--dashboard-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.bifrost-dashboard ::deep th,
+.bifrost-dashboard ::deep td {
+    border-bottom: 1px solid var(--dashboard-border);
+    color: var(--dashboard-text);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.bifrost-dashboard ::deep .fluent-data-grid th[cell-type="columnheader"] {
+    padding: 1rem 1.15rem;
+    text-align: left;
+}
+
+.bifrost-dashboard ::deep .fluent-data-grid td:not([col-select="true"]) {
+    height: 3.5rem;
+    padding: 0.65rem 1.15rem;
+}
+
+.bifrost-dashboard ::deep tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.bifrost-dashboard ::deep tbody tr:hover {
+    background: var(--dashboard-layer-2);
+}
+
+.bifrost-dashboard ::deep td:nth-child(1),
+.bifrost-dashboard ::deep td:nth-child(2),
+.bifrost-dashboard ::deep td:nth-child(6) {
+    font-variant-numeric: tabular-nums;
+}
+
+.bifrost-dashboard ::deep .status-badge {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 0.8rem;
+    font-weight: 700;
+    justify-content: center;
+    line-height: 1.25;
+    min-width: 5.25rem;
+    padding: 0.3rem 0.7rem;
+}
+
+.bifrost-dashboard ::deep .status-badge.completed {
+    background: var(--dashboard-completed-background);
+    border-color: var(--dashboard-completed-border);
+    color: var(--dashboard-completed);
+}
+
+.bifrost-dashboard ::deep .status-badge.failed {
+    background: var(--dashboard-failed-background);
+    border-color: var(--dashboard-failed-border);
+    color: var(--dashboard-failed);
+}
+
+.bifrost-dashboard ::deep .status-badge.running {
+    background: var(--dashboard-running-background);
+    border-color: var(--dashboard-running-border);
+    color: var(--dashboard-running);
+}
+
+.bifrost-dashboard ::deep .status-badge.other {
+    background: var(--dashboard-other-background);
+    border-color: var(--dashboard-other-border);
+    color: var(--dashboard-other);
+}
+
+.last-refreshed {
+    color: var(--dashboard-muted);
+    font-size: 0.825rem;
+    margin: 0;
+    text-align: right;
+}
+
+@media (max-width: 48rem) {
+    .chart-grid {
+        grid-template-columns: 1fr;
+        max-width: 32rem;
+    }
+}
+
+@media (max-width: 40rem) {
+    .bifrost-dashboard {
+        gap: 1.4rem;
+        padding: 1rem;
+        padding-bottom: 2.5rem;
+    }
+
+    .dashboard-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dashboard-actions {
+        justify-content: flex-start;
+    }
+
+    .summary-card-content {
+        min-height: 6.5rem;
+    }
+
+    .job-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .job-filter {
+        max-width: none;
+    }
+}

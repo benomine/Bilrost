@@ -21,11 +21,25 @@ contract lives in `src/Bifrost/Core/*.cs` (already compiling) — read it before
 | `src\Bifrost.Aspire` | `Bifrost.Aspire` | Core, DI, Data + all providers |
 | `src\Bifrost.Aspire.Hosting` | `Bifrost.Aspire.Hosting` | Data + providers + Aspire.Hosting |
 | `src\Bifrost.Testing` | `Bifrost.Testing` | Core, Data, providers, Testcontainers, TUnit.Core |
-| `tests\Bifrost.Core.Tests` | `Bifrost.Core.Tests` | Core, Sqlite, Testing, TUnit |
+| `tests\Bifrost.Core.Tests` | `Bifrost.Core.Tests` | Core, Testing, TUnit |
+| `tests\Bifrost.Data.Tests` | `Bifrost.Data.Tests` | Data, Sqlite, Testing, TUnit |
+| `tests\Bifrost.Data.Sqlite.Tests` | `Bifrost.Data.Sqlite.Tests` | Sqlite, Testing, TUnit |
+| `tests\Bifrost.Extensions.DependencyInjection.Tests` | `Bifrost.Extensions.DependencyInjection.Tests` | DI, Data providers, Testing, TUnit |
+| `tests\Bifrost.Csv.Tests` | `Bifrost.Csv.Tests` | Csv, Testing, TUnit |
+| `tests\Bifrost.Excel.Tests` | `Bifrost.Excel.Tests` | Excel, TUnit |
+| `tests\Bifrost.FixedWidth.Tests` | `Bifrost.FixedWidth.Tests` | FixedWidth, TUnit |
+| `tests\Bifrost.Telemetry.Tests` | `Bifrost.Telemetry.Tests` | Telemetry, DI, Testing, TUnit |
+| `tests\Bifrost.Aspire.Tests` | `Bifrost.Aspire.Tests` | Aspire, Testing, TUnit |
+| `tests\Bifrost.Aspire.Hosting.Tests` | `Bifrost.Aspire.Hosting.Tests` | Aspire.Hosting, TUnit |
+| `tests\Bifrost.Testing.Tests` | `Bifrost.Testing.Tests` | Testing, TUnit |
 | `tests\Bifrost.Integration.Tests` | `Bifrost.Integration.Tests` | All src, TUnit |
+| `samples\Bifrost.Sample.AspNetCore` | `Bifrost.Sample.AspNetCore` | Dashboard, SQLite, DI |
 | `samples\Bifrost.Sample.Worker` | `Bifrost.Samples.Worker` | Core, DI, Sqlite, Hosting |
 | `samples\Bifrost.Sample.Aspire\...AppHost` | `Bifrost.Samples.Aspire` | Aspire.Hosting |
 | `samples\Bifrost.Sample.Aspire\...Service` | `Bifrost.Samples.Aspire.Service` | Aspire, Postgres |
+
+Shared test fixtures live in `tests\Bifrost.Tests.Shared` and are linked only into the test
+projects that use them.
 
 Central package versions are in `Directory.Packages.props` (`$(AspireVersion)` 17.0.2,
 `$(TestcontainersVersion)` 4.17.0, `$(TUnitVersion)` 1.95.10, `$(SqlClientVersion)` 7.1.1,
@@ -169,7 +183,7 @@ public sealed class RelationalJobRepositoryOptions
 }
 public sealed class BatchOptions
 {
-    public string SchemaName { get; set; } = "batch";
+    public string SchemaName { get; set; } = "bifrost";
     public int DefaultChunkSize { get; set; } = 100;
     public int MaxContextBytes { get; set; } = 64_000;
 }
@@ -203,7 +217,7 @@ public sealed class SqlServerConnectionFactory : IConnectionFactory // PostgresC
 public sealed class SqlServerRelationalRegistrar : IBifrostRelationalRegistrar   // one per provider
 public static class BifrostSqlServerBuilderExtensions
 {
-    public static BifrostBuilder UseSqlServer(this BifrostBuilder builder, string connectionString, string schemaName = "batch");
+    public static BifrostBuilder UseSqlServer(this BifrostBuilder builder, string connectionString, string schemaName = "bifrost");
     // UsePostgres lives in namespace Bifrost.Extensions.DependencyInjection (BifrostPostgresBuilderExtensions),
     // UseSqlite and UseMySql / UseMariaDb live in namespace Bifrost.Data.<Provider>.
 }
@@ -251,13 +265,13 @@ public sealed class NoWriteItemReader<T> : IItemReader<T> // Spring "no write" f
 public static class BifrostAspireExtensions   // one call wires everything, returns the builder
 {
     public static IHostApplicationBuilder AddBifrostPostgres(this IHostApplicationBuilder builder, string connectionName,
-        string schemaName = "batch", Action<BifrostBuilder>? configure = null,
+        string schemaName = "bifrost", Action<BifrostBuilder>? configure = null,
         Action<NpgsqlSettings>? configureSettings = null, bool healthCheck = true);
     public static IHostApplicationBuilder AddBifrostSqlServer(this IHostApplicationBuilder builder, string connectionName,
-        string schemaName = "batch", Action<BifrostBuilder>? configure = null,
+        string schemaName = "bifrost", Action<BifrostBuilder>? configure = null,
         Action<MicrosoftDataSqlClientSettings>? configureSettings = null, bool healthCheck = true);
     public static IHostApplicationBuilder AddBifrostMySql(this IHostApplicationBuilder builder, string connectionName,
-        string schemaName = "batch", Action<BifrostBuilder>? configure = null, bool healthCheck = true);
+        string schemaName = "bifrost", Action<BifrostBuilder>? configure = null, bool healthCheck = true);
     public static IHostApplicationBuilder AddBifrostMariaDb(...);    // same shape as AddBifrostMySql
     public static IHostApplicationBuilder AddBifrostSqlite(...);     // same shape
     public static IHostApplicationBuilder AddBifrostInMemory(this IHostApplicationBuilder builder,
@@ -266,7 +280,7 @@ public static class BifrostAspireExtensions   // one call wires everything, retu
 
 public static class BifrostAspireConnectionExtensions   // connection string read BY NAME
 {
-    public static BifrostBuilder UsePostgresByConnection(this BifrostBuilder builder, string connectionName, string schemaName = "batch");
+    public static BifrostBuilder UsePostgresByConnection(this BifrostBuilder builder, string connectionName, string schemaName = "bifrost");
     public static BifrostBuilder UseSqlServerByConnection(...);
     public static BifrostBuilder UseSqliteByConnection(...);
     public static BifrostBuilder UseMySqlByConnection(...);
@@ -534,8 +548,8 @@ public sealed class BifrostBuilder
     public IConfiguration? Configuration { get; }
     public BatchOptions Options { get; }
     public BifrostBuilder UseInMemory();
-    public BifrostBuilder UseRelational(IBifrostRelationalRegistrar registrar, string connectionString, string schemaName = "batch");
-    public BifrostBuilder UseRegistrar<TRegistrar>(string connectionString, string schemaName = "batch");
+    public BifrostBuilder UseRelational(IBifrostRelationalRegistrar registrar, string connectionString, string schemaName = "bifrost");
+    public BifrostBuilder UseRegistrar<TRegistrar>(string connectionString, string schemaName = "bifrost");
     public BifrostBuilder UseChunkSize(int chunkSize);
     public BifrostBuilder UseSerializer(IExecutionContextSerializer serializer);
     public BifrostBuilder EnsureSchemaOnStartup(bool enabled = true);
@@ -560,7 +574,7 @@ public static class BifrostHostExtensions
 }
 
 // provider shortcuts, one per provider module (each wires registrar + connection factory)
-// namespace Bifrost.Extensions.DependencyInjection : BifrostPostgresBuilderExtensions.UsePostgres(builder, connectionString, schemaName = "batch")
+// namespace Bifrost.Extensions.DependencyInjection : BifrostPostgresBuilderExtensions.UsePostgres(builder, connectionString, schemaName = "bifrost")
 // namespace Bifrost.Data.SqlServer                : BifrostSqlServerBuilderExtensions.UseSqlServer(...)
 // namespace Bifrost.Data.Sqlite                   : BifrostSqliteBuilderExtensions.UseSqlite(...)
 // namespace Bifrost.Data.MySql                    : BifrostMySqlBuilderExtensions.UseMySql(...) and UseMariaDb(...)

@@ -8,6 +8,7 @@ A **Spring Batch–style batch framework for .NET**, built for `net10.0` and `ne
 Job/step execution with persistent metadata, restartability, chunk-oriented processing, retry/skip
 policies, listeners, first-class telemetry, and out-of-the-box persistence for **MSSQL**, **PostgreSQL**,
 **SQLite** and **MySQL / MariaDB** — plus first-class **Aspire** support.
+The `Bifrost.Dashboard` package also provides a read-only Fluent UI Blazor dashboard for ASP.NET Core.
 
 The name *Bifrost* is the rainbow bridge in Norse mythology: the bridge between the systems you run and
 the systems you write to, one chunk at a time.
@@ -28,7 +29,7 @@ using Bifrost.Extensions.DependencyInjection;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddBifrost(x => x
-    .UsePostgres(builder.Configuration.GetConnectionString("batch"), schemaName: "batch")
+    .UsePostgres(builder.Configuration.GetConnectionString("batch"), schemaName: "bifrost")
     .EnsureSchemaOnStartup()
     .UseChunkSize(500)
     .AddJob<ImportJob>()
@@ -77,6 +78,7 @@ Restartability: launching the same job with the same **identifying** `JobParamet
 | `Bifrost.Data.Sqlite` | SQLite dialect (WAL, `busy_timeout`, sequence emulation), DI registration, schema init |
 | `Bifrost.Data.MySql` | MySQL / MariaDB dialect (backtick quoting, `LONGTEXT`, `DATETIME(6)`, `LAST_INSERT_ID` sequences, `utf8mb4`), DI registration, schema init |
 | `Bifrost.Extensions.DependencyInjection` | Fluent `AddBifrost(x => …)` for console, worker, ASP.NET Core |
+| `Bifrost.Dashboard` | Read-only Fluent UI Blazor dashboard for registered jobs and persisted executions |
 | `Bifrost.Csv` | CSV reader/writer on **Sep** (span-native CSV engine) |
 | `Bifrost.Excel` | Excel (xlsx) reader/writer on **MiniExcel** |
 | `Bifrost.FixedWidth` | Fixed-width flat files: column spans, spaces **and** tabs as padding, zero-padding columns |
@@ -84,6 +86,9 @@ Restartability: launching the same job with the same **identifying** `JobParamet
 | `Bifrost.Aspire` | Aspire runtime: `AddBifrostPostgres` / `AddBifrostSqlServer` / `AddBifrostMySql` / `AddBifrostMariaDb` / `AddBifrostSqlite` on `IHostApplicationBuilder`, connection-string-by-name extensions, OpenTelemetry bridge |
 | `Bifrost.Aspire.Hosting` | Aspire AppHost: `AddBifrostPostgres` / `AddBifrostSqlServer` / `AddBifrostMySql` / `AddBifrostMariaDb` / `AddBifrostSqlite` resources, `WithBifrostReference` |
 | `Bifrost.Testing` | TUnit fixtures over Testcontainers (MSSQL, PostgreSQL), SQLite file harness, in-memory harness, assertions |
+
+For installation, host authorization, and the runnable ASP.NET Core sample, see the
+[dashboard guide](docs/content/guides/dashboard.md).
 
 ## Telemetry
 
@@ -110,7 +115,7 @@ and the health check. The connection name is exactly what an AppHost injects thr
 
 ```csharp
 builder.AddBifrostPostgres("bifrost", configure: x => x.AddJob<ImportJob>().UseChunkSize(1000));
-builder.AddBifrostSqlServer("sqlserver", "batch");
+builder.AddBifrostSqlServer("sqlserver", "bifrost");
 builder.AddBifrostMySql("mariadb");
 builder.AddBifrostSqlite("sqlite");
 builder.Services.AddOpenTelemetry().WithBifrostTelemetry();
@@ -167,6 +172,28 @@ reachable, so the test skips. Set `BIFROST_TEST_POSTGRES`, `BIFROST_TEST_MSSQL`,
 or `BIFROST_TEST_MARIADB` to an already-running server and the fixture uses that connection, preparing
 the isolated `bifrost_test` schema. SQLite tests run in-process on a temp file.
 
+## Mutation testing
+
+Mutato is pinned as a local .NET tool. Restore it and run the configured mutation suite from the
+repository root:
+
+```powershell
+dotnet tool restore
+dotnet tool run mutato doctor
+dotnet tool run mutato
+```
+
+`.mutato/config.json` targets the non-Aspire libraries and their unit test projects. Aspire and
+integration test projects are intentionally excluded. For a focused run, pass one project pair:
+
+```powershell
+dotnet tool run mutato --project src/Bifrost.FixedWidth/Bifrost.FixedWidth.csproj --test-project tests/Bifrost.FixedWidth.Tests/Bifrost.FixedWidth.Tests.csproj
+```
+
+The mutation workflow scores changed lines on pull requests and the full configured codebase weekly.
+It publishes the score and survivors in the GitHub Actions summary and attaches the HTML report;
+survivors are reported but do not fail the job unless a score threshold is configured.
+
 ## Samples
 
 Deferred: the `samples/` projects are not in the solution build yet. Planned shape:
@@ -193,4 +220,4 @@ performance rules.
 
 ## License
 
-MIT.
+[MIT](LICENSE.md).
