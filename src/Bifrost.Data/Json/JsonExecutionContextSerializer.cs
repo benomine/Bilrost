@@ -7,10 +7,10 @@ using System.Text.Json.Serialization;
 namespace Bifrost.Data;
 
 /// <summary>
-/// Allocation-conscious, source-generated (AOT-friendly) JSON serializer for
-/// <see cref="ExecutionContext"/>. The wire format is a compact array of
-/// <c>[name, type, value]</c> triples instead of a JSON object, which keeps the
-/// persisted <c>SHORT_CONTEXT</c> small and skips all reflection metadata.
+/// Allocation-conscious JSON serializer for <see cref="ExecutionContext"/>. The wire format is
+/// a compact array of <c>[name, type, value]</c> triples instead of a JSON object, which keeps
+/// the persisted <c>SHORT_CONTEXT</c> small and skips all reflection metadata: the converter
+/// writes straight to a <c>Utf8JsonWriter</c>, so no <c>JsonSerializerContext</c> is needed.
 /// Type codes: 0 string, 1 int, 2 long, 3 double, 4 DateTime, 5 bool, 6 null, 7 other-as-string.
 /// </summary>
 public sealed class JsonExecutionContextSerializer : IExecutionContextSerializer
@@ -18,14 +18,12 @@ public sealed class JsonExecutionContextSerializer : IExecutionContextSerializer
     /// <summary>Shared instance; the options and metadata are built once for the process.</summary>
     public static JsonExecutionContextSerializer Default { get; } = new();
 
-    private static readonly ExecutionContextJsonContext Context = new();
     private static readonly JsonSerializerOptions Options = CreateOptions();
     private static readonly ExecutionContextJsonConverter Converter = new();
 
     /// <summary>
     /// Writes the wire format with <see cref="Utf8JsonWriter"/> directly into a buffer: no
-    /// reflection, no intermediate string, no <c>Stream</c>. The AOT metadata context is
-    /// registered so the assembly stays trim-friendly.
+    /// reflection, no intermediate string, no <c>Stream</c>.
     /// </summary>
     private static void WriteTo(IBufferWriter<byte> destination, ExecutionContext context)
     {
@@ -208,7 +206,6 @@ public sealed class JsonExecutionContextSerializer : IExecutionContextSerializer
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
-            TypeInfoResolver = Context,
             Converters = { new ExecutionContextJsonConverter() },
         };
 
