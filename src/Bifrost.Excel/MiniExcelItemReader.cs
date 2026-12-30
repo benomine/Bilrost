@@ -57,6 +57,8 @@ public sealed class MiniExcelItemReader<T> : IItemReader<T>, IAsyncDisposable
     /// <inheritdoc />
     public async ValueTask<T?> ReadAsync(CancellationToken cancellationToken)
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
         _enumerator ??= MiniExcel.QueryAsync(_stream, _options.HasTitle, _sheetName, ExcelType.XLSX, "A1", null, cancellationToken).GetAsyncEnumerator(cancellationToken);
         while (true)
         {

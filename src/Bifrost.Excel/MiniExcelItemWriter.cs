@@ -44,6 +44,8 @@ public sealed class MiniExcelItemWriter<T> : IItemWriter<T>, IAsyncDisposable
     /// <inheritdoc />
     public async ValueTask WriteAsync(ReadOnlyMemory<T> items, CancellationToken cancellationToken)
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
         if (items.Length == 0)
         {
             return;

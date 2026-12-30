@@ -231,6 +231,110 @@ public class CsvTests
         return Task.CompletedTask;
     }
 
+    [Test]
+    public async Task Reader_Sync_Dispose_Closes_The_Reader_And_The_Stream()
+    {
+        MemoryStream source = Csv("id,name\n1,alice\n2,bob\n");
+        var reader = new SepCsvReader<Row>(
+            source,
+            new CsvSpec(),
+            new CsvRowFunc<Row>((CsvRow row) => new Row(row.Parse<int>(0), row.GetString(1))));
+
+        Row? first = await reader.ReadAsync(CancellationToken.None);
+        await Assert.That(first!.Id).IsEqualTo(1);
+
+        reader.Dispose();
+        // Le second appel est un no-op : la garde _disposed protège la double fermeture.
+        reader.Dispose();
+
+        // Un reader fermé refuse de lire : les lignes tamponnées ne sont pas servies.
+        AssertThrows<ObjectDisposedException>(
+            () => reader.ReadAsync(CancellationToken.None).AsTask().GetAwaiter().GetResult());
+        AssertThrows<ObjectDisposedException>(() => source.ReadByte());
+    }
+
+    [Test]
+    public async Task Reader_Restarts_The_Seekable_Stream_On_Restore()
+    {
+        const string Source = "id,name\n1,alice\n2,bob\n3,carol\n";
+        ExecutionContext context = new();
+
+        await using var reader = new SepCsvReader<Row>(
+            Csv(Source),
+            new CsvSpec(),
+            new CsvRowFunc<Row>((CsvRow row) => new Row(row.Parse<int>(0), row.GetString(1))));
+
+        Row? first = await reader.ReadAsync(CancellationToken.None);
+        reader.Save(context);
+        await Assert.That(reader.LinesRead).IsEqualTo(3);
+
+        // Restore rembobine le flux et rejoue les lignes jusqu'au curseur sans mapper.
+        reader.Restore(context);
+
+        Row? second = await reader.ReadAsync(CancellationToken.None);
+        await Assert.That(second!.Id).IsEqualTo(2);
+        await Assert.That(reader.LinesRead).IsEqualTo(4);
+    }
+
+    [Test]
+    public async Task Writer_Sync_Dispose_Flushes_The_Rows_And_Is_Idempotent()
+    {
+        OpenStream target = new();
+        var writer = new SepCsvWriter<Row>(
+            target,
+            new CsvSpec(),
+            new CsvRowAction<Row>((CsvWriterRow row, Row item) =>
+            {
+                row.Format(0, item.Id);
+                row.Set(1, item.Name);
+            }),
+            new CsvWriterOptions { Header = "id,name" });
+
+        await writer.WriteAsync(new Row[] { new(1, "alice"), new(2, "bob") }.AsMemory(), CancellationToken.None);
+        writer.Dispose();
+        writer.Dispose();
+
+        // Un writer fermé refuse d'écrire : le fichier est finalisé.
+        AssertThrows<ObjectDisposedException>(
+            () => writer.WriteAsync(new Row[] { new(3, "carol") }.AsMemory(), CancellationToken.None).AsTask().GetAwaiter().GetResult());
+
+        string text = Encoding.UTF8.GetString(target.Inner.ToArray());
+        await Assert.That(text).IsEqualTo("\uFEFFid,name\r\n1,alice\r\n2,bob\r\n");
+    }
+
+    /// <summary>Flux qui ignore sa propre fermeture : permet de lire les octets écrits après Dispose.</summary>
+    sealed class OpenStream : Stream
+    {
+        public MemoryStream Inner { get; } = new();
+
+        public override bool CanRead => Inner.CanRead;
+        public override bool CanSeek => Inner.CanSeek;
+        public override bool CanWrite => Inner.CanWrite;
+        public override long Length => Inner.Length;
+
+        public override long Position
+        {
+            get => Inner.Position;
+            set => Inner.Position = value;
+        }
+
+        public override void Flush() => Inner.Flush();
+
+        public override int Read(byte[] buffer, int offset, int count) => Inner.Read(buffer, offset, count);
+
+        public override long Seek(long offset, SeekOrigin origin) => Inner.Seek(offset, origin);
+
+        public override void SetLength(long value) => Inner.SetLength(value);
+
+        public override void Write(byte[] buffer, int offset, int count) => Inner.Write(buffer, offset, count);
+
+        protected override void Dispose(bool disposing)
+        {
+            // Volontaire : le writer ferme le flux, les octets restent lisibles pour l'assertion.
+            Inner.Flush();
+        }
+    }
+
     static MemoryStream Csv(string content) => new(Encoding.UTF8.GetBytes(content));
 
     /// <summary>Utilitaire de garde : la suite n'utilise pas l'API Throws de TUnit.</summary>

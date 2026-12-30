@@ -62,6 +62,8 @@ public sealed class SepCsvReader<T> : IItemReader<T>, IAsyncDisposable
     /// <inheritdoc />
     public async ValueTask<T?> ReadAsync(CancellationToken cancellationToken)
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
         if (_sepReader is null)
         {
             Encoding encoding = _options.Encoding ?? Encoding.UTF8;
