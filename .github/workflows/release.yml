@@ -4,28 +4,61 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: read
+
 jobs:
   release:
-    name: Pack, publish, GitHub release
-    runs-on: ubuntu-latest
+    name: Pack and publish
+    runs-on: ubuntu-24.04
+
     permissions:
       contents: write
+      id-token: write
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
             10.0.x
             11.0.x
+
       - name: Build Release
         run: dotnet build Bifrost.slnx -c Release
+
       - name: Pack
         run: dotnet pack Bifrost.slnx -c Release --no-build -o artifacts/nupkg
+
+      - name: NuGet login (OIDC)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Publish to NuGet
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: dotnet nuget push "artifacts/nupkg/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
-      - name: GitHub release
+        run: |
+          dotnet nuget push "artifacts/nupkg/*.nupkg" \
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+      - name: Upload packages to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "artifacts/nupkg/*.nupkg" --title "$GITHUB_REF_NAME" --notes-from-tag
+        run: |
+          for attempt in {1..12}; do
+            if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              gh release upload "$GITHUB_REF_NAME" \
+                artifacts/nupkg/*.nupkg \
+                --clobber
+              exit 0
+            fi
+
+            echo "Waiting for Release Please to create the GitHub Release..."
+            sleep 5
+          done
+
+          echo "::error::GitHub Release $GITHUB_REF_NAME was not found."
+          exit 1
