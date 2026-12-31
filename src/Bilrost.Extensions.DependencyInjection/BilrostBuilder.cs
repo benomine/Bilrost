@@ -1,3 +1,5 @@
+using System.Data.Common;
+
 using Bilrost.Data;
 using Bilrost.Engine;
 
@@ -58,10 +60,46 @@ public sealed class BilrostBuilder
         return this;
     }
 
-    /// <summary>Generic form of <see cref="UseRelational"/>, AOT friendly: <c>x.UseRegistrar&lt;PostgresRelationalRegistrar&gt;(cs)</c>.</summary>
+    /// <summary>Registers a relational provider from a connection source built by the caller: a pooled
+    /// <see cref="DbDataSource"/> (an Aspire-managed <c>NpgsqlDataSource</c>, a <c>MySqlDataSource</c>,
+    /// a test fixture). The provider keeps using that same source, so one pool serves the batch tables
+    /// and the application queries.</summary>
+    public BilrostBuilder UseRelational(IBilrostRelationalRegistrar registrar, DbDataSource dataSource, string schemaName = "bilrost")
+    {
+        ArgumentNullException.ThrowIfNull(registrar);
+        ArgumentNullException.ThrowIfNull(dataSource);
+        ArgumentException.ThrowIfNullOrEmpty(schemaName);
+        registrar.Register(Services, dataSource, schemaName);
+        _relational = true;
+        return this;
+    }
+
+    /// <summary>Generic form of <see cref="UseRelational(IBilrostRelationalRegistrar, string, string)"/>,
+    /// AOT friendly: <c>x.UseRegistrar&lt;PostgresRelationalRegistrar&gt;(cs)</c>.</summary>
     public BilrostBuilder UseRegistrar<TRegistrar>(string connectionString, string schemaName = "bilrost")
         where TRegistrar : IBilrostRelationalRegistrar, new()
         => UseRelational(new TRegistrar(), connectionString, schemaName);
+
+    /// <summary>Generic form of <see cref="UseRelational(IBilrostRelationalRegistrar, DbDataSource, string)"/>:
+    /// <c>x.UseRegistrar&lt;PostgresRelationalRegistrar&gt;(dataSource)</c>.</summary>
+    public BilrostBuilder UseRegistrar<TRegistrar>(DbDataSource dataSource, string schemaName = "bilrost")
+        where TRegistrar : IBilrostRelationalRegistrar, new()
+        => UseRelational(new TRegistrar(), dataSource, schemaName);
+
+    /// <summary>Registers a relational provider from a connection source resolved at build time, so the
+    /// batch tables share the pool the application already has (Aspire, keyed services, a fixture).</summary>
+    public BilrostBuilder UseRelational(
+        IBilrostRelationalRegistrar registrar,
+        Func<IServiceProvider, DbDataSource> dataSourceFactory,
+        string schemaName = "bilrost")
+    {
+        ArgumentNullException.ThrowIfNull(registrar);
+        ArgumentNullException.ThrowIfNull(dataSourceFactory);
+        ArgumentException.ThrowIfNullOrEmpty(schemaName);
+        registrar.Register(Services, dataSourceFactory, schemaName);
+        _relational = true;
+        return this;
+    }
 
     /// <summary>Default chunk size for steps built from the builder defaults.</summary>
     public BilrostBuilder UseChunkSize(int chunkSize)

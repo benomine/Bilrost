@@ -1,3 +1,5 @@
+using System.Data.Common;
+
 using Bilrost.Data;
 using Bilrost.Data.MySql;
 using Bilrost.Data.Postgres;
@@ -12,6 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 
+using MySqlConnector;
 using Npgsql;
 
 namespace Bilrost.Extensions.DependencyInjection.Tests;
@@ -176,6 +179,93 @@ public sealed class ProviderRegistrationTests
         var factory = new PostgresConnectionFactory(dataSource);
         await Assert.That(factory.GetType().Name).IsEqualTo(nameof(PostgresConnectionFactory));
         ExpectThrow<ArgumentNullException>(() => new PostgresConnectionFactory((string)null!));
+    }
+
+    [Test]
+    public async Task UsePostgres_Injects_A_Data_Source_Built_By_The_Caller()
+    {
+        using NpgsqlDataSource dataSource = NpgsqlDataSource.Create(Postgres);
+        using ServiceProvider provider = Build(x => x.UsePostgres(dataSource, "batch"));
+
+        // One pool: the injected source is the instance handed in, and the factory uses it.
+        await Assert.That(ReferenceEquals(provider.GetRequiredService<NpgsqlDataSource>(), dataSource)).IsTrue();
+        await Assert.That(ReferenceEquals(provider.GetRequiredService<DbDataSource>(), dataSource)).IsTrue();
+        await Assert.That(provider.GetRequiredService<IConnectionFactory>().GetType().Name)
+            .IsEqualTo(nameof(PostgresConnectionFactory));
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("batch");
+        await Assert.That(ReferenceEquals(
+            provider.GetRequiredService<IJobExplorer>(),
+            provider.GetRequiredService<IJobRepository>())).IsTrue();
+    }
+
+    [Test]
+    public async Task UseRegistrar_Takes_A_Data_Source()
+    {
+        using NpgsqlDataSource dataSource = NpgsqlDataSource.Create(Postgres);
+        using ServiceProvider provider = Build(x => x.UseRegistrar<PostgresRelationalRegistrar>(dataSource));
+
+        await Assert.That(ReferenceEquals(provider.GetRequiredService<NpgsqlDataSource>(), dataSource)).IsTrue();
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bilrost");
+    }
+
+    [Test]
+    public async Task Data_Source_Registration_Rejects_Missing_Arguments()
+    {
+        using NpgsqlDataSource postgres = NpgsqlDataSource.Create(Postgres);
+        using MySqlDataSource mysql = new MySqlDataSourceBuilder(MySql).Build();
+        var builder = new BilrostBuilder(new ServiceCollection());
+
+        ExpectThrow<ArgumentNullException>(() => builder.UsePostgres((NpgsqlDataSource)null!));
+        ExpectThrow<ArgumentNullException>(() => builder.UseRelational(new PostgresRelationalRegistrar(), (DbDataSource)null!));
+        ExpectThrow<ArgumentNullException>(() => builder.UsePostgres((string)null!));
+        ExpectThrow<ArgumentException>(() => builder.UsePostgres(postgres, string.Empty));
+        // Postgres only takes NpgsqlDataSource; the other providers take connection strings only.
+        ExpectThrow<ArgumentException>(() => builder.UseRelational(new PostgresRelationalRegistrar(), mysql));
+        ExpectThrow<NotSupportedException>(
+            () => ((IBilrostRelationalRegistrar)new SqliteRelationalRegistrar())
+                .Register(new ServiceCollection(), mysql, "bilrost"));
+    }
+
+    [Test]
+    public async Task UsePostgres_Resolves_A_Data_Source_When_The_Provider_Is_Built()
+    {
+        using NpgsqlDataSource postgres = NpgsqlDataSource.Create(Postgres);
+        var services = new ServiceCollection();
+        services.AddSingleton<NpgsqlDataSource>(postgres);
+        var builder = new BilrostBuilder(services);
+
+        // The source is registered by the application, not by Bilrost: the factory pulls it at build time.
+        builder.UsePostgres(sp => sp.GetRequiredService<NpgsqlDataSource>(), "batch");
+
+        using ServiceProvider provider = services.BuildServiceProvider();
+        var factory = (PostgresConnectionFactory)provider.GetRequiredService<IConnectionFactory>();
+        await Assert.That(ReferenceEquals(factory.DataSource, postgres)).IsTrue();
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("batch");
+        await Assert.That(ReferenceEquals(
+            provider.GetRequiredService<IJobExplorer>(),
+            provider.GetRequiredService<IJobRepository>())).IsTrue();
+    }
+
+    [Test]
+    public async Task Deferred_Data_Source_Rejects_Missing_Arguments()
+    {
+        using MySqlDataSource mysql = new MySqlDataSourceBuilder(MySql).Build();
+        var builder = new BilrostBuilder(new ServiceCollection());
+
+        ExpectThrow<ArgumentNullException>(
+            () => builder.UsePostgres((Func<IServiceProvider, NpgsqlDataSource>)null!));
+        ExpectThrow<ArgumentNullException>(
+            () => builder.UseRelational(new PostgresRelationalRegistrar(), (Func<IServiceProvider, DbDataSource>)null!));
+        ExpectThrow<ArgumentException>(() => builder.UsePostgres(_ => NpgsqlDataSource.Create(Postgres), string.Empty));
+        // The deferred factory is checked when the provider is built, so the cast to NpgsqlDataSource runs there.
+        ExpectThrow<ArgumentException>(
+            () => new BilrostBuilder(new ServiceCollection())
+                .UseRelational(new PostgresRelationalRegistrar(), _ => mysql)
+                .Services.BuildServiceProvider()
+                .GetRequiredService<IConnectionFactory>());
+        ExpectThrow<NotSupportedException>(
+            () => ((IBilrostRelationalRegistrar)new SqliteRelationalRegistrar())
+                .Register(new ServiceCollection(), _ => mysql, "bilrost"));
     }
 
     [Test]

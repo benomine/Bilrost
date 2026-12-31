@@ -10,7 +10,10 @@ using Bilrost.Extensions.DependencyInjection;
 using Bilrost.Telemetry;
 
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+
+using Npgsql;
 
 namespace Bilrost.Aspire;
 
@@ -25,7 +28,9 @@ namespace Bilrost.Aspire;
 /// </summary>
 public static class BilrostAspireExtensions
 {
-    /// <summary>PostgreSQL: Aspire <c>AddNpgsqlDataSource</c> + Bilrost relational registration.</summary>
+    /// <summary>PostgreSQL: Aspire <c>AddNpgsqlDataSource</c> + Bilrost relational registration.
+    /// The Aspire-managed <see cref="NpgsqlDataSource"/> is the one the batch tables use, so the pool,
+    /// the OpenTelemetry instrumentation and the health check are shared by the batch and the app.</summary>
     public static IHostApplicationBuilder AddBilrostPostgres(
         this IHostApplicationBuilder builder,
         string connectionName,
@@ -36,7 +41,13 @@ public static class BilrostAspireExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.AddNpgsqlDataSource(connectionName, configureSettings);
-        return AddCore(builder, connectionName, schemaName, new PostgresRelationalRegistrar(), configure, healthCheck);
+        return AddCore(
+            builder,
+            b => b.UsePostgres(
+                sp => sp.GetKeyedService<NpgsqlDataSource>(connectionName) ?? sp.GetRequiredService<NpgsqlDataSource>(),
+                schemaName),
+            configure,
+            healthCheck);
     }
 
     /// <summary>SQL Server: Aspire <c>AddSqlServerClient</c> + Bilrost relational registration.</summary>
@@ -119,10 +130,19 @@ public static class BilrostAspireExtensions
                 "In an Aspire AppHost, pass the database resource to the service with WithReference.");
         }
 
+        return AddCore(builder, b => b.UseRelational(registrar, connectionString, schemaName), configure, healthCheck);
+    }
+
+    private static IHostApplicationBuilder AddCore(
+        IHostApplicationBuilder builder,
+        Action<BilrostBuilder> register,
+        Action<BilrostBuilder>? configure,
+        bool healthCheck)
+    {
         builder.Services.AddBilrostTelemetry();
         builder.Services.AddBilrost(builder.Configuration, b =>
         {
-            b.UseRelational(registrar, connectionString, schemaName);
+            register(b);
             b.EnsureSchemaOnStartup();
             b.AddTelemetry();
             if (healthCheck)

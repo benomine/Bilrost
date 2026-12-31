@@ -29,6 +29,38 @@ If deployments create database objects through migrations instead of Bilrost's s
 use the complete provider-specific DDL in
 [Manual schema migrations](./manual-schema-migrations.md).
 
+## Sharing a connection pool
+
+PostgreSQL accepts an `NpgsqlDataSource` you built, so the batch tables and your application queries
+use one pool, with your own instrumentation, retries, and credentials:
+
+```csharp
+var dataSource = new NpgsqlDataSourceBuilder(connectionString)
+    .WithMetrics()
+    .Build();
+
+builder.Services.AddBilrost(options => options
+    .UsePostgres(dataSource, schemaName: "bilrost")
+    .EnsureSchemaOnStartup()
+    .AddJob<ImportJob>());
+```
+
+The `NpgsqlDataSource` is registered for injection, and the provider disposes it at shutdown. Do not
+dispose it yourself while the host is running.
+
+When the data source is registered by someone else — Aspire, keyed services, a test fixture — resolve
+it when the service provider is built:
+
+```csharp
+builder.Services.AddBilrost(options => options
+    .UsePostgres(sp => sp.GetRequiredService<NpgsqlDataSource>(), schemaName: "bilrost"));
+```
+
+`AddBilrostPostgres("bilrost")` in the Aspire package does exactly this, so the Aspire health check and
+OpenTelemetry instrumentation cover the batch connections too. Only PostgreSQL implements the data
+source path; the other providers register from a connection string, and the shared data source is
+registered through the provider package (for example `services.AddMySqlDataSource(...)`).
+
 ## Metadata tables
 
 The schema contains:

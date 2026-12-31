@@ -1,5 +1,7 @@
 using Bilrost.Data.Postgres;
 
+using Npgsql;
+
 namespace Bilrost.Extensions.DependencyInjection;
 
 /// <summary>
@@ -24,5 +26,46 @@ public static class BilrostPostgresBuilderExtensions
         ArgumentException.ThrowIfNullOrEmpty(connectionString);
         ArgumentException.ThrowIfNullOrEmpty(schemaName);
         return builder.UseRelational(new PostgresRelationalRegistrar(), connectionString, schemaName);
+    }
+
+    /// <summary>
+    /// Registers the PostgreSQL provider from an <see cref="NpgsqlDataSource"/> built by the caller,
+    /// so the batch tables and the application share one Npgsql pool: the factory opens connections on
+    /// that source and <c>GetRequiredService&lt;NpgsqlDataSource&gt;()</c> returns the same instance.
+    /// Use this for an Aspire-managed source, a source configured with credentials or instrumentation,
+    /// or a fixture pool. The provider disposes the source at shutdown.
+    /// </summary>
+    /// <param name="builder">The builder to configure.</param>
+    /// <param name="dataSource">The Npgsql data source to use for all batch connections.</param>
+    /// <param name="schemaName">Schema owning the batch tables; defaults to <c>bilrost</c>.</param>
+    /// <returns>The same builder, for chaining.</returns>
+    public static BilrostBuilder UsePostgres(this BilrostBuilder builder, NpgsqlDataSource dataSource, string schemaName = "bilrost")
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(dataSource);
+        ArgumentException.ThrowIfNullOrEmpty(schemaName);
+        return builder.UseRelational(new PostgresRelationalRegistrar(), dataSource, schemaName);
+    }
+
+    /// <summary>
+    /// Registers the PostgreSQL provider from a <see cref="NpgsqlDataSource"/> resolved when the service
+    /// provider is built, for example the Aspire-managed source:
+    /// <c>x.UsePostgres(sp =&gt; sp.GetRequiredService&lt;NpgsqlDataSource&gt;())</c>. The batch tables and
+    /// the application queries then share one Npgsql pool, with the Aspire instrumentation and health
+    /// check already attached. The application registers and owns the source.
+    /// </summary>
+    /// <param name="builder">The builder to configure.</param>
+    /// <param name="dataSourceFactory">Resolves the data source from the built service provider.</param>
+    /// <param name="schemaName">Schema owning the batch tables; defaults to <c>bilrost</c>.</param>
+    /// <returns>The same builder, for chaining.</returns>
+    public static BilrostBuilder UsePostgres(
+        this BilrostBuilder builder,
+        Func<IServiceProvider, NpgsqlDataSource> dataSourceFactory,
+        string schemaName = "bilrost")
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(dataSourceFactory);
+        ArgumentException.ThrowIfNullOrEmpty(schemaName);
+        return builder.UseRelational(new PostgresRelationalRegistrar(), sp => dataSourceFactory(sp), schemaName);
     }
 }

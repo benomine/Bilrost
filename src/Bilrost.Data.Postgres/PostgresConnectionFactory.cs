@@ -28,6 +28,10 @@ public sealed class PostgresConnectionFactory : IConnectionFactory
         _dataSource = dataSource;
     }
 
+    /// <summary>The connection source the factory opens connections from: the instance passed in,
+    /// or the one built from the connection string. Sharing it with application code means one pool.</summary>
+    public NpgsqlDataSource DataSource => _dataSource;
+
     /// <inheritdoc/>
     public DbConnection GetConnection()
     {

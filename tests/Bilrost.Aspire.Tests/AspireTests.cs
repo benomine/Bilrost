@@ -3,6 +3,7 @@ using System.Diagnostics.Metrics;
 
 using Bilrost.Aspire;
 using Bilrost.Data;
+using Bilrost.Data.Postgres;
 using Bilrost.Extensions.DependencyInjection;
 using Bilrost.Telemetry;
 using Bilrost.Tests.Shared;
@@ -64,6 +65,9 @@ public class AspireTests
         // Aspire component: the Npgsql data source is registered by connection name.
         await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bilrost");
         await Assert.That(provider.GetServices<NpgsqlDataSource>().Count()).IsGreaterThan(0);
+        // One shared pool: the batch uses the Aspire-managed source, not a second one.
+        var factory = (PostgresConnectionFactory)provider.GetRequiredService<IConnectionFactory>();
+        await Assert.That(ReferenceEquals(factory.DataSource, provider.GetRequiredService<NpgsqlDataSource>())).IsTrue();
         await Assert.That(provider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRepository>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRegistry>().Get("count-job")).IsNotNull();
