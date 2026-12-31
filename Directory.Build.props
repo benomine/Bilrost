@@ -17,6 +17,7 @@
     <Authors>Bilrost</Authors>
     <Product>Bilrost</Product>
     <PackageIcon>bilrost-icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <Version>1.3.0</Version>
     <RepositoryType>git</RepositoryType>
     <DebugType>portable</DebugType>
@@ -26,7 +27,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)assets/bilrost-icon.png" Pack="true" PackagePath="\"/>
+    <None Include="$(MSBuildThisFileDirectory)assets/bilrost-icon.png" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <!-- Performance baseline: batch jobs are throughput-bound, so the release

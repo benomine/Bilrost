@@ -1,7 +1,7 @@
 # Bilrost
 
 <p align="center">
-  <img src="assets/bilrost-icon.png" alt="Bilrost logo" width="144" />
+  <img src="https://raw.githubusercontent.com/benomine/Bilrost/main/assets/bilrost-icon.png" alt="Bilrost logo" width="144" />
 </p>
 
 A **Spring Batch–style batch framework for .NET**, built for `net10.0` and `net11.0` (SDK 11.0.101).
@@ -88,7 +88,7 @@ Restartability: launching the same job with the same **identifying** `JobParamet
 | `Bilrost.Testing` | TUnit fixtures over Testcontainers (MSSQL, PostgreSQL), SQLite file harness, in-memory harness, assertions |
 
 For installation, host authorization, and the runnable ASP.NET Core sample, see the
-[dashboard guide](docs/content/guides/dashboard.md).
+[dashboard guide](https://github.com/benomine/Bilrost/blob/main/docs/content/guides/dashboard.md).
 
 ## Telemetry
 
@@ -214,10 +214,10 @@ on `v*` tags).
 
 ## Design notes
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full contract: project layout, core interfaces, engine
+See [`ARCHITECTURE.md`](https://github.com/benomine/Bilrost/blob/main/ARCHITECTURE.md) for the full contract: project layout, core interfaces, engine
 semantics (restart, stop, skip during write phase), dialect hooks, Aspire API, testing fixtures,
 performance rules.
 
 ## License
 
-[MIT](LICENSE.md).
+[MIT](https://github.com/benomine/Bilrost/blob/main/LICENSE.md).
