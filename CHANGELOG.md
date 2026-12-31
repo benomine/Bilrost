@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/benomine/Bilrost/compare/v1.3.0...v1.4.0) (2026-12-31)
+
+
+### Features
+
+* **mysql:** injecter un MySqlDataSource partagé avec l'application ([4bbc30b](https://github.com/benomine/Bilrost/commit/4bbc30b17380c70cb698606c5a348296dddf18d43ac02638979390889ca096bf))
+
 ## [1.3.0](https://github.com/benomine/Bilrost/compare/v1.2.0...v1.3.0) (2026-12-31)
 
 
