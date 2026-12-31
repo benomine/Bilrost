@@ -68,6 +68,7 @@ jobs:
           MARIADB_USER: "bifrost"
           MARIADB_PASSWORD: "Bifrost!Test1"
           MARIADB_ROOT_PASSWORD: "root"
+        ports: ["3306:3306"]
         options: >-
           --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 10
       mysql:
@@ -77,8 +78,7 @@ jobs:
           MYSQL_USER: "bifrost"
           MYSQL_PASSWORD: "Bifrost!Test1"
           MYSQL_ROOT_PASSWORD: "root"
-        ports:
-          - 3307:3306
+        ports: ["3307:3306"]
         options: >-
           --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD}" --health-interval 10s --health-timeout 5s --health-retries 10
     env:

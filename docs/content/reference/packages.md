@@ -9,7 +9,8 @@ Bifrost is divided into projects/packages by capability:
 | `Bifrost.Data.SqlServer` | SQL Server provider and schema registration |
 | `Bifrost.Data.Postgres` | PostgreSQL provider and schema registration |
 | `Bifrost.Data.Sqlite` | SQLite provider and schema registration |
-| `Bifrost.Data.MySql` | MySQL and MariaDB provider and schema registration |
+| `Bifrost.Data.MariaDb` | MariaDB provider and schema registration |
+| `Bifrost.Data.MySql` | MySQL provider and schema registration |
 | `Bifrost.Extensions.DependencyInjection` | Host builder and service-registration extensions |
 | `Bifrost.Csv` | CSV readers and writers |
 | `Bifrost.Excel` | Excel (`.xlsx`) readers and writers |

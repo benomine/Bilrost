@@ -272,7 +272,7 @@ public sealed class MssqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDispo
 public sealed class MySqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDisposable
 {
     private MySqlContainer? _container;
-    private readonly string? _external = BifrostTestConnections.Lookup(BifrostTestConnections.MariaDb);
+    private readonly string? _external = BifrostTestConnections.Lookup(BifrostTestConnections.MySql);
 
     /// <inheritdoc/>
     public bool Available { get; private set; }
