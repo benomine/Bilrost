@@ -163,7 +163,11 @@ public sealed class PostgresFixture : IBatchFixture, IAsyncInitializer, IAsyncDi
         try
         {
             BifrostTestConnections.ApplySlowMachineDefaults();
-            _container = new PostgreSqlBuilder("postgres:17-alpine").WithDatabase("bifrost").Build();
+            _container = new PostgreSqlBuilder("postgres:18-alpine")
+                .WithDatabase("bifrost")
+                .WithUsername("postgres")
+                .WithPassword("postgres")
+                .Build();
             await _container.StartAsync();
         }
         catch (DockerUnavailableException)

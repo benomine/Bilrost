@@ -46,7 +46,10 @@ jobs:
         tfm: [net10.0, net11.0]
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: "Bifrost!Test1"
+          POSTGRES_USER: "bifrost"
         options: >-
           --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
         ports: ["5432:5432"]
@@ -58,9 +61,31 @@ jobs:
         options: >-
           --health-cmd "echo 'health' && exit 0" --health-interval 10s --health-timeout 5s --health-retries 5
         ports: ["1433:1433"]
+      mariadb:
+        image: mariadb:11.4
+      env:
+        MARIADB_DATABASE: "bifrost_tests"
+        MARIADB_USER: "bifrost"
+        MARIADB_PASSWORD: "Bifrost!Test1"
+        MARIADB_ROOT_PASSWORD: "root"
+    options: >-
+      --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 10
+    mysql:
+      image: mysql:8.4
+      env:
+        MYSQL_DATABASE: "bifrost_tests"
+        MYSQL_USER: "bifrost"
+        MYSQL_PASSWORD: "Bifrost!Test1"
+        MYSQL_ROOT_PASSWORD: "root"
+      ports:
+        - 3307:3306
+      options: >-
+        --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD}" --health-interval 10s --health-timeout 5s --health-retries 10
     env:
-      BIFROST_TEST_POSTGRES: "Host=localhost;Port=5432;Username=postgres;Password=postgres"
+      BIFROST_TEST_POSTGRES: "Host=localhost;Port=5432;Username=bifrost;Password=Bifrost!Test1"
       BIFROST_TEST_MSSQL: "Server=localhost,1433;Database=master;User Id=sa;Password=Bifrost!Test1;TrustServerCertificate=True"
+      BIFROST_TEST_MYSQL: "Server=localhost;Port=3307;Database=bifrost_tests;User=bifrost;Password=Bifrost!Test1;"
+      BIFROST_TEST_MARIADB: "Server=localhost;Port=3306;Database=bifrost_tests;User=bifrost;Password=Bifrost!Test1;"
     steps:
       - uses: actions/checkout@v7
 
