@@ -9,10 +9,8 @@ created by the provider's schema initializer.
 Select one provider package and configure it through the Bilrost builder:
 
 ```csharp
-builder.Services.AddBilrost(options => options
-    .UsePostgres(
-        builder.Configuration.GetConnectionString("batch"),
-        schemaName: "bilrost")
+builder.Services.AddBilrost(x => x
+    .UseSqlServer(connectionString, schemaName: "bilrost")
     .EnsureSchemaOnStartup()
     .AddJob<ImportJob>());
 ```
@@ -29,37 +27,133 @@ If deployments create database objects through migrations instead of Bilrost's s
 use the complete provider-specific DDL in
 [Manual schema migrations](./manual-schema-migrations.md).
 
-## Sharing a connection pool
+The non-PostgreSQL providers register from a connection string; their data source is registered by
+their own driver package (for example `services.AddMySqlDataSource(...)`). PostgreSQL is the provider
+that accepts a data source, and its shapes are listed below.
 
-PostgreSQL accepts an `NpgsqlDataSource` you built, so the batch tables and your application queries
-use one pool, with your own instrumentation, retries, and credentials:
+## Registering PostgreSQL
+
+PostgreSQL has six registration shapes. All of them wire the same set: connection factory, dialect,
+schema initializer, `IJobRepository`, `IJobExplorer`, and the context serializer. Pick the one that
+matches how your host already manages its connection.
+
+### Connection string
+
+The direct form. Bilrost builds the `NpgsqlDataSource` from the string and registers it for injection.
+
+```csharp
+builder.Services.AddBilrost(x => x
+    .UsePostgres("Host=db;Database=batch;Username=batch;Password=batch", schemaName: "bilrost")
+    .EnsureSchemaOnStartup()
+    .AddJob<ImportJob>());
+```
+
+### Connection string from configuration
+
+`AddBilrost` with the `IConfiguration` overload lets the builder read the named connection string. The
+Aspire package adds `UsePostgresByConnection` for the same shape on a plain host:
+
+```csharp
+builder.Services.AddBilrost(builder.Configuration, x => x
+    .UsePostgresByConnection("bilrost", schemaName: "bilrost")
+    .AddJob<ImportJob>());
+
+// Or read the string yourself and pass it.
+string connectionString = x.GetBatchConnectionString("bilrost");
+x.UsePostgres(connectionString, "bilrost");
+```
+
+`GetBatchConnectionString` throws when the name is missing from configuration, so a misnamed connection
+fails at startup instead of at the first chunk.
+
+### NpgsqlDataSource you built
+
+Use this when the pool needs your credentials, your instrumentation, your timeouts. The batch tables and
+your application queries share that one pool, and `GetRequiredService<NpgsqlDataSource>()` returns the
+same instance the batch uses. The provider disposes the source at shutdown, so do not dispose it yourself
+while the host is running.
 
 ```csharp
 var dataSource = new NpgsqlDataSourceBuilder(connectionString)
     .WithMetrics()
     .Build();
 
-builder.Services.AddBilrost(options => options
+builder.Services.AddBilrost(x => x
     .UsePostgres(dataSource, schemaName: "bilrost")
     .EnsureSchemaOnStartup()
     .AddJob<ImportJob>());
 ```
 
-The `NpgsqlDataSource` is registered for injection, and the provider disposes it at shutdown. Do not
-dispose it yourself while the host is running.
+### NpgsqlDataSource resolved at build time
 
-When the data source is registered by someone else — Aspire, keyed services, a test fixture — resolve
-it when the service provider is built:
+Use this when someone else registers the source: Aspire, `AddKeyedNpgsqlDataSource`, a module your
+application already owns, a test fixture. The factory runs when the service provider is built, so the
+batch pulls the source that is already there, with its instrumentation and health check attached. Bilrost
+does not register the source in this shape; the application keeps registering it as it likes, and owns
+its lifetime.
 
 ```csharp
-builder.Services.AddBilrost(options => options
+builder.Services.AddBilrost(x => x
     .UsePostgres(sp => sp.GetRequiredService<NpgsqlDataSource>(), schemaName: "bilrost"));
+
+// Keyed source.
+builder.Services.AddBilrost(x => x
+    .UsePostgres(sp => sp.GetRequiredKeyedService<NpgsqlDataSource>("batch"), "bilrost"));
 ```
 
-`AddBilrostPostgres("bilrost")` in the Aspire package does exactly this, so the Aspire health check and
-OpenTelemetry instrumentation cover the batch connections too. Only PostgreSQL implements the data
-source path; the other providers register from a connection string, and the shared data source is
-registered through the provider package (for example `services.AddMySqlDataSource(...)`).
+### Generic registrar
+
+`UseRegistrar` and `UseRelational` take the provider hook directly, which is the API the fluent provider
+extensions delegate to. Use them to add a provider of your own, or to keep the builder free of the
+provider package in a shared composition root. All three source shapes are accepted.
+
+```csharp
+builder.Services.AddBilrost(x => x
+    .UseRegistrar<PostgresRelationalRegistrar>(connectionString, "bilrost"));
+
+x.UseRelational(new PostgresRelationalRegistrar(), dataSource, "bilrost");
+x.UseRelational(new PostgresRelationalRegistrar(), sp => sp.GetRequiredService<NpgsqlDataSource>(), "bilrost");
+```
+
+`PostgresRelationalRegistrar.ProviderName` is `"postgres"`. The data source overloads on
+`IBilrostRelationalRegistrar` are default interface members that say the provider registers from a
+connection string only, so a provider that does not accept a data source fails with a message naming the
+provider. Only PostgreSQL implements the data source path.
+
+### Aspire
+
+One call on `IHostApplicationBuilder` wires the Aspire Npgsql component, the relational registration,
+the startup schema, telemetry, and the health check. The connection name is exactly what an AppHost
+injects through `WithReference`, and the Aspire-managed source is the one the batch uses, so the
+instrumentation and the health check cover the batch connections as well.
+
+```csharp
+builder.AddBilrostPostgres("bilrost", configure: x => x.UseChunkSize(1000).AddJob<ImportJob>());
+
+// Schema, settings and health check are explicit when you need them.
+builder.AddBilrostPostgres(
+    "bilrost",
+    schemaName: "batch",
+    configure: x => x.AddJobWorker<ImportJob>(),
+    configureSettings: settings => settings.DisableHealthChecks = true,
+    healthCheck: true);
+```
+
+See [Aspire](./aspire.md) for the AppHost side.
+
+### Summary
+
+| Shape | Who owns the pool | When it applies |
+|---|---|---|
+| `UsePostgres(connectionString, schema)` | Bilrost | Simple hosts, one connection string |
+| `UsePostgresByConnection(name, schema)` | Bilrost | Named connection string in configuration |
+| `UsePostgres(dataSource, schema)` | Bilrost disposes it | You built the source; shared pool |
+| `UsePostgres(sp => source, schema)` | The application | Aspire, keyed services, fixture |
+| `UseRegistrar<TRegistrar>(...)` / `UseRelational(...)` | As above | Your own provider, shared composition root |
+| `AddBilrostPostgres(connectionName, ...)` | Aspire | Aspire service, one call |
+
+All shapes take `schemaName`, which is `bilrost` by default. `EnsureSchemaOnStartup()`, `AddTelemetry()`,
+and `AddHealthCheck()` are independent of the shape you pick.
 
 ## Metadata tables
 
