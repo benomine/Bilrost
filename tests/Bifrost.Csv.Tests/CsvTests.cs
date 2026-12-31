@@ -1,7 +1,5 @@
 using System.Text;
 
-using Bifrost.Csv;
-
 namespace Bifrost.Csv.Tests;
 
 /// <summary>
@@ -158,7 +156,7 @@ public class CsvTests
         // The header is written exactly once, before the first data row.
         // StreamWriter emits the UTF-8 BOM, and Sep terminates each row with CRLF.
         string text = Encoding.UTF8.GetString(output.ToArray());
-        await Assert.That(text).IsEqualTo("\uFEFFid,name\r\n1,alice\r\n2,bob\r\n3,carol\r\n");
+        await Assert.That(text).IsEqualTo($"\uFEFFid,name{Environment.NewLine}1,alice{Environment.NewLine}2,bob{Environment.NewLine}3,carol{Environment.NewLine}");
     }
 
     [Test]
@@ -295,7 +293,7 @@ public class CsvTests
             () => writer.WriteAsync(new Row[] { new(3, "carol") }.AsMemory(), CancellationToken.None).AsTask().GetAwaiter().GetResult());
 
         string text = Encoding.UTF8.GetString(target.Inner.ToArray());
-        await Assert.That(text).IsEqualTo("\uFEFFid,name\r\n1,alice\r\n2,bob\r\n");
+        await Assert.That(text).IsEqualTo($"\uFEFFid,name{Environment.NewLine}1,alice{Environment.NewLine}2,bob{Environment.NewLine}");
     }
 
     /// <summary>Stream that ignores disposal so written bytes remain readable after Dispose.</summary>

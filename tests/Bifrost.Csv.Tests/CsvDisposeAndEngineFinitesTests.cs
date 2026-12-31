@@ -1,6 +1,5 @@
 using System.Text;
 
-using Bifrost.Csv;
 using Bifrost.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -67,7 +66,7 @@ public sealed class CsvDisposeAndEngineFinitesTests
         writer.Dispose();
 
         string text = Encoding.UTF8.GetString(output.ToArray());
-        await Assert.That(text).IsEqualTo("\uFEFFalice,7\r\n");
+        await Assert.That(text).IsEqualTo($"\uFEFFalice,7{Environment.NewLine}");
     }
 
     [Test]
