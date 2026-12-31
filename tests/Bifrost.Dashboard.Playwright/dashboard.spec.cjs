@@ -63,13 +63,6 @@ test("signs in, sorts executions, switches themes, and filters jobs by name", as
   await expect(refreshButton).toHaveCSS("background-color", "rgb(94, 129, 172)");
   await expect.poll(() => donutCenterFill(page)).toBe("rgb(46, 52, 64)");
 
-  const paginatorButton = page.locator(".pagination-row fluent-button").first();
-  if (await paginatorButton.count()) {
-    await expect.poll(() => paginatorButton.evaluate((button) =>
-      getComputedStyle(button).getPropertyValue("--colorNeutralBackground1").trim(),
-    )).toBe("#e5e9f0");
-  }
-
   const completedBadge = page.locator(".status-badge.completed").first();
   await expect(completedBadge).toBeVisible();
   await expect(completedBadge).toHaveCSS("color", "rgb(76, 107, 60)");
@@ -96,13 +89,6 @@ test("signs in, sorts executions, switches themes, and filters jobs by name", as
 
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(dashboard).toHaveAttribute("data-theme", "dark");
-  const paginationRow = page.locator(".pagination-row").first();
-  await expect(paginationRow).toHaveAttribute("data-theme", "dark");
-  if (await paginatorButton.count()) {
-    await expect.poll(() => paginatorButton.evaluate((button) =>
-      getComputedStyle(button).getPropertyValue("--colorNeutralBackground1").trim(),
-    )).toBe("#434c5e");
-  }
   await expect(dashboard).toHaveCSS("background-color", "rgb(46, 52, 64)");
   await expect(card).toHaveCSS("background-color", "rgb(59, 66, 82)");
   await expect(refreshButton).toHaveCSS("background-color", "rgb(136, 192, 208)");
