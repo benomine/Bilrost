@@ -16,6 +16,7 @@
     <ProjectReference Include="../Bifrost.Data.Sqlite/Bifrost.Data.Sqlite.csproj" />
     <ProjectReference Include="../Bifrost.Data.MySql/Bifrost.Data.MySql.csproj" />
     <ProjectReference Include="../Bifrost.Extensions.DependencyInjection/Bifrost.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="..\Bifrost.Data.MariaDb\Bifrost.Data.MariaDb.csproj" />
     <PackageReference Include="Testcontainers" />
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="Testcontainers.PostgreSql" />

@@ -1,3 +1,4 @@
+using Bifrost.Data.MariaDb;
 using Bifrost.Data.MySql;
 using Bifrost.Data.Postgres;
 using Bifrost.Data.Sqlite;
@@ -5,7 +6,6 @@ using Bifrost.Data.SqlServer;
 
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Configurations;
-using DotNet.Testcontainers.Containers;
 
 using Microsoft.Data.Sqlite;
 
@@ -234,7 +234,11 @@ public sealed class MssqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDispo
         try
         {
             BifrostTestConnections.ApplySlowMachineDefaults();
-            _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").WithDatabase("bifrost").Build();
+            _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
+                .WithEnvironment("ACCEPT_EULA", "Y")
+                .WithDatabase("bifrost")
+                .WithPassword("Bifrost!Test1")
+                .Build();
             await _container.StartAsync();
         }
         catch (DockerUnavailableException)
@@ -264,35 +268,18 @@ public sealed class MssqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDispo
     }
 }
 
-/// <summary>Base for MySQL-family fixtures: image, database, prefixed Bifrost tables.</summary>
-public abstract class MySqlFamilyFixture : IBatchFixture, IAsyncInitializer, IAsyncDisposable
+/// <summary>MySQL fixture (mysql image, BIFROST_TEST_MYSQL).</summary>
+public sealed class MySqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDisposable
 {
-    private readonly string _image;
-    private readonly string _environmentVariable;
-    private readonly string? _external;
-    private IContainer? _container;
-    private string? _containerConnectionString;
-
-    /// <summary>Creates a fixture over one MySQL-family image, reading its own connection variable.</summary>
-    protected MySqlFamilyFixture(string image, string environmentVariable)
-    {
-        _image = image;
-        _environmentVariable = environmentVariable;
-        _external = BifrostTestConnections.Lookup(environmentVariable);
-    }
-
-    /// <summary>Builds the container. MariaDB overrides this: MariaDB 11 images have no mysqladmin, so the MySql module wait strategy never succeeds.</summary>
-    protected virtual IContainer BuildContainer(string image) => new MySqlBuilder(image).WithDatabase("bifrost").Build();
-
-    /// <summary>Connection string of the started container, in MySqlConnector form.</summary>
-    protected virtual string ContainerConnectionString(IContainer container) => ((MySqlContainer)container).GetConnectionString();
+    private MySqlContainer? _container;
+    private readonly string? _external = BifrostTestConnections.Lookup(BifrostTestConnections.MariaDb);
 
     /// <inheritdoc/>
     public bool Available { get; private set; }
 
     /// <summary>Connection string of the running database (MySqlConnector form).</summary>
     public string ConnectionString => _external
-        ?? _containerConnectionString
+        ?? _container?.GetConnectionString()
         ?? throw new InvalidOperationException("MySQL container is not running.");
 
     /// <inheritdoc/>
@@ -317,9 +304,13 @@ public abstract class MySqlFamilyFixture : IBatchFixture, IAsyncInitializer, IAs
         try
         {
             BifrostTestConnections.ApplySlowMachineDefaults();
-            _container = BuildContainer(_image);
+            _container = new MySqlBuilder("mysql:8.4")
+                .WithEnvironment("MYSQL_DATABASE", "bifrost")
+                .WithEnvironment("MYSQL_USER", "bifrost")
+                .WithEnvironment("MYSQL_PASSWORD", "Bifrost!Test1")
+                .WithEnvironment("MYSQL_ROOT_PASSWORD", "root")
+                .Build();
             await _container.StartAsync();
-            _containerConnectionString = ContainerConnectionString(_container);
         }
         catch (DockerUnavailableException)
         {
@@ -348,22 +339,73 @@ public abstract class MySqlFamilyFixture : IBatchFixture, IAsyncInitializer, IAs
     }
 }
 
-/// <summary>MySQL fixture (mysql image, BIFROST_TEST_MYSQL).</summary>
-public sealed class MySqlFixture : MySqlFamilyFixture
-{
-    /// <summary>Runs against the official MySQL image, or BIFROST_TEST_MYSQL when set.</summary>
-    public MySqlFixture() : base("mysql:8.4", BifrostTestConnections.MySql) { }
-}
-
 /// <summary>MariaDB fixture (mariadb image, BIFROST_TEST_MARIADB).</summary>
-public sealed class MariaDbFixture : MySqlFamilyFixture
+public sealed class MariaDbFixture : IBatchFixture, IAsyncInitializer, IAsyncDisposable
 {
-    /// <summary>Runs against the official MariaDB image, or BIFROST_TEST_MARIADB when set.</summary>
-    public MariaDbFixture() : base("mariadb:11.4", BifrostTestConnections.MariaDb) { }
+    private MariaDbContainer? _container;
+    private readonly string? _external = BifrostTestConnections.Lookup(BifrostTestConnections.MariaDb);
 
     /// <inheritdoc/>
-    protected override IContainer BuildContainer(string image) => new MariaDbBuilder(image).WithDatabase("bifrost").Build();
+    public bool Available { get; private set; }
+
+    /// <summary>Connection string of the running database (MySqlConnector form).</summary>
+    public string ConnectionString => _external
+        ?? _container?.GetConnectionString()
+        ?? throw new InvalidOperationException("MariaDb container is not running.");
 
     /// <inheritdoc/>
-    protected override string ContainerConnectionString(IContainer container) => ((MariaDbContainer)container).GetConnectionString();
+    public BatchHarness Harness { get; private set; } = null!;
+
+    /// <inheritdoc/>
+    public async Task InitializeAsync()
+    {
+        if (_external is not null)
+        {
+            Available = true;
+            Harness = BatchHarness.Relational<MariaDbRelationalRegistrar>(_external, BatchTestSchema.Name);
+            await Harness.EnsureSchemaAsync();
+            return;
+        }
+
+        if (!ContainerEngine.IsAvailable)
+        {
+            return;
+        }
+
+        try
+        {
+            BifrostTestConnections.ApplySlowMachineDefaults();
+            _container = new MariaDbBuilder("mariadb:11.4")
+                .WithEnvironment("MARIADB_DATABASE", "bifrost")
+                .WithEnvironment("MARIADB_USER", "bifrost")
+                .WithEnvironment("MARIADB_PASSWORD", "Bifrost!Test1")
+                .WithEnvironment("MARIADB_ROOT_PASSWORD", "root")
+                .Build();
+            await _container.StartAsync();
+        }
+        catch (DockerUnavailableException)
+        {
+            _container = null;
+            return;
+        }
+
+        Available = true;
+        Harness = BatchHarness.Relational<MariaDbRelationalRegistrar>(ConnectionString, BatchTestSchema.Name);
+        await Harness.EnsureSchemaAsync();
+    }
+
+    /// <inheritdoc/>
+    public async ValueTask DisposeAsync()
+    {
+        if (Harness is not null)
+        {
+            await Harness.DisposeAsync();
+        }
+
+        if (_container is not null)
+        {
+            await _container.StopAsync();
+            await _container.DisposeAsync();
+        }
+    }
 }

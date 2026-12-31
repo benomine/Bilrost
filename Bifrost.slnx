@@ -7,6 +7,7 @@
     <Project Path="src/Bifrost.Data.Postgres/Bifrost.Data.Postgres.csproj" />
     <Project Path="src/Bifrost.Data.Sqlite/Bifrost.Data.Sqlite.csproj" />
     <Project Path="src/Bifrost.Data.MySql/Bifrost.Data.MySql.csproj" />
+    <Project Path="src/Bifrost.Data.MariaDb/Bifrost.Data.MariaDb.csproj" />
     <Project Path="src/Bifrost.Csv/Bifrost.Csv.csproj" />
     <Project Path="src/Bifrost.Excel/Bifrost.Excel.csproj" />
     <Project Path="src/Bifrost.FixedWidth/Bifrost.FixedWidth.csproj" />

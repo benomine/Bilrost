@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>Bifrost.Data.MariaDb</RootNamespace>
+    <PackageId>Bifrost.Data.MariaDb</PackageId>
+    <Description>MariaDB module for Bifrost: dialect with AUTO_INCREMENT and LAST_INSERT_ID sequences, schema DDL, connection factory, DI registration.</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Bifrost.Data/Bifrost.Data.csproj" />
+    <ProjectReference Include="../Bifrost.Extensions.DependencyInjection/Bifrost.Extensions.DependencyInjection.csproj" />
+    <PackageReference Include="MySqlConnector" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+</Project>

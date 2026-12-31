@@ -18,6 +18,7 @@ contract lives in `src/Bifrost/Core/*.cs` (already compiling) — read it before
 | `src\Bifrost.Data.Postgres` | `Bifrost.Data.Postgres` | Data + Npgsql |
 | `src\Bifrost.Data.Sqlite` | `Bifrost.Data.Sqlite` | Data + Microsoft.Data.Sqlite |
 | `src\Bifrost.Data.MySql` | `Bifrost.Data.MySql` | Data + MySqlConnector |
+| `src\Bifrost.Data.MariaDb` | `Bifrost.Data.MariaDb` | Data + MySqlConnector |
 | `src\Bifrost.Aspire` | `Bifrost.Aspire` | Core, DI, Data + all providers |
 | `src\Bifrost.Aspire.Hosting` | `Bifrost.Aspire.Hosting` | Data + providers + Aspire.Hosting |
 | `src\Bifrost.Testing` | `Bifrost.Testing` | Core, Data, providers, Testcontainers, TUnit.Core |
@@ -212,8 +213,8 @@ Provider DI surface, identical shape in all three modules (namespace `Bifrost.Da
 ```csharp
 ```csharp
 // provider module names, as compiled
-public sealed class SqlServerSqlDialect : RelationalSqlDialect      // PostgresSqlDialect, SqliteSqlDialect, MySqlSqlDialect
-public sealed class SqlServerConnectionFactory : IConnectionFactory // PostgresConnectionFactory, SqliteConnectionFactory, MySqlConnectionFactory
+public sealed class SqlServerSqlDialect : RelationalSqlDialect      // PostgresSqlDialect, SqliteSqlDialect, MySqlSqlDialect, MariaDbSqlDialect
+public sealed class SqlServerConnectionFactory : IConnectionFactory // PostgresConnectionFactory, SqliteConnectionFactory, MySqlConnectionFactory, MariaDbConnectionFactory
 public sealed class SqlServerRelationalRegistrar : IBifrostRelationalRegistrar   // one per provider
 public static class BifrostSqlServerBuilderExtensions
 {
@@ -226,7 +227,7 @@ public static class BifrostSqlServerBuilderExtensions
 ```
 The Aspire module wires providers through `IBifrostRelationalRegistrar` implementations:
 `SqlServerRelationalRegistrar`, `PostgresRelationalRegistrar`, `SqliteRelationalRegistrar`,
-`MySqlRelationalRegistrar` — each supplies the connection factory, the dialect and the schema initializer.
+`MySqlRelationalRegistrar`, `MariaDbRelationalRegistrar` — each supplies the connection factory, the dialect and the schema initializer.
 
 
 ## 5. Item readers/writers (`src\Bifrost\Items\`, namespace `Bifrost.Items`)
@@ -386,7 +387,7 @@ public async Task Completes_Persists_And_Skips_On_Replay(MariaDbFixture fixture)
 enregistrement via `RegisterBifrost`, schéma isolé `BatchTestSchema.Name = "bifrost_test"`) :
 - `BatchHarness.InMemory(configure?)` : harnais mémoire des tests unitaires.
 - `BatchHarness.Relational<TRegistrar>(connectionString, schema)` : harnais relationnel sur le registrar
-  du provider (`PostgresRelationalRegistrar`, `MySqlRelationalRegistrar`, `SqlServerRelationalRegistrar`,
+  du provider (`PostgresRelationalRegistrar`, `MySqlRelationalRegistrar`, `SqlServerRelationalRegistrar`, `MariaDbRelationalRegistrar`,
   `SqliteRelationalRegistrar`), avec `EnsureSchemaAsync()`.
 
 `BatchAssertions` (`BatchAssertions.cs`) : `AssertCompleted(JobExecution)`, `AssertFailed(JobExecution)`,
@@ -577,7 +578,8 @@ public static class BifrostHostExtensions
 // namespace Bifrost.Extensions.DependencyInjection : BifrostPostgresBuilderExtensions.UsePostgres(builder, connectionString, schemaName = "bifrost")
 // namespace Bifrost.Data.SqlServer                : BifrostSqlServerBuilderExtensions.UseSqlServer(...)
 // namespace Bifrost.Data.Sqlite                   : BifrostSqliteBuilderExtensions.UseSqlite(...)
-// namespace Bifrost.Data.MySql                    : BifrostMySqlBuilderExtensions.UseMySql(...) and UseMariaDb(...)
+// namespace Bifrost.Data.MySql                    : BifrostMySqlBuilderExtensions.UseMySql(...)
+// namespace Bifrost.Data.MariaDb                    : BifrostMariaDbBuilderExtensions.UseMariaDb(...)
 
 // hosted services and probes registered by the fluent builder
 public sealed class BifrostSchemaInitializationService : IHostedService   // BatchSchemaInitializer on startup
@@ -619,7 +621,7 @@ ActivityListener/MeterListener assertions in tests.
 ### État vérifié (fin décembre 2026)
 
 - Modules verts sur net10.0 **et** net11.0, 0 avertissement : `Bifrost`, `Bifrost.Data`,
-  `Bifrost.Data.{SqlServer,Postgres,Sqlite,MySql}`, `Bifrost.Extensions.DependencyInjection`,
+  `Bifrost.Data.{SqlServer,Postgres,Sqlite,MySql,MariaDb}`, `Bifrost.Extensions.DependencyInjection`,
   `Bifrost.Telemetry`, `Bifrost.Csv`, `Bifrost.Excel`, `Bifrost.FixedWidth`, `Bifrost.Aspire`,
   `Bifrost.Aspire.Hosting` (net11.0 seul).
 - Sémantique de redémarrage vérifiée en exécution sur SQLite : mêmes `JobParameters` → même
