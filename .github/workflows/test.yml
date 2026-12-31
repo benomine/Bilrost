@@ -63,24 +63,24 @@ jobs:
         ports: ["1433:1433"]
       mariadb:
         image: mariadb:11.4
-      env:
-        MARIADB_DATABASE: "bifrost_tests"
-        MARIADB_USER: "bifrost"
-        MARIADB_PASSWORD: "Bifrost!Test1"
-        MARIADB_ROOT_PASSWORD: "root"
-    options: >-
-      --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 10
-    mysql:
-      image: mysql:8.4
-      env:
-        MYSQL_DATABASE: "bifrost_tests"
-        MYSQL_USER: "bifrost"
-        MYSQL_PASSWORD: "Bifrost!Test1"
-        MYSQL_ROOT_PASSWORD: "root"
-      ports:
-        - 3307:3306
-      options: >-
-        --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD}" --health-interval 10s --health-timeout 5s --health-retries 10
+        env:
+          MARIADB_DATABASE: "bifrost_tests"
+          MARIADB_USER: "bifrost"
+          MARIADB_PASSWORD: "Bifrost!Test1"
+          MARIADB_ROOT_PASSWORD: "root"
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: "bifrost_tests"
+          MYSQL_USER: "bifrost"
+          MYSQL_PASSWORD: "Bifrost!Test1"
+          MYSQL_ROOT_PASSWORD: "root"
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD}" --health-interval 10s --health-timeout 5s --health-retries 10
     env:
       BIFROST_TEST_POSTGRES: "Host=localhost;Port=5432;Username=bifrost;Password=Bifrost!Test1"
       BIFROST_TEST_MSSQL: "Server=localhost,1433;Database=master;User Id=sa;Password=Bifrost!Test1;TrustServerCertificate=True"
