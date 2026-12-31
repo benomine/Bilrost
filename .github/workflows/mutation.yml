@@ -28,7 +28,7 @@ jobs:
         run: dotnet tool restore
 
       - name: Run mutation tests
-        run: dotnet tool run mutato --since origin/${{ github.base_ref }} --plain
+        run: dotnet tool run mutato --plain
 
       - name: Upload mutation report
         if: always()
