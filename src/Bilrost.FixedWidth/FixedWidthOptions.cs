@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Bifrost.FixedWidth;
+namespace Bilrost.FixedWidth;
 
 public sealed class FixedWidthReaderOptions
 {

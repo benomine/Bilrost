@@ -1,8 +1,8 @@
-namespace Bifrost.Csv;
+namespace Bilrost.Csv;
 
 using System.Text;
 
-using Bifrost;
+using Bilrost;
 
 using nietras.SeparatedValues;
 

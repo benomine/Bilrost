@@ -1,21 +1,21 @@
-# Bifrost repository instructions
+# Bilrost repository instructions
 
-Bifrost is a Spring Batch-style batch processing framework for .NET. It targets `net10.0` and
+Bilrost is a Spring Batch-style batch processing framework for .NET. It targets `net10.0` and
 `net11.0`; the repository pins its SDK in `global.json`. The main areas are:
 
-- `src/Bifrost`: core contracts, builders, and execution engine.
-- `src/Bifrost.Extensions.DependencyInjection`: host and worker registration.
-- `src/Bifrost.Data` and `src/Bifrost.Data.*`: relational repository and database providers.
-- `src/Bifrost.Aspire*`, `src/Bifrost.Telemetry`, and `src/Bifrost.*` file adapters: integrations.
+- `src/Bilrost`: core contracts, builders, and execution engine.
+- `src/Bilrost.Extensions.DependencyInjection`: host and worker registration.
+- `src/Bilrost.Data` and `src/Bilrost.Data.*`: relational repository and database providers.
+- `src/Bilrost.Aspire*`, `src/Bilrost.Telemetry`, and `src/Bilrost.*` file adapters: integrations.
 - `samples`: worker and Aspire examples.
 - `tests`: TUnit tests and integration coverage.
-- `docs/content`: consumer-facing Bifrost documentation.
+- `docs/content`: consumer-facing Bilrost documentation.
 
-For Bifrost-focused assistance, use `.github/agents/bifrost-expert.agent.md` or the
-`.github/skills/bifrost-usage/SKILL.md` workflow. IDE users can also invoke the task templates in
+For Bilrost-focused assistance, use `.github/agents/bilrost-expert.agent.md` or the
+`.github/skills/bilrost-usage/SKILL.md` workflow. IDE users can also invoke the task templates in
 `.github/prompts`.
 
-When helping someone use Bifrost, start with `docs/content/index.md` and its linked guides. For exact
+When helping someone use Bilrost, start with `docs/content/index.md` and its linked guides. For exact
 signatures or behavior, confirm the current implementation and tests; the README or architecture
 notes may lag behind code.
 
@@ -32,13 +32,13 @@ and skip policies should be finite and limited to appropriate exception types.
 Tests use TUnit with Microsoft Testing Platform. Core tests:
 
 ```powershell
-dotnet test tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release
+dotnet test tests/Bilrost.Core.Tests/Bilrost.Core.Tests.csproj -c Release
 ```
 
 Integration tests:
 
 ```powershell
-dotnet test tests/Bifrost.Integration.Tests/Bifrost.Integration.Tests.csproj -c Release
+dotnet test tests/Bilrost.Integration.Tests/Bilrost.Integration.Tests.csproj -c Release
 ```
 
 The integration suite may require an available container engine. Run the smallest relevant test

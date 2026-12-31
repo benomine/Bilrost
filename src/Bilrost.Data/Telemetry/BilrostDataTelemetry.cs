@@ -1,32 +1,32 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 
-namespace Bifrost.Data;
+namespace Bilrost.Data;
 
 /// <summary>
 /// Minimal, listener-aware observability for the data layer, built only on the base class library:
-/// an <see cref="ActivitySource"/> named <c>Bifrost.Data</c> publishing the activity
-/// <c>bifrost.db.execute</c> (tags <c>bifrost.schema</c>, <c>bifrost.table</c>,
-/// <c>bifrost.operation</c>) and a <see cref="Meter"/> named <c>Bifrost.Data</c> with the
-/// instruments <c>bifrost.db.rows</c> (row counter) and <c>bifrost.db.duration</c>
+/// an <see cref="ActivitySource"/> named <c>Bilrost.Data</c> publishing the activity
+/// <c>bilrost.db.execute</c> (tags <c>bilrost.schema</c>, <c>bilrost.table</c>,
+/// <c>bilrost.operation</c>) and a <see cref="Meter"/> named <c>Bilrost.Data</c> with the
+/// instruments <c>bilrost.db.rows</c> (row counter) and <c>bilrost.db.duration</c>
 /// (histogram in seconds). No OpenTelemetry package is referenced here; the
-/// <c>Bifrost.Telemetry</c> module attaches these to OpenTelemetry later.
+/// <c>Bilrost.Telemetry</c> module attaches these to OpenTelemetry later.
 /// When no activity listener is attached, <see cref="Start"/> allocates nothing.
 /// </summary>
-public static class BifrostDataTelemetry
+public static class BilrostDataTelemetry
 {
-    private const string InstrumentName = "Bifrost.Data";
+    private const string InstrumentName = "Bilrost.Data";
 
     /// <summary>Version reported by the activity source and the meter.</summary>
     public const string InstrumentationVersion = "1.0.0";
 
-    /// <summary>Name of the statement activity: <c>bifrost.db.execute</c>.</summary>
-    public const string ExecuteActivityName = "bifrost.db.execute";
+    /// <summary>Name of the statement activity: <c>bilrost.db.execute</c>.</summary>
+    public const string ExecuteActivityName = "bilrost.db.execute";
 
     internal static readonly ActivitySource Activities = new(InstrumentName, InstrumentationVersion);
     internal static readonly Meter Meter = new(InstrumentName, InstrumentationVersion);
-    internal static readonly Counter<long> Rows = Meter.CreateCounter<long>("bifrost.db.rows", "rows", "Rows written or read by a batch metadata statement.");
-    internal static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("bifrost.db.duration", "s", "Elapsed time of a batch metadata statement.");
+    internal static readonly Counter<long> Rows = Meter.CreateCounter<long>("bilrost.db.rows", "rows", "Rows written or read by a batch metadata statement.");
+    internal static readonly Histogram<double> Duration = Meter.CreateHistogram<double>("bilrost.db.duration", "s", "Elapsed time of a batch metadata statement.");
 
     private static readonly DbScope EmptyScope = new(null, string.Empty, string.Empty, string.Empty);
 
@@ -41,9 +41,9 @@ public static class BifrostDataTelemetry
         var activity = Activities.StartActivity(ExecuteActivityName, ActivityKind.Client);
         if (activity is not null)
         {
-            activity.SetTag("bifrost.schema", schema);
-            activity.SetTag("bifrost.table", table);
-            activity.SetTag("bifrost.operation", operation);
+            activity.SetTag("bilrost.schema", schema);
+            activity.SetTag("bilrost.table", table);
+            activity.SetTag("bilrost.operation", operation);
         }
 
         return new DbScope(activity, schema, table, operation);
@@ -82,19 +82,19 @@ public static class BifrostDataTelemetry
             var seconds = (Stopwatch.GetTimestamp() - _start) / (double)Stopwatch.Frequency;
             Duration.Record(
                 seconds,
-                Tag("bifrost.schema", _schema),
-                Tag("bifrost.table", _table),
-                Tag("bifrost.operation", _operation));
+                Tag("bilrost.schema", _schema),
+                Tag("bilrost.table", _table),
+                Tag("bilrost.operation", _operation));
             if (rows > 0)
             {
                 Rows.Add(
                     rows,
-                    Tag("bifrost.schema", _schema),
-                    Tag("bifrost.table", _table),
-                    Tag("bifrost.operation", _operation));
+                    Tag("bilrost.schema", _schema),
+                    Tag("bilrost.table", _table),
+                    Tag("bilrost.operation", _operation));
             }
 
-            _activity!.SetTag("bifrost.rows", rows);
+            _activity!.SetTag("bilrost.rows", rows);
             _activity.Dispose();
         }
     }

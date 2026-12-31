@@ -1,36 +1,36 @@
 using Aspire.Microsoft.Data.SqlClient;
 using Aspire.Npgsql;
 
-using Bifrost.Data;
-using Bifrost.Data.MySql;
-using Bifrost.Data.Postgres;
-using Bifrost.Data.Sqlite;
-using Bifrost.Data.SqlServer;
-using Bifrost.Extensions.DependencyInjection;
-using Bifrost.Telemetry;
+using Bilrost.Data;
+using Bilrost.Data.MySql;
+using Bilrost.Data.Postgres;
+using Bilrost.Data.Sqlite;
+using Bilrost.Data.SqlServer;
+using Bilrost.Extensions.DependencyInjection;
+using Bilrost.Telemetry;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
-namespace Bifrost.Aspire;
+namespace Bilrost.Aspire;
 
 /// <summary>
-/// One-call Aspire registration for a Bifrost service. Each method wires the Aspire client
+/// One-call Aspire registration for a Bilrost service. Each method wires the Aspire client
 /// component for the provider when one exists (OpenTelemetry tracing and the provider health
-/// check), then registers the matching Bifrost relational provider, the startup schema
-/// initialisation, Bifrost telemetry, the job-store health check, and the jobs.
+/// check), then registers the matching Bilrost relational provider, the startup schema
+/// initialisation, Bilrost telemetry, the job-store health check, and the jobs.
 /// <code>
-/// builder.AddBifrostPostgres("bifrost", configure: x =&gt; x.UseChunkSize(1000).AddJobWorker&lt;ImportJob&gt;());
+/// builder.AddBilrostPostgres("bilrost", configure: x =&gt; x.UseChunkSize(1000).AddJobWorker&lt;ImportJob&gt;());
 /// </code>
 /// </summary>
-public static class BifrostAspireExtensions
+public static class BilrostAspireExtensions
 {
-    /// <summary>PostgreSQL: Aspire <c>AddNpgsqlDataSource</c> + Bifrost relational registration.</summary>
-    public static IHostApplicationBuilder AddBifrostPostgres(
+    /// <summary>PostgreSQL: Aspire <c>AddNpgsqlDataSource</c> + Bilrost relational registration.</summary>
+    public static IHostApplicationBuilder AddBilrostPostgres(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "bifrost",
-        Action<BifrostBuilder>? configure = null,
+        string schemaName = "bilrost",
+        Action<BilrostBuilder>? configure = null,
         Action<NpgsqlSettings>? configureSettings = null,
         bool healthCheck = true)
     {
@@ -39,12 +39,12 @@ public static class BifrostAspireExtensions
         return AddCore(builder, connectionName, schemaName, new PostgresRelationalRegistrar(), configure, healthCheck);
     }
 
-    /// <summary>SQL Server: Aspire <c>AddSqlServerClient</c> + Bifrost relational registration.</summary>
-    public static IHostApplicationBuilder AddBifrostSqlServer(
+    /// <summary>SQL Server: Aspire <c>AddSqlServerClient</c> + Bilrost relational registration.</summary>
+    public static IHostApplicationBuilder AddBilrostSqlServer(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "bifrost",
-        Action<BifrostBuilder>? configure = null,
+        string schemaName = "bilrost",
+        Action<BilrostBuilder>? configure = null,
         Action<MicrosoftDataSqlClientSettings>? configureSettings = null,
         bool healthCheck = true)
     {
@@ -53,33 +53,33 @@ public static class BifrostAspireExtensions
         return AddCore(builder, connectionName, schemaName, new SqlServerRelationalRegistrar(), configure, healthCheck);
     }
 
-    /// <summary>MySQL / MariaDB: Bifrost relational registration (no Aspire client component exists).</summary>
-    public static IHostApplicationBuilder AddBifrostMySql(
+    /// <summary>MySQL / MariaDB: Bilrost relational registration (no Aspire client component exists).</summary>
+    public static IHostApplicationBuilder AddBilrostMySql(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "bifrost",
-        Action<BifrostBuilder>? configure = null,
+        string schemaName = "bilrost",
+        Action<BilrostBuilder>? configure = null,
         bool healthCheck = true)
     {
         ArgumentNullException.ThrowIfNull(builder);
         return AddCore(builder, connectionName, schemaName, new MySqlRelationalRegistrar(), configure, healthCheck);
     }
 
-    /// <summary>MariaDB flavour of <see cref="AddBifrostMySql"/>.</summary>
-    public static IHostApplicationBuilder AddBifrostMariaDb(
+    /// <summary>MariaDB flavour of <see cref="AddBilrostMySql"/>.</summary>
+    public static IHostApplicationBuilder AddBilrostMariaDb(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "bifrost",
-        Action<BifrostBuilder>? configure = null,
+        string schemaName = "bilrost",
+        Action<BilrostBuilder>? configure = null,
         bool healthCheck = true)
-        => builder.AddBifrostMySql(connectionName, schemaName, configure, healthCheck);
+        => builder.AddBilrostMySql(connectionName, schemaName, configure, healthCheck);
 
-    /// <summary>SQLite: Bifrost relational registration (no Aspire client component exists).</summary>
-    public static IHostApplicationBuilder AddBifrostSqlite(
+    /// <summary>SQLite: Bilrost relational registration (no Aspire client component exists).</summary>
+    public static IHostApplicationBuilder AddBilrostSqlite(
         this IHostApplicationBuilder builder,
         string connectionName,
-        string schemaName = "bifrost",
-        Action<BifrostBuilder>? configure = null,
+        string schemaName = "bilrost",
+        Action<BilrostBuilder>? configure = null,
         bool healthCheck = true)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -87,13 +87,13 @@ public static class BifrostAspireExtensions
     }
 
     /// <summary>In-memory registration: no database, no schema, telemetry and jobs only.</summary>
-    public static IHostApplicationBuilder AddBifrostInMemory(
+    public static IHostApplicationBuilder AddBilrostInMemory(
         this IHostApplicationBuilder builder,
-        Action<BifrostBuilder>? configure = null)
+        Action<BilrostBuilder>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        builder.Services.AddBifrostTelemetry();
-        builder.Services.AddBifrost(builder.Configuration, b =>
+        builder.Services.AddBilrostTelemetry();
+        builder.Services.AddBilrost(builder.Configuration, b =>
         {
             b.UseInMemory();
             b.AddTelemetry();
@@ -107,8 +107,8 @@ public static class BifrostAspireExtensions
         IHostApplicationBuilder builder,
         string connectionName,
         string schemaName,
-        IBifrostRelationalRegistrar registrar,
-        Action<BifrostBuilder>? configure,
+        IBilrostRelationalRegistrar registrar,
+        Action<BilrostBuilder>? configure,
         bool healthCheck)
     {
         var connectionString = builder.Configuration.GetConnectionString(connectionName);
@@ -119,8 +119,8 @@ public static class BifrostAspireExtensions
                 "In an Aspire AppHost, pass the database resource to the service with WithReference.");
         }
 
-        builder.Services.AddBifrostTelemetry();
-        builder.Services.AddBifrost(builder.Configuration, b =>
+        builder.Services.AddBilrostTelemetry();
+        builder.Services.AddBilrost(builder.Configuration, b =>
         {
             b.UseRelational(registrar, connectionString, schemaName);
             b.EnsureSchemaOnStartup();

@@ -2,17 +2,17 @@
 
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <RootNamespace>Bifrost.Dashboard</RootNamespace>
-    <PackageId>Bifrost.Dashboard</PackageId>
-    <Description>Read-only Fluent UI Blazor dashboard for Bifrost job executions.</Description>
+    <RootNamespace>Bilrost.Dashboard</RootNamespace>
+    <PackageId>Bilrost.Dashboard</PackageId>
+    <Description>Read-only Fluent UI Blazor dashboard for Bilrost job executions.</Description>
     <PackageTags>batch;dashboard;blazor;fluentui</PackageTags>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="BifrostDashboard.razor.css" />
+    <None Include="BilrostDashboard.razor.css" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <ProjectReference Include="..\Bifrost.Extensions.DependencyInjection\Bifrost.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="..\Bilrost.Extensions.DependencyInjection\Bilrost.Extensions.DependencyInjection.csproj" />
     <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" />
     <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Charts" />
     <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Icons" />

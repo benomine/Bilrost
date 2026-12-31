@@ -1,6 +1,6 @@
-using Bifrost.Engine;
+using Bilrost.Engine;
 
-namespace Bifrost;
+namespace Bilrost;
 
 /// <summary>
 /// Fluent entry point: <c>Batch.Step&lt;TIn,TOut&gt;("name")</c>,

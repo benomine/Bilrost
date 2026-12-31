@@ -1,4 +1,4 @@
-namespace Bifrost.Csv;
+namespace Bilrost.Csv;
 
 using System.Text;
 

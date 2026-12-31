@@ -1,6 +1,6 @@
-using Bifrost.Testing;
+using Bilrost.Testing;
 
-namespace Bifrost.Integration.Tests;
+namespace Bilrost.Integration.Tests;
 
 /// <summary>
 /// Provider coverage: the same relational contract is verified against every out-of-the-box

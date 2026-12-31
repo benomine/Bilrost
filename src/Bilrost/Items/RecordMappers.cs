@@ -1,4 +1,4 @@
-namespace Bifrost.Items;
+namespace Bilrost.Items;
 
 using System.Buffers;
 

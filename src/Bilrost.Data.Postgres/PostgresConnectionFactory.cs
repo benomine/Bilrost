@@ -3,7 +3,7 @@ using System.Data.Common;
 
 using Npgsql;
 
-namespace Bifrost.Data.Postgres;
+namespace Bilrost.Data.Postgres;
 
 /// <summary>
 /// PostgreSQL connection factory built from a connection string. Each call returns a fresh, opened

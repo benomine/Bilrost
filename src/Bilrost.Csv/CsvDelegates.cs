@@ -1,7 +1,7 @@
-namespace Bifrost.Csv;
+namespace Bilrost.Csv;
 
 /// <summary>
-/// Maps one CSV row into an item. The row type is Bifrost's <see cref="CsvRow"/>, a
+/// Maps one CSV row into an item. The row type is Bilrost's <see cref="CsvRow"/>, a
 /// <c>ref struct</c> that hides the underlying parser, so this delegate cannot be a
 /// <c>Func</c>: the row must be applied inside a synchronous scope.
 /// </summary>
@@ -10,7 +10,7 @@ namespace Bifrost.Csv;
 public delegate T CsvRowFunc<T>(CsvRow row);
 
 /// <summary>
-/// Writes one item into a CSV row. The row type is Bifrost's <see cref="CsvWriterRow"/>, a
+/// Writes one item into a CSV row. The row type is Bilrost's <see cref="CsvWriterRow"/>, a
 /// <c>ref struct</c> that hides the underlying parser, so this delegate cannot be an
 /// <c>Action</c>: the row must be filled inside a synchronous scope.
 /// </summary>

@@ -1,11 +1,11 @@
 <Router AppAssembly="typeof(Program).Assembly"
-        AdditionalAssemblies="new[] { typeof(BifrostDashboard).Assembly }">
+        AdditionalAssemblies="new[] { typeof(BilrostDashboard).Assembly }">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
             <NotAuthorized>
                 <LayoutView Layout="typeof(Layout.MainLayout)">
                     <h1>Sign in required</h1>
-                    <p>The Bifrost dashboard uses the host application's authorization.</p>
+                    <p>The Bilrost dashboard uses the host application's authorization.</p>
                     <a href="/dev-login">Sign in to the local development sample</a>
                 </LayoutView>
             </NotAuthorized>

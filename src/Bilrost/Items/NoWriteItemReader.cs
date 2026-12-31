@@ -1,4 +1,4 @@
-namespace Bifrost.Items;
+namespace Bilrost.Items;
 
 /// <summary>
 /// Spring's "no write" flavour: wraps a reader, counts the reads, and never writes. Use it

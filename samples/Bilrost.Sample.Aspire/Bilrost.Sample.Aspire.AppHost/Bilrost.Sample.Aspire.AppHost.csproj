@@ -5,12 +5,12 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsAspireHost>true</IsAspireHost>
-    <RootNamespace>Bifrost.Samples.Aspire</RootNamespace>
+    <RootNamespace>Bilrost.Samples.Aspire</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Bifrost.Aspire.Hosting\Bifrost.Aspire.Hosting.csproj" />
-    <ProjectReference Include="..\Bifrost.Sample.Aspire.Service\Bifrost.Sample.Aspire.Service.csproj" />
+    <ProjectReference Include="..\..\..\src\Bilrost.Aspire.Hosting\Bilrost.Aspire.Hosting.csproj" />
+    <ProjectReference Include="..\Bilrost.Sample.Aspire.Service\Bilrost.Sample.Aspire.Service.csproj" />
     <PackageReference Include="Aspire.Hosting.AppHost" />
     <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />

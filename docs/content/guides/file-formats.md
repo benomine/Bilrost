@@ -1,24 +1,24 @@
 # File formats
 
-File adapters implement Bifrost's item reader/writer contracts, so they fit into the same
+File adapters implement Bilrost's item reader/writer contracts, so they fit into the same
 chunk-oriented steps as database or application-specific adapters. A reader maps a source row to an
 application item; a processor can validate or transform it; a writer receives the completed chunk.
 Install only the format package the job needs:
 
 | Package | Format | Underlying library |
 |---|---|---|
-| `Bifrost.Csv` | Delimited text such as CSV or TSV | [Sep](https://github.com/nietras/Sep) ([NuGet](https://www.nuget.org/packages/Sep)) |
-| `Bifrost.Excel` | Excel `.xlsx` workbooks | [MiniExcel](https://github.com/mini-software/MiniExcel) ([NuGet](https://www.nuget.org/packages/MiniExcel)) |
-| `Bifrost.FixedWidth` | Fixed-width text records | Built into the Bifrost adapter package |
+| `Bilrost.Csv` | Delimited text such as CSV or TSV | [Sep](https://github.com/nietras/Sep) ([NuGet](https://www.nuget.org/packages/Sep)) |
+| `Bilrost.Excel` | Excel `.xlsx` workbooks | [MiniExcel](https://github.com/mini-software/MiniExcel) ([NuGet](https://www.nuget.org/packages/MiniExcel)) |
+| `Bilrost.FixedWidth` | Fixed-width text records | Built into the Bilrost adapter package |
 
 ```shell
-dotnet add package Bifrost.Csv
-dotnet add package Bifrost.Excel
-dotnet add package Bifrost.FixedWidth
+dotnet add package Bilrost.Csv
+dotnet add package Bilrost.Excel
+dotnet add package Bilrost.FixedWidth
 ```
 
 The commands are alternatives; add the package for the format used by your job. See the
-[complete package reference](../reference/packages.md) for the other Bifrost packages.
+[complete package reference](../reference/packages.md) for the other Bilrost packages.
 
 The examples use this simple item model:
 
@@ -28,7 +28,7 @@ public sealed record Order(int Id, string Customer, decimal Total);
 
 ## CSV and other delimited text
 
-`Bifrost.Csv` provides `SepCsvReader<T>` and `SepCsvWriter<T>`. Configure the delimiter and culture
+`Bilrost.Csv` provides `SepCsvReader<T>` and `SepCsvWriter<T>`. Configure the delimiter and culture
 with `CsvSpec`; the default delimiter is a comma and the default culture is invariant. Set the
 delimiter to `'\t'` for TSV or to another character when the source uses a different convention.
 
@@ -39,7 +39,7 @@ and consumes it rather than passing it to the mapper:
 using System.Globalization;
 using System.IO;
 using System.Text;
-using Bifrost.Csv;
+using Bilrost.Csv;
 
 var csvSpec = new CsvSpec
 {
@@ -68,11 +68,11 @@ The mapper is synchronous because `CsvRow` is a `ref struct`; map the row immedi
 application item rather than storing the row or a column span.
 
 To write items, map each item into a `CsvWriterRow`. The writer emits its configured header once and
-flushes each Bifrost chunk to the stream:
+flushes each Bilrost chunk to the stream:
 
 ```csharp
 using System.Text;
-using Bifrost.Csv;
+using Bilrost.Csv;
 
 var writer = new SepCsvWriter<Order>(
     File.Create("orders-out.csv"),
@@ -104,7 +104,7 @@ be replayed against the saved cursor.
 
 ## Excel workbooks
 
-`Bifrost.Excel` reads and writes `.xlsx` files through MiniExcel. The reader selects a worksheet and
+`Bilrost.Excel` reads and writes `.xlsx` files through MiniExcel. The reader selects a worksheet and
 maps each row dictionary to your item type. By default, the first row supplies dictionary keys
 (column titles); cell values may be numeric/date objects as well as strings, so convert them to the
 types your model expects.
@@ -113,7 +113,7 @@ types your model expects.
 using System;
 using System.Globalization;
 using System.IO;
-using Bifrost.Excel;
+using Bilrost.Excel;
 
 var reader = new MiniExcelItemReader<Order>(
     File.OpenRead("orders.xlsx"),
@@ -145,7 +145,7 @@ sheet; later chunks are inserted into that sheet:
 
 ```csharp
 using System.IO;
-using Bifrost.Excel;
+using Bilrost.Excel;
 
 var output = new FileStream(
     "orders-out.xlsx",
@@ -169,15 +169,15 @@ defaults to `true`; set it to `false` only when writing into an existing workboo
 `Overwrite` defaults to `false` and controls whether later chunks replace the target sheet instead
 of being inserted. An empty chunk produces no output. The writer owns and disposes its stream.
 
-**Upstream credit:** Bifrost's adapter uses
+**Upstream credit:** Bilrost's adapter uses
 [MiniExcel](https://github.com/mini-software/MiniExcel) ([NuGet package](https://www.nuget.org/packages/MiniExcel)).
 The MiniExcel GitHub repository is archived and points to
-[Luovell](https://github.com/mini-software/Luovell) for active development. Bifrost currently
+[Luovell](https://github.com/mini-software/Luovell) for active development. Bilrost currently
 integrates the MiniExcel package; Luovell is not the adapter's dependency.
 
 ## Fixed-width records
 
-`Bifrost.FixedWidth` describes record layouts using zero-based character offsets. Each
+`Bilrost.FixedWidth` describes record layouts using zero-based character offsets. Each
 `FixedWidthColumn` has a `Start` and `Length`; the `FixedWidthColumnSet` orders columns by start,
 rejects overlaps, and reports the total record width. Gaps between columns are allowed. Column
 indexes used by `GetField` are ordinals in that ordered set, not character offsets.
@@ -189,7 +189,7 @@ amount:
 using System;
 using System.Globalization;
 using System.IO;
-using Bifrost.FixedWidth;
+using Bilrost.FixedWidth;
 
 var columns = new FixedWidthColumnSet(new[]
 {
@@ -229,7 +229,7 @@ Make sure each value fits its field before copying:
 using System;
 using System.Globalization;
 using System.IO;
-using Bifrost.FixedWidth;
+using Bilrost.FixedWidth;
 
 var fixedWriter = new FixedWidthItemWriter<Order>(
     File.Create("orders-out.txt"),
@@ -266,7 +266,7 @@ a save/restore cursor for restart checkpoints.
 ## Streams and step integration
 
 All three adapters are `IItemReader<T>`/`IItemWriter<T>` implementations and can be supplied to
-the corresponding `.Reader(...)` and `.Writer(...)` calls on a Bifrost chunk step. Their adapters
+the corresponding `.Reader(...)` and `.Writer(...)` calls on a Bilrost chunk step. Their adapters
 own the streams passed to them and dispose those streams when the adapter is disposed; open a fresh
 stream for each run and do not use it after disposal.
 

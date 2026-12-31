@@ -1,6 +1,6 @@
-# Contributing to Bifrost
+# Contributing to Bilrost
 
-Bifrost is a Spring Batch–style batch framework for .NET, targeting `net10.0` and `net11.0`.
+Bilrost is a Spring Batch–style batch framework for .NET, targeting `net10.0` and `net11.0`.
 This guide covers the conventions the project follows so that reviews stay fast and the
 performance contract is not accidentally broken.
 
@@ -15,12 +15,12 @@ performance contract is not accidentally broken.
 ## Layout
 
 ```
-src/Bifrost                                  core contracts, builders, execution engine
-src/Bifrost.Extensions.DependencyInjection   host, worker, health-check registration
-src/Bifrost.Data, src/Bifrost.Data.*         relational repository + MSSQL/Postgres/SQLite/MySQL-MariaDB
-src/Bifrost.Csv, .FixedWidth, .Excel         item readers and writers
-src/Bifrost.Telemetry, .Aspire, .Aspire.Hosting, .Dashboard
-src/Bifrost.Testing                          container fixtures shared with consumers
+src/Bilrost                                  core contracts, builders, execution engine
+src/Bilrost.Extensions.DependencyInjection   host, worker, health-check registration
+src/Bilrost.Data, src/Bilrost.Data.*         relational repository + MSSQL/Postgres/SQLite/MySQL-MariaDB
+src/Bilrost.Csv, .FixedWidth, .Excel         item readers and writers
+src/Bilrost.Telemetry, .Aspire, .Aspire.Hosting, .Dashboard
+src/Bilrost.Testing                          container fixtures shared with consumers
 tests/                                       TUnit test projects (MTP)
 docs/content                                 user-facing documentation
 ```
@@ -28,9 +28,9 @@ docs/content                                 user-facing documentation
 ## Building and testing
 
 ```powershell
-dotnet build Bifrost.slnx -c Release                                   # net10.0 + net11.0
-dotnet test tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release
-dotnet test tests/Bifrost.Integration.Tests/Bifrost.Integration.Tests.csproj -c Release
+dotnet build Bilrost.slnx -c Release                                   # net10.0 + net11.0
+dotnet test tests/Bilrost.Core.Tests/Bilrost.Core.Tests.csproj -c Release
+dotnet test tests/Bilrost.Integration.Tests/Bilrost.Integration.Tests.csproj -c Release
 ```
 
 Test projects are Microsoft Testing Platform console apps (`IsTestingPlatformApplication=true`)
@@ -41,13 +41,13 @@ Coverage is collected with the testing platform flags, and the CI merges the uni
 reports:
 
 ```powershell
-dotnet test tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release `
+dotnet test tests/Bilrost.Core.Tests/Bilrost.Core.Tests.csproj -c Release `
   --coverage --coverage-output coverage-core.xml --coverage-output-format cobertura `
   --results-directory artifacts/coverage
 ```
 
-Set `BIFROST_TEST_POSTGRES`, `BIFROST_TEST_MSSQL`, `BIFROST_TEST_MYSQL` or `BIFROST_TEST_MARIADB` to
-an already-running server to reuse it; the fixture prepares the isolated `bifrost_test` schema.
+Set `BILROST_TEST_POSTGRES`, `BILROST_TEST_MSSQL`, `BILROST_TEST_MYSQL` or `BILROST_TEST_MARIADB` to
+an already-running server to reuse it; the fixture prepares the isolated `bilrost_test` schema.
 
 ### Mutation testing
 
@@ -119,5 +119,5 @@ Open an issue for bugs, provider-specific schema behaviour, and performance regr
 job/step names, the parameters, the provider, and the exact failing test output. For anything
 involving credentials or a live server, redact the connection string.
 
-Bifrost is released under the [MIT license](LICENSE.md). Contributions are submitted under the same
+Bilrost is released under the [MIT license](LICENSE.md). Contributions are submitted under the same
 terms.

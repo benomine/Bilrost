@@ -4,14 +4,14 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <RootNamespace>Bifrost.Excel.Tests</RootNamespace>
+    <RootNamespace>Bilrost.Excel.Tests</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
     <TestingPlatformReportFormat>junit</TestingPlatformReportFormat>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Bifrost.Excel\Bifrost.Excel.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Excel\Bilrost.Excel.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Platform.MSBuild" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

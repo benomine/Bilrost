@@ -1,22 +1,22 @@
 ---
-name: bifrost-usage
-description: Help create, configure, troubleshoot, and test .NET applications using Bifrost batch jobs, chunk steps, persistence, and integrations.
+name: bilrost-usage
+description: Help create, configure, troubleshoot, and test .NET applications using Bilrost batch jobs, chunk steps, persistence, and integrations.
 ---
 
-# Bifrost usage
+# Bilrost usage
 
-Use this skill when a task involves using Bifrost in an application: defining jobs or steps, launching
-work, choosing persistence, handling restartability, configuring providers, or testing a Bifrost job.
-For changes to Bifrost's own internals, use the repository's source and tests as the primary guide.
+Use this skill when a task involves using Bilrost in an application: defining jobs or steps, launching
+work, choosing persistence, handling restartability, configuring providers, or testing a Bilrost job.
+For changes to Bilrost's own internals, use the repository's source and tests as the primary guide.
 
 ## Start with the repository
 
 - Consumer guides: `docs/content/index.md`.
 - API and package map: `references/api-map.md`.
 - Job design/review checks: `references/job-design-checklist.md`.
-- Relevant implementation: `src/Bifrost/Builders.cs`, contracts under `src/Bifrost/Core`, and the
+- Relevant implementation: `src/Bilrost/Builders.cs`, contracts under `src/Bilrost/Core`, and the
   specific provider/integration project.
-- Relevant tests: `tests/Bifrost.Core.Tests` and `tests/Bifrost.Integration.Tests`.
+- Relevant tests: `tests/Bilrost.Core.Tests` and `tests/Bilrost.Integration.Tests`.
 
 The implementation and tests are authoritative for current signatures. If they disagree with a
 documentation example, verify the current API and mention the discrepancy rather than silently

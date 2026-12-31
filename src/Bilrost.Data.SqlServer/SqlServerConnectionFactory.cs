@@ -3,7 +3,7 @@ using System.Data.Common;
 
 using Microsoft.Data.SqlClient;
 
-namespace Bifrost.Data.SqlServer;
+namespace Bilrost.Data.SqlServer;
 
 /// <summary>
 /// SQL Server connection factory built from a connection string. Each call returns a fresh, opened

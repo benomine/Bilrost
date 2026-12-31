@@ -1,14 +1,14 @@
 using System.Data.Common;
 using System.Text;
 
-using Bifrost.Engine;
-using Bifrost.Items;
-using Bifrost.Testing;
+using Bilrost.Engine;
+using Bilrost.Items;
+using Bilrost.Testing;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Core.Tests;
+namespace Bilrost.Core.Tests;
 
 /// <summary>
 /// Covers chunk-step skip, retry, and failure paths; flat-file end-of-file behavior;
@@ -333,7 +333,7 @@ public sealed class SkipRetryAndStreamGapsTests
     [Test]
     public async Task Paged_Item_Reader_Synchronous_Dispose_Closes_Connection()
     {
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-paged-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-paged-{Guid.NewGuid():N}.db");
         SqliteConnection connection = NewConnection(database);
         SeedTable(connection);
         connection.Dispose();
@@ -368,7 +368,7 @@ public sealed class SkipRetryAndStreamGapsTests
     [Test]
     public async Task Db_Batch_Item_Writer_Synchronous_Dispose_Rolls_Back_Transaction()
     {
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-writer-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-writer-{Guid.NewGuid():N}.db");
         SqliteConnection connection = NewConnection(database);
         SeedTable(connection);
         connection.Dispose();

@@ -2,15 +2,15 @@
 
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <RootNamespace>Bifrost.Data.SqlServer</RootNamespace>
-    <PackageId>Bifrost.Data.SqlServer</PackageId>
-    <Description>MSSQL / SQL Server module for Bifrost: dialect, schema DDL, sequence strategy, DI registration.</Description>
+    <RootNamespace>Bilrost.Data.SqlServer</RootNamespace>
+    <PackageId>Bilrost.Data.SqlServer</PackageId>
+    <Description>MSSQL / SQL Server module for Bilrost: dialect, schema DDL, sequence strategy, DI registration.</Description>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Bifrost.Data/Bifrost.Data.csproj" />
-    <ProjectReference Include="../Bifrost.Extensions.DependencyInjection/Bifrost.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="../Bilrost.Data/Bilrost.Data.csproj" />
+    <ProjectReference Include="../Bilrost.Extensions.DependencyInjection/Bilrost.Extensions.DependencyInjection.csproj" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" />

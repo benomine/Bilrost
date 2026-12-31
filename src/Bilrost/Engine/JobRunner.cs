@@ -1,4 +1,4 @@
-namespace Bifrost.Engine;
+namespace Bilrost.Engine;
 
 /// <summary>
 /// Runs a job: a sequence of steps (plain steps and flow-as-step adapters). Each step
@@ -59,7 +59,7 @@ public sealed class JobRunner : IJob
         jobExecution.StartTime = DateTimeOffset.UtcNow;
         _repository.Update(jobExecution);
 
-        var activity = BifrostInstruments.StartJob(jobExecution);
+        var activity = BilrostInstruments.StartJob(jobExecution);
         var failed = false;
         var stopped = false;
 
@@ -106,8 +106,8 @@ public sealed class JobRunner : IJob
         jobExecution.Active = false;
         _repository.Update(jobExecution);
 
-        BifrostInstruments.RecordJob(jobExecution);
-        BifrostInstruments.Stop(activity);
+        BilrostInstruments.RecordJob(jobExecution);
+        BilrostInstruments.Stop(activity);
 
         if (_listener is not null)
         {

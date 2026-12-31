@@ -1,19 +1,19 @@
-using Bifrost.Extensions.DependencyInjection;
+using Bilrost.Extensions.DependencyInjection;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Telemetry;
+namespace Bilrost.Telemetry;
 
 /// <summary>
-/// Implements the <see cref="IBifrostTelemetryConfigurer"/> hook declared by the DI module, so
-/// <c>AddBifrost(x => x.AddTelemetry())</c> can activate the telemetry listener without the DI
+/// Implements the <see cref="IBilrostTelemetryConfigurer"/> hook declared by the DI module, so
+/// <c>AddBilrost(x => x.AddTelemetry())</c> can activate the telemetry listener without the DI
 /// assembly referencing this module (the dependency direction is Telemetry -> DI).
 /// </summary>
-public sealed class BifrostTelemetryConfigurer : IBifrostTelemetryConfigurer
+public sealed class BilrostTelemetryConfigurer : IBilrostTelemetryConfigurer
 {
-    private readonly Action<BifrostTelemetryConfiguration>? _configure;
+    private readonly Action<BilrostTelemetryConfiguration>? _configure;
 
-    public BifrostTelemetryConfigurer(Action<BifrostTelemetryConfiguration>? configure = null)
+    public BilrostTelemetryConfigurer(Action<BilrostTelemetryConfiguration>? configure = null)
     {
         _configure = configure;
     }
@@ -22,6 +22,6 @@ public sealed class BifrostTelemetryConfigurer : IBifrostTelemetryConfigurer
     public void Configure(IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        services.AddBifrostTelemetry(_configure);
+        services.AddBilrostTelemetry(_configure);
     }
 }

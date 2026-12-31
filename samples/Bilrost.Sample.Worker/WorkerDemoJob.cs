@@ -1,6 +1,6 @@
-using Bifrost.Engine;
+using Bilrost.Engine;
 
-namespace Bifrost.Samples.Worker;
+namespace Bilrost.Samples.Worker;
 
 public sealed class WorkerDemoJob : IJob
 {

@@ -1,6 +1,6 @@
-using Bifrost.Testing;
+using Bilrost.Testing;
 
-namespace Bifrost.Integration.Tests;
+namespace Bilrost.Integration.Tests;
 
 /// <summary>
 /// The relational contract every provider must satisfy, written once and run against

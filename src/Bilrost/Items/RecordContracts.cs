@@ -1,4 +1,4 @@
-namespace Bifrost.Items;
+namespace Bilrost.Items;
 
 /// <summary>
 /// Maps one raw record (a slice of the pooled read buffer) to a typed item.

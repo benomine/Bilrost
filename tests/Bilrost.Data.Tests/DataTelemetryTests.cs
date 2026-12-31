@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 
-using Bifrost.Data;
+using Bilrost.Data;
 
-namespace Bifrost.Data.Tests;
+namespace Bilrost.Data.Tests;
 
 [NotInParallel]
 public sealed class DataTelemetryTests
@@ -18,20 +18,20 @@ public sealed class DataTelemetryTests
 
         using var activityListener = new ActivityListener
         {
-            ShouldListenTo = source => source.Name == "Bifrost.Data",
+            ShouldListenTo = source => source.Name == "Bilrost.Data",
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
             ActivityStopped = activity => activities.Add((
-                activity.GetTagItem("bifrost.schema") as string,
-                activity.GetTagItem("bifrost.table") as string,
-                activity.GetTagItem("bifrost.operation") as string,
-                activity.GetTagItem("bifrost.rows") is long rows ? rows : null)),
+                activity.GetTagItem("bilrost.schema") as string,
+                activity.GetTagItem("bilrost.table") as string,
+                activity.GetTagItem("bilrost.operation") as string,
+                activity.GetTagItem("bilrost.rows") is long rows ? rows : null)),
         };
         ActivitySource.AddActivityListener(activityListener);
 
         using var meterListener = new MeterListener();
         meterListener.InstrumentPublished = (instrument, listener) =>
         {
-            if (instrument.Meter.Name == "Bifrost.Data")
+            if (instrument.Meter.Name == "Bilrost.Data")
             {
                 instruments[instrument.Name] = (instrument.Unit, instrument.Description);
                 listener.EnableMeasurementEvents(instrument);
@@ -44,13 +44,13 @@ public sealed class DataTelemetryTests
         meterListener.Start();
 
         long nonzeroStart = Stopwatch.GetTimestamp();
-        BifrostDataTelemetry.DbScope nonzeroScope = BifrostDataTelemetry.Start("test-schema", "BATCH_JOB_EXECUTION", "read");
+        BilrostDataTelemetry.DbScope nonzeroScope = BilrostDataTelemetry.Start("test-schema", "BATCH_JOB_EXECUTION", "read");
         Thread.Sleep(2);
         nonzeroScope.Complete(2);
         double nonzeroElapsed = (Stopwatch.GetTimestamp() - nonzeroStart) / (double)Stopwatch.Frequency;
 
         long zeroStart = Stopwatch.GetTimestamp();
-        BifrostDataTelemetry.DbScope zeroScope = BifrostDataTelemetry.Start("test-schema", "BATCH_STEP_EXECUTION", "read");
+        BilrostDataTelemetry.DbScope zeroScope = BilrostDataTelemetry.Start("test-schema", "BATCH_STEP_EXECUTION", "read");
         Thread.Sleep(2);
         zeroScope.Complete(0);
         double zeroElapsed = (Stopwatch.GetTimestamp() - zeroStart) / (double)Stopwatch.Frequency;
@@ -62,26 +62,26 @@ public sealed class DataTelemetryTests
         await Assert.That(activities[0].Rows).IsEqualTo(2L);
         await Assert.That(activities[1].Rows).IsEqualTo(0L);
 
-        await Assert.That(instruments.ContainsKey("bifrost.db.rows")).IsTrue();
-        await Assert.That(instruments["bifrost.db.rows"].Unit).IsEqualTo("rows");
-        await Assert.That(instruments["bifrost.db.rows"].Description).IsNotEqualTo(string.Empty);
-        await Assert.That(instruments.ContainsKey("bifrost.db.duration")).IsTrue();
-        await Assert.That(instruments["bifrost.db.duration"].Unit).IsEqualTo("s");
-        await Assert.That(instruments["bifrost.db.duration"].Description).IsNotEqualTo(string.Empty);
+        await Assert.That(instruments.ContainsKey("bilrost.db.rows")).IsTrue();
+        await Assert.That(instruments["bilrost.db.rows"].Unit).IsEqualTo("rows");
+        await Assert.That(instruments["bilrost.db.rows"].Description).IsNotEqualTo(string.Empty);
+        await Assert.That(instruments.ContainsKey("bilrost.db.duration")).IsTrue();
+        await Assert.That(instruments["bilrost.db.duration"].Unit).IsEqualTo("s");
+        await Assert.That(instruments["bilrost.db.duration"].Description).IsNotEqualTo(string.Empty);
 
         await Assert.That(rowMeasurements.Count).IsEqualTo(1);
         await Assert.That(rowMeasurements[0].Value).IsEqualTo(2L);
-        await Assert.That(rowMeasurements[0].Tags["bifrost.schema"]).IsEqualTo("test-schema");
-        await Assert.That(rowMeasurements[0].Tags["bifrost.table"]).IsEqualTo("BATCH_JOB_EXECUTION");
-        await Assert.That(rowMeasurements[0].Tags["bifrost.operation"]).IsEqualTo("read");
+        await Assert.That(rowMeasurements[0].Tags["bilrost.schema"]).IsEqualTo("test-schema");
+        await Assert.That(rowMeasurements[0].Tags["bilrost.table"]).IsEqualTo("BATCH_JOB_EXECUTION");
+        await Assert.That(rowMeasurements[0].Tags["bilrost.operation"]).IsEqualTo("read");
 
         await Assert.That(durationMeasurements.Count).IsEqualTo(2);
         await Assert.That(durationMeasurements[0].Value > 0d).IsTrue();
         await Assert.That(durationMeasurements[0].Value <= nonzeroElapsed).IsTrue();
         await Assert.That(durationMeasurements[1].Value > 0d).IsTrue();
         await Assert.That(durationMeasurements[1].Value <= zeroElapsed).IsTrue();
-        await Assert.That(durationMeasurements[0].Tags["bifrost.schema"]).IsEqualTo("test-schema");
-        await Assert.That(durationMeasurements[0].Tags["bifrost.table"]).IsEqualTo("BATCH_JOB_EXECUTION");
-        await Assert.That(durationMeasurements[0].Tags["bifrost.operation"]).IsEqualTo("read");
+        await Assert.That(durationMeasurements[0].Tags["bilrost.schema"]).IsEqualTo("test-schema");
+        await Assert.That(durationMeasurements[0].Tags["bilrost.table"]).IsEqualTo("BATCH_JOB_EXECUTION");
+        await Assert.That(durationMeasurements[0].Tags["bilrost.operation"]).IsEqualTo("read");
     }
 }

@@ -1,4 +1,4 @@
-namespace Bifrost.Data.Sqlite;
+namespace Bilrost.Data.Sqlite;
 
 /// <summary>
 /// SQLite dialect: double-quoted identifiers, a prefix-based schema convention (SQLite has no schema
@@ -14,7 +14,7 @@ public sealed class SqliteSqlDialect : RelationalSqlDialect
     private readonly string _schemaName;
 
     /// <summary>Creates a dialect whose tables carry the <c>{schemaName}_</c> prefix, e.g.
-    /// <c>"bifrost_BATCH_JOB_INSTANCE"</c>. The schema name is used verbatim, so its case is preserved.</summary>
+    /// <c>"bilrost_BATCH_JOB_INSTANCE"</c>. The schema name is used verbatim, so its case is preserved.</summary>
     public SqliteSqlDialect(string schemaName)
     {
         ArgumentException.ThrowIfNullOrEmpty(schemaName);
@@ -50,7 +50,7 @@ public sealed class SqliteSqlDialect : RelationalSqlDialect
 
     /// <summary>
     /// Atomically increments and returns the counter row of one sequence:
-    /// <c>UPDATE "bifrost_BATCH_SEQUENCE" SET "value" = "value" + 1 WHERE "name" = 'BATCH_JOB_SEQ' RETURNING "value"</c>.
+    /// <c>UPDATE "bilrost_BATCH_SEQUENCE" SET "value" = "value" + 1 WHERE "name" = 'BATCH_JOB_SEQ' RETURNING "value"</c>.
     /// The sequence name is inlined as a single-quoted literal, so the statement runs with no parameters,
     /// exactly how <see cref="RelationalJobRepository"/> calls it. SQLite requires version 3.24+ for
     /// <c>UPDATE ... RETURNING</c>; Microsoft.Data.Sqlite bundles a newer SQLite.
@@ -72,7 +72,7 @@ public sealed class SqliteSqlDialect : RelationalSqlDialect
     protected override IEnumerable<string> CreateSequenceSql =>
     [
         CreateTableSql(Qualify(SequenceTable), $"{Col(SequenceName)} TEXT PRIMARY KEY, {Col(SequenceValue)} INTEGER NOT NULL"),
-        $"INSERT OR IGNORE INTO {Qualify(SequenceTable)} ({Col(SequenceName)}, {Col(SequenceValue)}) VALUES ('{BifrostTables.JobSequence}', 0), ('{BifrostTables.StepSequence}', 0)",
+        $"INSERT OR IGNORE INTO {Qualify(SequenceTable)} ({Col(SequenceName)}, {Col(SequenceValue)}) VALUES ('{BilrostTables.JobSequence}', 0), ('{BilrostTables.StepSequence}', 0)",
     ];
 
     /// <summary>Idempotent drop of the counter table; the batch tables are dropped by the statement list before it.</summary>
@@ -100,7 +100,7 @@ public sealed class SqliteSqlDialect : RelationalSqlDialect
 
     /// <summary>
     /// Schema prefix convention: SQLite has no schema objects, so the schema name is glued to the table
-    /// name with an underscore, e.g. <c>"bifrost_BATCH_JOB_INSTANCE"</c>, and the whole identifier is quoted.
+    /// name with an underscore, e.g. <c>"bilrost_BATCH_JOB_INSTANCE"</c>, and the whole identifier is quoted.
     /// </summary>
     public override string Qualify(string table) => $"\"{_schemaName}_{table}\"";
 

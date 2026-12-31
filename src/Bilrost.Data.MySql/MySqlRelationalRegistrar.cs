@@ -1,16 +1,16 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Data.MySql;
+namespace Bilrost.Data.MySql;
 
 /// <summary>
 /// MySQL/MariaDB registration hook: wires the <c>MySqlConnector</c> connection factory, the MySQL
 /// dialect with its <c>AUTO_INCREMENT</c> ids and counter-table sequences, the schema initializer, the
 /// context serializer, and a single job repository that serves both the write-side
 /// <see cref="IJobRepository"/> and the read-side <see cref="IJobExplorer"/>. The builder calls
-/// <see cref="Register"/> through <c>BifrostBuilder.UseRelational</c>, so this module stays out of the
+/// <see cref="Register"/> through <c>BilrostBuilder.UseRelational</c>, so this module stays out of the
 /// core dependency graph.
 /// </summary>
-public sealed class MySqlRelationalRegistrar : IBifrostRelationalRegistrar
+public sealed class MySqlRelationalRegistrar : IBilrostRelationalRegistrar
 {
     /// <inheritdoc/>
     public string ProviderName => "mysql";
@@ -31,7 +31,7 @@ public sealed class MySqlRelationalRegistrar : IBifrostRelationalRegistrar
         services.AddSingleton<ISqlDialect>(dialect);
         services.AddSingleton<IExecutionContextSerializer>(serializer);
         services.AddSingleton(options);
-        services.AddSingleton<BifrostSchemaInitializer>();
+        services.AddSingleton<BilrostSchemaInitializer>();
 
         var repository = new RelationalJobRepository(factory, dialect, serializer, options);
         services.AddSingleton<IJobRepository>(repository);

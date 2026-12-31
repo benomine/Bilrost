@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-using Bifrost.Dashboard;
+using Bilrost.Dashboard;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
-namespace Bifrost.Dashboard.Tests;
+namespace Bilrost.Dashboard.Tests;
 
 public sealed class DashboardTests
 {
@@ -107,7 +107,7 @@ public sealed class DashboardTests
 
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddBifrostDashboard();
+        services.AddBilrostDashboard();
         services.AddSingleton<NavigationManager, TestNavigationManager>();
         services.AddSingleton<AuthenticationStateProvider, TestAuthenticationStateProvider>();
         services.AddSingleton<IJSRuntime, TestJsRuntime>();
@@ -117,7 +117,7 @@ public sealed class DashboardTests
         await using var renderer = new HtmlRenderer(provider, provider.GetRequiredService<ILoggerFactory>());
 
         var rendered = await renderer.Dispatcher.InvokeAsync(
-            () => renderer.RenderComponentAsync<BifrostDashboard>());
+            () => renderer.RenderComponentAsync<BilrostDashboard>());
 
         return await renderer.Dispatcher.InvokeAsync(rendered.ToHtmlString);
     }
@@ -125,7 +125,7 @@ public sealed class DashboardTests
     [Test]
     public async Task Dashboard_Route_Requires_Host_Authorization()
     {
-        object[] attributes = typeof(BifrostDashboard).GetCustomAttributes(typeof(AuthorizeAttribute), inherit: false);
+        object[] attributes = typeof(BilrostDashboard).GetCustomAttributes(typeof(AuthorizeAttribute), inherit: false);
 
         await Assert.That(attributes.Length).IsEqualTo(1);
     }

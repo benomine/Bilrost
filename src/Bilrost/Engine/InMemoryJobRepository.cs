@@ -1,4 +1,4 @@
-namespace Bifrost.Engine;
+namespace Bilrost.Engine;
 
 /// <summary>
 /// In-memory job repository: implements the write side (<see cref="IJobRepository"/>),

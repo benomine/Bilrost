@@ -1,4 +1,4 @@
-namespace Bifrost.Testing;
+namespace Bilrost.Testing;
 
 /// <summary>
 /// Assertion helpers for batch runs, usable directly (they throw with explicit messages)

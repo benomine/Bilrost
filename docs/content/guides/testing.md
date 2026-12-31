@@ -1,6 +1,6 @@
-# Testing Bifrost jobs
+# Testing Bilrost jobs
 
-`Bifrost.Testing` provides harnesses, fixtures, and assertions for testing batch jobs with TUnit.
+`Bilrost.Testing` provides harnesses, fixtures, and assertions for testing batch jobs with TUnit.
 Use an in-memory harness for fast tests of job behavior, SQLite file-backed tests where persisted
 metadata matters, and a relational provider fixture for database-specific integration coverage.
 
@@ -9,8 +9,8 @@ metadata matters, and a relational provider fixture for database-specific integr
 From the repository root:
 
 ```powershell
-dotnet test tests\Bifrost.Core.Tests\Bifrost.Core.Tests.csproj -c Release
-dotnet test tests\Bifrost.Integration.Tests\Bifrost.Integration.Tests.csproj -c Release
+dotnet test tests\Bilrost.Core.Tests\Bilrost.Core.Tests.csproj -c Release
+dotnet test tests\Bilrost.Integration.Tests\Bilrost.Integration.Tests.csproj -c Release
 ```
 
 The core test project is intended to run without a database container. Integration tests include

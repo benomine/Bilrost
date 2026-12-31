@@ -1,45 +1,45 @@
-# Bifrost — architecture contract
+# Bilrost — architecture contract
 
 Spring-Batch-style batch framework for .NET. Multi-targets `net10.0;net11.0` (SDK 11.0.101).
 Tests are **TUnit in Microsoft Testing Platform (MTP) mode**. Containers run on **Podman** (docker-compatible
 npipe, TestContainers 4.17).
 
 This file is the **contract**: implementations must use exactly these names/signatures. The core
-contract lives in `src/Bifrost/Core/*.cs` (already compiling) — read it before implementing.
+contract lives in `src/Bilrost/Core/*.cs` (already compiling) — read it before implementing.
 
 ## 1. Project layout
 
 | Project | Namespace | Depends on |
 |---|---|---|
-| `src\Bifrost` | `Bifrost` | BCL only |
-| `src\Bifrost.Extensions.DependencyInjection` | `Bifrost.Extensions.DependencyInjection` | Core |
-| `src\Bifrost.Data` | `Bifrost.Data` | Core |
-| `src\Bifrost.Data.SqlServer` | `Bifrost.Data.SqlServer` | Data + Microsoft.Data.SqlClient |
-| `src\Bifrost.Data.Postgres` | `Bifrost.Data.Postgres` | Data + Npgsql |
-| `src\Bifrost.Data.Sqlite` | `Bifrost.Data.Sqlite` | Data + Microsoft.Data.Sqlite |
-| `src\Bifrost.Data.MySql` | `Bifrost.Data.MySql` | Data + MySqlConnector |
-| `src\Bifrost.Data.MariaDb` | `Bifrost.Data.MariaDb` | Data + MySqlConnector |
-| `src\Bifrost.Aspire` | `Bifrost.Aspire` | Core, DI, Data + all providers |
-| `src\Bifrost.Aspire.Hosting` | `Bifrost.Aspire.Hosting` | Data + providers + Aspire.Hosting |
-| `src\Bifrost.Testing` | `Bifrost.Testing` | Core, Data, providers, Testcontainers, TUnit.Core |
-| `tests\Bifrost.Core.Tests` | `Bifrost.Core.Tests` | Core, Testing, TUnit |
-| `tests\Bifrost.Data.Tests` | `Bifrost.Data.Tests` | Data, Sqlite, Testing, TUnit |
-| `tests\Bifrost.Data.Sqlite.Tests` | `Bifrost.Data.Sqlite.Tests` | Sqlite, Testing, TUnit |
-| `tests\Bifrost.Extensions.DependencyInjection.Tests` | `Bifrost.Extensions.DependencyInjection.Tests` | DI, Data providers, Testing, TUnit |
-| `tests\Bifrost.Csv.Tests` | `Bifrost.Csv.Tests` | Csv, Testing, TUnit |
-| `tests\Bifrost.Excel.Tests` | `Bifrost.Excel.Tests` | Excel, TUnit |
-| `tests\Bifrost.FixedWidth.Tests` | `Bifrost.FixedWidth.Tests` | FixedWidth, TUnit |
-| `tests\Bifrost.Telemetry.Tests` | `Bifrost.Telemetry.Tests` | Telemetry, DI, Testing, TUnit |
-| `tests\Bifrost.Aspire.Tests` | `Bifrost.Aspire.Tests` | Aspire, Testing, TUnit |
-| `tests\Bifrost.Aspire.Hosting.Tests` | `Bifrost.Aspire.Hosting.Tests` | Aspire.Hosting, TUnit |
-| `tests\Bifrost.Testing.Tests` | `Bifrost.Testing.Tests` | Testing, TUnit |
-| `tests\Bifrost.Integration.Tests` | `Bifrost.Integration.Tests` | All src, TUnit |
-| `samples\Bifrost.Sample.AspNetCore` | `Bifrost.Sample.AspNetCore` | Dashboard, SQLite, DI |
-| `samples\Bifrost.Sample.Worker` | `Bifrost.Samples.Worker` | Core, DI, Sqlite, Hosting |
-| `samples\Bifrost.Sample.Aspire\...AppHost` | `Bifrost.Samples.Aspire` | Aspire.Hosting |
-| `samples\Bifrost.Sample.Aspire\...Service` | `Bifrost.Samples.Aspire.Service` | Aspire, Postgres |
+| `src\Bilrost` | `Bilrost` | BCL only |
+| `src\Bilrost.Extensions.DependencyInjection` | `Bilrost.Extensions.DependencyInjection` | Core |
+| `src\Bilrost.Data` | `Bilrost.Data` | Core |
+| `src\Bilrost.Data.SqlServer` | `Bilrost.Data.SqlServer` | Data + Microsoft.Data.SqlClient |
+| `src\Bilrost.Data.Postgres` | `Bilrost.Data.Postgres` | Data + Npgsql |
+| `src\Bilrost.Data.Sqlite` | `Bilrost.Data.Sqlite` | Data + Microsoft.Data.Sqlite |
+| `src\Bilrost.Data.MySql` | `Bilrost.Data.MySql` | Data + MySqlConnector |
+| `src\Bilrost.Data.MariaDb` | `Bilrost.Data.MariaDb` | Data + MySqlConnector |
+| `src\Bilrost.Aspire` | `Bilrost.Aspire` | Core, DI, Data + all providers |
+| `src\Bilrost.Aspire.Hosting` | `Bilrost.Aspire.Hosting` | Data + providers + Aspire.Hosting |
+| `src\Bilrost.Testing` | `Bilrost.Testing` | Core, Data, providers, Testcontainers, TUnit.Core |
+| `tests\Bilrost.Core.Tests` | `Bilrost.Core.Tests` | Core, Testing, TUnit |
+| `tests\Bilrost.Data.Tests` | `Bilrost.Data.Tests` | Data, Sqlite, Testing, TUnit |
+| `tests\Bilrost.Data.Sqlite.Tests` | `Bilrost.Data.Sqlite.Tests` | Sqlite, Testing, TUnit |
+| `tests\Bilrost.Extensions.DependencyInjection.Tests` | `Bilrost.Extensions.DependencyInjection.Tests` | DI, Data providers, Testing, TUnit |
+| `tests\Bilrost.Csv.Tests` | `Bilrost.Csv.Tests` | Csv, Testing, TUnit |
+| `tests\Bilrost.Excel.Tests` | `Bilrost.Excel.Tests` | Excel, TUnit |
+| `tests\Bilrost.FixedWidth.Tests` | `Bilrost.FixedWidth.Tests` | FixedWidth, TUnit |
+| `tests\Bilrost.Telemetry.Tests` | `Bilrost.Telemetry.Tests` | Telemetry, DI, Testing, TUnit |
+| `tests\Bilrost.Aspire.Tests` | `Bilrost.Aspire.Tests` | Aspire, Testing, TUnit |
+| `tests\Bilrost.Aspire.Hosting.Tests` | `Bilrost.Aspire.Hosting.Tests` | Aspire.Hosting, TUnit |
+| `tests\Bilrost.Testing.Tests` | `Bilrost.Testing.Tests` | Testing, TUnit |
+| `tests\Bilrost.Integration.Tests` | `Bilrost.Integration.Tests` | All src, TUnit |
+| `samples\Bilrost.Sample.AspNetCore` | `Bilrost.Sample.AspNetCore` | Dashboard, SQLite, DI |
+| `samples\Bilrost.Sample.Worker` | `Bilrost.Samples.Worker` | Core, DI, Sqlite, Hosting |
+| `samples\Bilrost.Sample.Aspire\...AppHost` | `Bilrost.Samples.Aspire` | Aspire.Hosting |
+| `samples\Bilrost.Sample.Aspire\...Service` | `Bilrost.Samples.Aspire.Service` | Aspire, Postgres |
 
-Shared test fixtures live in `tests\Bifrost.Tests.Shared` and are linked only into the test
+Shared test fixtures live in `tests\Bilrost.Tests.Shared` and are linked only into the test
 projects that use them.
 
 Central package versions are in `Directory.Packages.props` (`$(AspireVersion)` 17.0.2,
@@ -48,7 +48,7 @@ Central package versions are in `Directory.Packages.props` (`$(AspireVersion)` 1
 
 ## 2. Core contract (already written — do not change signatures)
 
-`src\Bifrost\Core\`: `Status.cs` (JobStatus, StepStatus, ExitStatus), `JobParameters.cs`
+`src\Bilrost\Core\`: `Status.cs` (JobStatus, StepStatus, ExitStatus), `JobParameters.cs`
 (JobParameter, JobParameters, JobParametersBuilder, IJobParametersIncrementer, RunIdIncrementer),
 `ExecutionContext.cs` (ExecutionContext, IExecutionContextSerializer), `Executions.cs` (JobInstance,
 StepConfiguration, StepMetrics, JobExecution, StepExecution, StepExecutionId, Duration),
@@ -62,7 +62,7 @@ NoRetryPolicy, SimpleRetryPolicy, CompositeSkipPolicy, ExceptionClassifier, NoRe
 NoSkipException), `Abstractions.cs` (IStep, IJob, IFlow, IJobRepository, IJobExplorer, IJobLauncher,
 IJobRegistry, IJobOperator).
 
-## 3. Engine to implement in `src\Bifrost\` (namespaces `Bifrost`, `Bifrost.Engine`)
+## 3. Engine to implement in `src\Bilrost\` (namespaces `Bilrost`, `Bilrost.Engine`)
 
 ```csharp
 // Chunk-oriented step. chunkSize = items committed per transaction.
@@ -112,7 +112,7 @@ public sealed class InMemoryJobRepository : IJobRepository, IJobExplorer, IJobRe
 }
 ```
 
-Fluent builder API (`src\Bifrost\Builders.cs`, namespace `Bifrost`):
+Fluent builder API (`src\Bilrost\Builders.cs`, namespace `Bilrost`):
 
 ```csharp
 public static class Batch
@@ -144,7 +144,7 @@ public sealed class JobBuilder
 }
 ```
 
-## 4. Data layer (`src\Bifrost.Data`, namespace `Bifrost.Data`)
+## 4. Data layer (`src\Bilrost.Data`, namespace `Bilrost.Data`)
 
 ```csharp
 public interface IConnectionFactory { System.Data.Common.DbConnection GetConnection(); ValueTask<System.Data.Common.DbConnection> OpenConnectionAsync(CancellationToken ct); }
@@ -184,7 +184,7 @@ public sealed class RelationalJobRepositoryOptions
 }
 public sealed class BatchOptions
 {
-    public string SchemaName { get; set; } = "bifrost";
+    public string SchemaName { get; set; } = "bilrost";
     public int DefaultChunkSize { get; set; } = 100;
     public int MaxContextBytes { get; set; } = 64_000;
 }
@@ -208,29 +208,29 @@ Dialect specifics: SqlServer `NVARCHAR(MAX)` + `CREATE SEQUENCE` (`NEXT VALUE FO
 `LAST_INSERT_ID()` id-reading trick, `DATETIME(6)`, `utf8mb4` collation and `MAX_CONTEXT` up to
 1_048_576 bytes (other dialects use 64_000). Sqlite: enable WAL, `busy_timeout=5000`, `foreign_keys=ON`.
 
-Provider DI surface, identical shape in all three modules (namespace `Bifrost.Data.<Provider>`):
+Provider DI surface, identical shape in all three modules (namespace `Bilrost.Data.<Provider>`):
 
 ```csharp
 ```csharp
 // provider module names, as compiled
 public sealed class SqlServerSqlDialect : RelationalSqlDialect      // PostgresSqlDialect, SqliteSqlDialect, MySqlSqlDialect, MariaDbSqlDialect
 public sealed class SqlServerConnectionFactory : IConnectionFactory // PostgresConnectionFactory, SqliteConnectionFactory, MySqlConnectionFactory, MariaDbConnectionFactory
-public sealed class SqlServerRelationalRegistrar : IBifrostRelationalRegistrar   // one per provider
-public static class BifrostSqlServerBuilderExtensions
+public sealed class SqlServerRelationalRegistrar : IBilrostRelationalRegistrar   // one per provider
+public static class BilrostSqlServerBuilderExtensions
 {
-    public static BifrostBuilder UseSqlServer(this BifrostBuilder builder, string connectionString, string schemaName = "bifrost");
-    // UsePostgres lives in namespace Bifrost.Extensions.DependencyInjection (BifrostPostgresBuilderExtensions),
-    // UseSqlite and UseMySql / UseMariaDb live in namespace Bifrost.Data.<Provider>.
+    public static BilrostBuilder UseSqlServer(this BilrostBuilder builder, string connectionString, string schemaName = "bilrost");
+    // UsePostgres lives in namespace Bilrost.Extensions.DependencyInjection (BilrostPostgresBuilderExtensions),
+    // UseSqlite and UseMySql / UseMariaDb live in namespace Bilrost.Data.<Provider>.
 }
 ```
 }
 ```
-The Aspire module wires providers through `IBifrostRelationalRegistrar` implementations:
+The Aspire module wires providers through `IBilrostRelationalRegistrar` implementations:
 `SqlServerRelationalRegistrar`, `PostgresRelationalRegistrar`, `SqliteRelationalRegistrar`,
 `MySqlRelationalRegistrar`, `MariaDbRelationalRegistrar` — each supplies the connection factory, the dialect and the schema initializer.
 
 
-## 5. Item readers/writers (`src\Bifrost\Items\`, namespace `Bifrost.Items`)
+## 5. Item readers/writers (`src\Bilrost\Items\`, namespace `Bilrost.Items`)
 
 All Span-first; no per-item `string` allocation in the fast path; pooled buffers.
 
@@ -260,88 +260,88 @@ public sealed class NoWriteItemReader<T> : IItemReader<T> // Spring "no write" f
 
 ## 6. Aspire first-class support (as compiled — canonical)
 
-`src\Bifrost.Aspire` (runtime, namespace `Bifrost.Aspire`, net10.0 + net11.0):
+`src\Bilrost.Aspire` (runtime, namespace `Bilrost.Aspire`, net10.0 + net11.0):
 
 ```csharp
-public static class BifrostAspireExtensions   // one call wires everything, returns the builder
+public static class BilrostAspireExtensions   // one call wires everything, returns the builder
 {
-    public static IHostApplicationBuilder AddBifrostPostgres(this IHostApplicationBuilder builder, string connectionName,
-        string schemaName = "bifrost", Action<BifrostBuilder>? configure = null,
+    public static IHostApplicationBuilder AddBilrostPostgres(this IHostApplicationBuilder builder, string connectionName,
+        string schemaName = "bilrost", Action<BilrostBuilder>? configure = null,
         Action<NpgsqlSettings>? configureSettings = null, bool healthCheck = true);
-    public static IHostApplicationBuilder AddBifrostSqlServer(this IHostApplicationBuilder builder, string connectionName,
-        string schemaName = "bifrost", Action<BifrostBuilder>? configure = null,
+    public static IHostApplicationBuilder AddBilrostSqlServer(this IHostApplicationBuilder builder, string connectionName,
+        string schemaName = "bilrost", Action<BilrostBuilder>? configure = null,
         Action<MicrosoftDataSqlClientSettings>? configureSettings = null, bool healthCheck = true);
-    public static IHostApplicationBuilder AddBifrostMySql(this IHostApplicationBuilder builder, string connectionName,
-        string schemaName = "bifrost", Action<BifrostBuilder>? configure = null, bool healthCheck = true);
-    public static IHostApplicationBuilder AddBifrostMariaDb(...);    // same shape as AddBifrostMySql
-    public static IHostApplicationBuilder AddBifrostSqlite(...);     // same shape
-    public static IHostApplicationBuilder AddBifrostInMemory(this IHostApplicationBuilder builder,
-        Action<BifrostBuilder>? configure = null);                   // no database: jobs + telemetry only
+    public static IHostApplicationBuilder AddBilrostMySql(this IHostApplicationBuilder builder, string connectionName,
+        string schemaName = "bilrost", Action<BilrostBuilder>? configure = null, bool healthCheck = true);
+    public static IHostApplicationBuilder AddBilrostMariaDb(...);    // same shape as AddBilrostMySql
+    public static IHostApplicationBuilder AddBilrostSqlite(...);     // same shape
+    public static IHostApplicationBuilder AddBilrostInMemory(this IHostApplicationBuilder builder,
+        Action<BilrostBuilder>? configure = null);                   // no database: jobs + telemetry only
 }
 
-public static class BifrostAspireConnectionExtensions   // connection string read BY NAME
+public static class BilrostAspireConnectionExtensions   // connection string read BY NAME
 {
-    public static BifrostBuilder UsePostgresByConnection(this BifrostBuilder builder, string connectionName, string schemaName = "bifrost");
-    public static BifrostBuilder UseSqlServerByConnection(...);
-    public static BifrostBuilder UseSqliteByConnection(...);
-    public static BifrostBuilder UseMySqlByConnection(...);
-    public static BifrostBuilder UseMariaDbByConnection(...);        // delegates to UseMySqlByConnection
+    public static BilrostBuilder UsePostgresByConnection(this BilrostBuilder builder, string connectionName, string schemaName = "bilrost");
+    public static BilrostBuilder UseSqlServerByConnection(...);
+    public static BilrostBuilder UseSqliteByConnection(...);
+    public static BilrostBuilder UseMySqlByConnection(...);
+    public static BilrostBuilder UseMariaDbByConnection(...);        // delegates to UseMySqlByConnection
 }
 
-public static class BifrostAspireOpenTelemetryExtensions
+public static class BilrostAspireOpenTelemetryExtensions
 {
-    public static OpenTelemetryBuilder WithBifrostTracing(this OpenTelemetryBuilder builder);   // AddSource("Bifrost", "bifrost.db")
-    public static OpenTelemetryBuilder WithBifrostMetrics(this OpenTelemetryBuilder builder);    // AddMeter("Bifrost", "bifrost.db")
-    public static OpenTelemetryBuilder WithBifrostTelemetry(this OpenTelemetryBuilder builder);  // both
+    public static OpenTelemetryBuilder WithBilrostTracing(this OpenTelemetryBuilder builder);   // AddSource("Bilrost", "bilrost.db")
+    public static OpenTelemetryBuilder WithBilrostMetrics(this OpenTelemetryBuilder builder);    // AddMeter("Bilrost", "bilrost.db")
+    public static OpenTelemetryBuilder WithBilrostTelemetry(this OpenTelemetryBuilder builder);  // both
 }
 ```
 
 Naming rule: the connection-name overloads are `UseXxxByConnection`, never `UseXxx(connectionName)`. The
 provider modules already own `UsePostgres(string connectionString, string schemaName)` in
-`Bifrost.Extensions.DependencyInjection`, and an overload taking a connection name created a CS0121
+`Bilrost.Extensions.DependencyInjection`, and an overload taking a connection name created a CS0121
 ambiguity; `ByConnection` keeps both surfaces unambiguous.
 
 One call does: read `ConnectionStrings:<connectionName>` (throws a message pointing at
-`WithBifrostReference` when missing), register the Aspire client component when one exists
-(`AddNpgsqlDataSource`, `AddSqlServerClient`), then `AddBifrost(services, configuration, configure)` with
+`WithBilrostReference` when missing), register the Aspire client component when one exists
+(`AddNpgsqlDataSource`, `AddSqlServerClient`), then `AddBilrost(services, configuration, configure)` with
 the provider registrar, `EnsureSchemaOnStartup()`, `AddTelemetry()`, and `AddHealthCheck()` when
 `healthCheck` is true. **There is no Aspire client component for SQLite, MySQL, MariaDB**: `MySqlConnector`
 and `Microsoft.Data.Sqlite` are used directly.
 
-`src\Bifrost.Aspire.Hosting` (AppHost, namespace `Bifrost.Aspire.Hosting`, net11.0 only):
+`src\Bilrost.Aspire.Hosting` (AppHost, namespace `Bilrost.Aspire.Hosting`, net11.0 only):
 
 ```csharp
-public static class BifrostHostingExtensions
+public static class BilrostHostingExtensions
 {
-    public const string DefaultDatabaseName = "bifrost";
-    public static IResourceBuilder<PostgresDatabaseResource> AddBifrostPostgres(this IDistributedApplicationBuilder builder,
+    public const string DefaultDatabaseName = "bilrost";
+    public static IResourceBuilder<PostgresDatabaseResource> AddBilrostPostgres(this IDistributedApplicationBuilder builder,
         string name, string databaseName = DefaultDatabaseName, IResourceBuilder<ParameterResource>? userName = null,
         IResourceBuilder<ParameterResource>? password = null, int? port = null);   // AddPostgres(...).AddDatabase(name)
-    public static IResourceBuilder<SqlServerDatabaseResource> AddBifrostSqlServer(...);   // AddSqlServer(...).AddDatabase(name)
-    public static IResourceBuilder<MySqlDatabaseResource> AddBifrostMySql(...);
-    public static IResourceBuilder<MySqlDatabaseResource> AddBifrostMariaDb(this IDistributedApplicationBuilder builder,
+    public static IResourceBuilder<SqlServerDatabaseResource> AddBilrostSqlServer(...);   // AddSqlServer(...).AddDatabase(name)
+    public static IResourceBuilder<MySqlDatabaseResource> AddBilrostMySql(...);
+    public static IResourceBuilder<MySqlDatabaseResource> AddBilrostMariaDb(this IDistributedApplicationBuilder builder,
         string name, string databaseName = DefaultDatabaseName, IResourceBuilder<ParameterResource>? password = null,
         int? port = null, string imageTag = "11.4");   // AddMySql(...).WithImage("mariadb", imageTag)
-    public static IResourceBuilder<BifrostSqliteResource> AddBifrostSqlite(this IDistributedApplicationBuilder builder,
-        string name, string? databaseFileName = null);  // file under <AppHostDirectory>/bifrost-data
-    public static IResourceBuilder<TProject> WithBifrostReference<TProject>(this IResourceBuilder<TProject> project,
+    public static IResourceBuilder<BilrostSqliteResource> AddBilrostSqlite(this IDistributedApplicationBuilder builder,
+        string name, string? databaseFileName = null);  // file under <AppHostDirectory>/bilrost-data
+    public static IResourceBuilder<TProject> WithBilrostReference<TProject>(this IResourceBuilder<TProject> project,
         IResourceBuilder<IResourceWithConnectionString> resource, string connectionName)
         where TProject : IResourceWithEnvironment;      // WithReference(resource, connectionName, optional: false)
 }
 
-public sealed class BifrostSqliteResource : Resource, IResourceWithConnectionString
+public sealed class BilrostSqliteResource : Resource, IResourceWithConnectionString
 {
-    public BifrostSqliteResource(string name, string databasePath);
+    public BilrostSqliteResource(string name, string databasePath);
     public string DatabasePath { get; }
     public ReferenceExpression ConnectionStringExpression => ReferenceExpression.Create($"Data Source={DatabasePath}");
     public string ConnectionStringEnvironmentVariable => $"ConnectionStrings__{Name}";
-    public override string ResourceTypeDisplayName => "Bifrost SQLite";
+    public override string ResourceTypeDisplayName => "Bilrost SQLite";
     public ValueTask<string?> GetConnectionStringAsync(CancellationToken cancellationToken = default);
 }
 ```
 
-`DefaultDatabaseName` is `bifrost` and the service-side connection name defaults to `bifrost` as well, so
-`builder.AddBifrostPostgres("postgres")` in the AppHost and `builder.AddBifrostPostgres("bifrost")` in the
+`DefaultDatabaseName` is `bilrost` and the service-side connection name defaults to `bilrost` as well, so
+`builder.AddBilrostPostgres("postgres")` in the AppHost and `builder.AddBilrostPostgres("bilrost")` in the
 service line up with no configuration file. The DDL is run by the **service** (`EnsureSchemaOnStartup`),
 never by the AppHost: the AppHost only provisions server + database, keeping dialect-driven DDL in one
 place. `ReferenceExpression.Create` needs an interpolated string literal (CS9205), and `WithReference`
@@ -352,8 +352,8 @@ Aspire packages used (17.0.2): `Aspire.Npgsql`, `Aspire.Microsoft.Data.SqlClient
 `Aspire.Hosting.MySql`, plus `OpenTelemetry` and `OpenTelemetry.Extensions.Hosting`.
 
 
-## 7. Testing module (`src\Bifrost.Testing`, namespace `Bifrost.Testing`)
-**Statut : implémenté.** Consommé par `tests\Bifrost.Core.Tests` et `tests\Bifrost.Integration.Tests`
+## 7. Testing module (`src\Bilrost.Testing`, namespace `Bilrost.Testing`)
+**Statut : implémenté.** Consommé par `tests\Bilrost.Core.Tests` et `tests\Bilrost.Integration.Tests`
 (4 providers exécutés en ≈ 1 min).
 
 Fixtures TUnit (`IBatchFixture` + `IAsyncInitializer` + `IAsyncDisposable`), chacune exposing
@@ -363,10 +363,10 @@ Fixtures TUnit (`IBatchFixture` + `IAsyncInitializer` + `IAsyncDisposable`), cha
 | --- | --- | --- |
 | `InMemoryFixture` | harnais mémoire, aucune base | — |
 | `SqliteFileFixture` | fichier SQLite temporaire (pools vidés au dispose) | — |
-| `PostgresFixture` | conteneur `postgres:17-alpine` | `BIFROST_TEST_POSTGRES` |
-| `MssqlFixture` | conteneur `mcr.microsoft.com/mssql/server:2022-latest` | `BIFROST_TEST_MSSQL` |
-| `MySqlFixture` | conteneur `mysql:8.4` | `BIFROST_TEST_MYSQL` |
-| `MariaDbFixture` | conteneur `mariadb:11.4` | `BIFROST_TEST_MARIADB` |
+| `PostgresFixture` | conteneur `postgres:17-alpine` | `BILROST_TEST_POSTGRES` |
+| `MssqlFixture` | conteneur `mcr.microsoft.com/mssql/server:2022-latest` | `BILROST_TEST_MSSQL` |
+| `MySqlFixture` | conteneur `mysql:8.4` | `BILROST_TEST_MYSQL` |
+| `MariaDbFixture` | conteneur `mariadb:11.4` | `BILROST_TEST_MARIADB` |
 
 ```csharp
 // Consommation d'une fixture (TUnit 1.95) :
@@ -384,7 +384,7 @@ public async Task Completes_Persists_And_Skips_On_Replay(MariaDbFixture fixture)
 ```
 
 `BatchHarness` (`BatchHarness.cs`) construit le conteneur DI complet (`IServiceCollection Services`,
-enregistrement via `RegisterBifrost`, schéma isolé `BatchTestSchema.Name = "bifrost_test"`) :
+enregistrement via `RegisterBilrost`, schéma isolé `BatchTestSchema.Name = "bilrost_test"`) :
 - `BatchHarness.InMemory(configure?)` : harnais mémoire des tests unitaires.
 - `BatchHarness.Relational<TRegistrar>(connectionString, schema)` : harnais relationnel sur le registrar
   du provider (`PostgresRelationalRegistrar`, `MySqlRelationalRegistrar`, `SqlServerRelationalRegistrar`, `MariaDbRelationalRegistrar`,
@@ -403,7 +403,7 @@ inherit` garde le code de sortie lisible), et expose `IsAvailable` + `SkipWhenUn
 - Le npipe `\\.\pipe\docker_engine` est créé par `podman machine start` (API forwarding) : c'est
   l'endpoint Testcontainers. `DOCKER_HOST` n'est pas nécessaire.
 - Sans engine joignable, les fixtures conteneurisées restent `Available=false` et les tests se sautent ;
-  en fallback, définir `BIFROST_TEST_*` sur une base déjà démarrée (`podman run ...`) — la fixture
+  en fallback, définir `BILROST_TEST_*` sur une base déjà démarrée (`podman run ...`) — la fixture
   utilise cette connexion et prépare le schéma.
 - `mariadb:11.4` n'a plus de binaire `mysqladmin` (symlinks `mysql*` supprimés dans MariaDB 11) :
   utiliser le module `Testcontainers.MariaDb` (`MariaDbBuilder`), jamais `MySqlBuilder` sur une image MariaDB.
@@ -424,11 +424,11 @@ inherit` garde le code de sortie lisible), et expose `IsAvailable` + `SkipWhenUn
 - Auto-gating : la fixture marque `Available=false` quand l'engine est absent (le test se saute), donc
   les runs sans Podman passent. `[NotInParallel]` protège les sinks statiques partagés et les listeners
   de télémétrie globaux.
-- Chaque fixture réinitialise son schéma `bifrost_test` au démarrage ; la suppression du fichier SQLite
+- Chaque fixture réinitialise son schéma `bilrost_test` au démarrage ; la suppression du fichier SQLite
   exige `SqliteConnection.ClearAllPools()` avant `File.Delete`.
 - CI : `test.yml` lance l'unité sur `windows-latest` et l'intégration sur `ubuntu-latest` avec les
-  services `postgres:17` et `mssql/server:2022-latest`, branchés sur `BIFROST_TEST_POSTGRES` /
-  `BIFROST_TEST_MSSQL` (même chemin que le fallback local).
+  services `postgres:17` et `mssql/server:2022-latest`, branchés sur `BILROST_TEST_POSTGRES` /
+  `BILROST_TEST_MSSQL` (même chemin que le fallback local).
 
 ## 9. Performance rules (binding for all code)
 
@@ -446,44 +446,44 @@ inherit` garde le code de sortie lisible), et expose `IsAvailable` + `SkipWhenUn
 
 ## 10. Telemetry (first-class)
 
-`src\Bifrost.Telemetry` (namespace `Bifrost.Telemetry`), package `OpenTelemetry.Api` + `OpenTelemetry`.
+`src\Bilrost.Telemetry` (namespace `Bilrost.Telemetry`), package `OpenTelemetry.Api` + `OpenTelemetry`.
 Core/Data/IO modules use **BCL only** (`ActivitySource`, `Meter`), zero OpenTelemetry dependency.
 
 Instrumentation points (binding names):
-- `ActivitySource "Bifrost"` — activities `bifrost.job` (attrs `bifrost.job.name`, `bifrost.job.execution_id`,
-  `bifrost.job.parameters`), `bifrost.step` (attrs `bifrost.step.name`, `bifrost.step.execution_id`),
-  `bifrost.chunk` (attrs `bifrost.chunk.size`, `bifrost.chunk.items`).
-- `Meter "Bifrost"` — instruments: `bifrost.items.read` (long), `bifrost.items.written` (long),
-  `bifrost.items.filtered` (long), `bifrost.items.skipped` (long, with `bifrost.skip.phase`),
-  `bifrost.chunks.committed` (long), `bifrost.step.duration` (double, milliseconds),
-  `bifrost.job.duration` (double, milliseconds).
-- `ActivitySource "Bifrost.Data"` — `bifrost.db.execute` (attrs `bifrost.schema`, `bifrost.table`,
-  `bifrost.operation`).
-- `ActivitySource "Bifrost.Csv"` / `"Bifrost.Excel"` / `"Bifrost.FixedWidth"` for file IO.
+- `ActivitySource "Bilrost"` — activities `bilrost.job` (attrs `bilrost.job.name`, `bilrost.job.execution_id`,
+  `bilrost.job.parameters`), `bilrost.step` (attrs `bilrost.step.name`, `bilrost.step.execution_id`),
+  `bilrost.chunk` (attrs `bilrost.chunk.size`, `bilrost.chunk.items`).
+- `Meter "Bilrost"` — instruments: `bilrost.items.read` (long), `bilrost.items.written` (long),
+  `bilrost.items.filtered` (long), `bilrost.items.skipped` (long, with `bilrost.skip.phase`),
+  `bilrost.chunks.committed` (long), `bilrost.step.duration` (double, milliseconds),
+  `bilrost.job.duration` (double, milliseconds).
+- `ActivitySource "Bilrost.Data"` — `bilrost.db.execute` (attrs `bilrost.schema`, `bilrost.table`,
+  `bilrost.operation`).
+- `ActivitySource "Bilrost.Csv"` / `"Bilrost.Excel"` / `"Bilrost.FixedWidth"` for file IO.
 - Rule: `Activity` created once per chunk/job, `ActivityStop` recorded, no allocation in the hot item loop
   (activity is only started at chunk/job boundaries, never per item).
 
 ```csharp
-public static class BifrostTelemetryOptions
+public static class BilrostTelemetryOptions
 {
-    public const string ActivitySourceName = "Bifrost";
-    public const string MeterName = "Bifrost";
-    public const string DataActivitySourceName = "Bifrost.Data";
+    public const string ActivitySourceName = "Bilrost";
+    public const string MeterName = "Bilrost";
+    public const string DataActivitySourceName = "Bilrost.Data";
 }
-public static class BifrostTelemetryExtensions
+public static class BilrostTelemetryExtensions
 {
     // Registers ActivityListener/MeterListener adapters into DI (no OpenTelemetry needed).
-    public static IServiceCollection AddBifrostTelemetry(this IServiceCollection services,
-        Action<BifrostTelemetryConfiguration>? configure = null);
-    // Bridges to OpenTelemetry: adds Bifrost sources to TracerProvider and meters to MeterProvider.
-    public static TracerProviderBuilder AddBifrostInstrumentation(this TracerProviderBuilder builder);
-    public static MeterProviderBuilder AddBifrostMeters(this MeterProviderBuilder builder);
+    public static IServiceCollection AddBilrostTelemetry(this IServiceCollection services,
+        Action<BilrostTelemetryConfiguration>? configure = null);
+    // Bridges to OpenTelemetry: adds Bilrost sources to TracerProvider and meters to MeterProvider.
+    public static TracerProviderBuilder AddBilrostInstrumentation(this TracerProviderBuilder builder);
+    public static MeterProviderBuilder AddBilrostMeters(this MeterProviderBuilder builder);
 }
 ```
 
 ## 11. IO modules (CSV, fixed width, Excel)
 
-`src\Bifrost.Csv` (namespace `Bifrost.Csv`), package **Sep** (`Sep` 0.19.0, span-native):
+`src\Bilrost.Csv` (namespace `Bilrost.Csv`), package **Sep** (`Sep` 0.19.0, span-native):
 ```csharp
 public sealed class SepCsvReader<T> : IItemReader<T>
 {
@@ -501,7 +501,7 @@ public sealed class CsvReaderOptions { int BufferSize = 64_000; bool HasHeader =
 public sealed class CsvWriterOptions { bool WriteHeader = true; string? Header = null; Encoding? Encoding = null; int BufferSize = 64_000; }
 ```
 
-`src\Bifrost.FixedWidth` (namespace `Bifrost.FixedWidth`, no external package):
+`src\Bilrost.FixedWidth` (namespace `Bilrost.FixedWidth`, no external package):
 ```csharp
 public sealed class FixedWidthColumn { int Start; int Length; bool TrimLeading; bool TrimTrailing; bool PadWithZeros; }
 public sealed class FixedWidthColumnSet : IReadOnlyList<FixedWidthColumn> { ... }
@@ -521,7 +521,7 @@ public sealed class FixedWidthReaderOptions { int FixedLineWidth; bool TrimSpace
 public sealed class FixedWidthWriterOptions { char PaddingChar = ' '; bool TrimTrailing = true; string NewLine = "\n"; int BufferSize = 64_000; }
 ```
 
-`src\Bifrost.Excel` (namespace `Bifrost.Excel`), package **MiniExcel** (2.0.1, minimal open-source):
+`src\Bilrost.Excel` (namespace `Bilrost.Excel`), package **MiniExcel** (2.0.1, minimal open-source):
 ```csharp
 public sealed class MiniExcelItemReader<T> : IItemReader<T>
 {
@@ -539,69 +539,69 @@ public sealed class MiniExcelWriterOptions { bool CreateSheet = true; bool Overw
 
 ## 12. Fluent registration (ASP.NET Core, console, worker)
 
-`src\Bifrost.Extensions.DependencyInjection` (namespace `Bifrost.Extensions.DependencyInjection`):
+`src\Bilrost.Extensions.DependencyInjection` (namespace `Bilrost.Extensions.DependencyInjection`):
 
 ```csharp
-public sealed class BifrostBuilder
+public sealed class BilrostBuilder
 {
-    public BifrostBuilder(IServiceCollection services, IConfiguration? configuration = null);
+    public BilrostBuilder(IServiceCollection services, IConfiguration? configuration = null);
     public IServiceCollection Services { get; }
     public IConfiguration? Configuration { get; }
     public BatchOptions Options { get; }
-    public BifrostBuilder UseInMemory();
-    public BifrostBuilder UseRelational(IBifrostRelationalRegistrar registrar, string connectionString, string schemaName = "bifrost");
-    public BifrostBuilder UseRegistrar<TRegistrar>(string connectionString, string schemaName = "bifrost");
-    public BifrostBuilder UseChunkSize(int chunkSize);
-    public BifrostBuilder UseSerializer(IExecutionContextSerializer serializer);
-    public BifrostBuilder EnsureSchemaOnStartup(bool enabled = true);
-    public BifrostBuilder AddJob<TJob>();
-    public BifrostBuilder AddJobWorker<TJob>(string? parameters = null, bool runOnStartup = true);
-    public BifrostBuilder AddTelemetry();
-    public BifrostBuilder AddTelemetry(IBifrostTelemetryConfigurer configurer);
-    public BifrostBuilder AddHealthCheck();
+    public BilrostBuilder UseInMemory();
+    public BilrostBuilder UseRelational(IBilrostRelationalRegistrar registrar, string connectionString, string schemaName = "bilrost");
+    public BilrostBuilder UseRegistrar<TRegistrar>(string connectionString, string schemaName = "bilrost");
+    public BilrostBuilder UseChunkSize(int chunkSize);
+    public BilrostBuilder UseSerializer(IExecutionContextSerializer serializer);
+    public BilrostBuilder EnsureSchemaOnStartup(bool enabled = true);
+    public BilrostBuilder AddJob<TJob>();
+    public BilrostBuilder AddJobWorker<TJob>(string? parameters = null, bool runOnStartup = true);
+    public BilrostBuilder AddTelemetry();
+    public BilrostBuilder AddTelemetry(IBilrostTelemetryConfigurer configurer);
+    public BilrostBuilder AddHealthCheck();
 }
 
-public static class BifrostServiceCollectionExtensions
+public static class BilrostServiceCollectionExtensions
 {
-    public static IServiceCollection AddBifrost(this IServiceCollection services, Action<BifrostBuilder> configure);
-    public static IServiceCollection AddBifrost(this IServiceCollection services, IConfiguration configuration, Action<BifrostBuilder> configure);
-    public static string GetBatchConnectionString(this BifrostBuilder builder, string connectionName = "bifrost");
+    public static IServiceCollection AddBilrost(this IServiceCollection services, Action<BilrostBuilder> configure);
+    public static IServiceCollection AddBilrost(this IServiceCollection services, IConfiguration configuration, Action<BilrostBuilder> configure);
+    public static string GetBatchConnectionString(this BilrostBuilder builder, string connectionName = "bilrost");
 }
 
-public static class BifrostHostExtensions
+public static class BilrostHostExtensions
 {
-    public static BifrostBuilder AddBifrost(this HostApplicationBuilder host, Action<BifrostBuilder> configure);
-    public static IServiceCollection AddBifrostJobWorker<TJob>(this IServiceCollection services, TJob job, string? parameters = null, bool runOnStartup = true);
+    public static BilrostBuilder AddBilrost(this HostApplicationBuilder host, Action<BilrostBuilder> configure);
+    public static IServiceCollection AddBilrostJobWorker<TJob>(this IServiceCollection services, TJob job, string? parameters = null, bool runOnStartup = true);
 }
 
 // provider shortcuts, one per provider module (each wires registrar + connection factory)
-// namespace Bifrost.Extensions.DependencyInjection : BifrostPostgresBuilderExtensions.UsePostgres(builder, connectionString, schemaName = "bifrost")
-// namespace Bifrost.Data.SqlServer                : BifrostSqlServerBuilderExtensions.UseSqlServer(...)
-// namespace Bifrost.Data.Sqlite                   : BifrostSqliteBuilderExtensions.UseSqlite(...)
-// namespace Bifrost.Data.MySql                    : BifrostMySqlBuilderExtensions.UseMySql(...)
-// namespace Bifrost.Data.MariaDb                    : BifrostMariaDbBuilderExtensions.UseMariaDb(...)
+// namespace Bilrost.Extensions.DependencyInjection : BilrostPostgresBuilderExtensions.UsePostgres(builder, connectionString, schemaName = "bilrost")
+// namespace Bilrost.Data.SqlServer                : BilrostSqlServerBuilderExtensions.UseSqlServer(...)
+// namespace Bilrost.Data.Sqlite                   : BilrostSqliteBuilderExtensions.UseSqlite(...)
+// namespace Bilrost.Data.MySql                    : BilrostMySqlBuilderExtensions.UseMySql(...)
+// namespace Bilrost.Data.MariaDb                    : BilrostMariaDbBuilderExtensions.UseMariaDb(...)
 
 // hosted services and probes registered by the fluent builder
-public sealed class BifrostSchemaInitializationService : IHostedService   // BatchSchemaInitializer on startup
-public sealed class BifrostJobWorker<TJob> : IHostedService              // launches the job, parses parameters
-public sealed class BifrostHealthCheck : IHealthCheck                    // probes IJobExplorer
-public sealed class BifrostJobRegistry : IJobRegistry                    // jobs registered by AddJob<TJob>
-public static class BifrostJobParameters { public static JobParameters Parse(string? text); }  // "k=v k2=v2"
+public sealed class BilrostSchemaInitializationService : IHostedService   // BatchSchemaInitializer on startup
+public sealed class BilrostJobWorker<TJob> : IHostedService              // launches the job, parses parameters
+public sealed class BilrostHealthCheck : IHealthCheck                    // probes IJobExplorer
+public sealed class BilrostJobRegistry : IJobRegistry                    // jobs registered by AddJob<TJob>
+public static class BilrostJobParameters { public static JobParameters Parse(string? text); }  // "k=v k2=v2"
 ```
 
-Usage (console, ASP.NET Core, Aspire service all go through `AddBifrost`):
-`builder.Services.AddBifrost(x => x.UsePostgres(cs).AddJobWorker<MyJob>().AddTelemetry().AddHealthCheck())`,
-`host.AddBifrost(x => x.UseSqlite("Data Source=batch.db").AddJob<ImportJob>())`. `BifrostBuilder.Finish()`
-is internal, so host extensions must go through `AddBifrost(services, configuration, configure)`.
+Usage (console, ASP.NET Core, Aspire service all go through `AddBilrost`):
+`builder.Services.AddBilrost(x => x.UsePostgres(cs).AddJobWorker<MyJob>().AddTelemetry().AddHealthCheck())`,
+`host.AddBilrost(x => x.UseSqlite("Data Source=batch.db").AddJob<ImportJob>())`. `BilrostBuilder.Finish()`
+is internal, so host extensions must go through `AddBilrost(services, configuration, configure)`.
 Usage target (must work for console + ASP.NET Core + Aspire service):
-`builder.Services.AddBifrost(x => x.UsePostgres(...).AddJobWorker<MyJob>().AddTelemetry().AddHealthCheck())`
-and `host.Services.AddBifrost(x => x.UseSqlite("Data Source=batch.db").AddJob<ImportJob>())`.
+`builder.Services.AddBilrost(x => x.UsePostgres(...).AddJobWorker<MyJob>().AddTelemetry().AddHealthCheck())`
+and `host.Services.AddBilrost(x => x.UseSqlite("Data Source=batch.db").AddJob<ImportJob>())`.
 
 ## 13. GitHub & CI
 
 - Repo layout: `.github/workflows/build.yml` (restore + build + pack, `windows-latest`),
   `test.yml` (unit tests on `windows-latest`, integration on `ubuntu-latest` with live MSSQL/Postgres
-  service containers, env `BIFROST_TEST_MSSQL` / `BIFROST_TEST_POSTGRES`),
+  service containers, env `BILROST_TEST_MSSQL` / `BILROST_TEST_POSTGRES`),
   `release.yml` (pack + NuGet publish + GitHub release on `v*` tags).
 - `.gitignore` covers `bin/`, `obj/`, `.vs/`, `TestResults/`, `artifacts/`, `*.binlog`.
 - `.editorconfig` from `dotnet new editorconfig`, extended with C# style rules (4-space indent,
@@ -612,7 +612,7 @@ and `host.Services.AddBifrost(x => x.UseSqlite("Data Source=batch.db").AddJob<Im
 
 ## 14. Definition of done
 
-`dotnet build Bifrost.slnx -c Release` clean on net10.0 **and** net11.0; unit tests pass;
+`dotnet build Bilrost.slnx -c Release` clean on net10.0 **and** net11.0; unit tests pass;
 integration tests pass against Podman (MSSQL + Postgres) and SQLite in-process; samples build;
 `dotnet test` runs through MTP; `dotnet pack` succeeds for the lib projects; telemetry verified by
 ActivityListener/MeterListener assertions in tests.
@@ -620,20 +620,20 @@ ActivityListener/MeterListener assertions in tests.
 
 ### État vérifié (fin décembre 2026)
 
-- Modules verts sur net10.0 **et** net11.0, 0 avertissement : `Bifrost`, `Bifrost.Data`,
-  `Bifrost.Data.{SqlServer,Postgres,Sqlite,MySql,MariaDb}`, `Bifrost.Extensions.DependencyInjection`,
-  `Bifrost.Telemetry`, `Bifrost.Csv`, `Bifrost.Excel`, `Bifrost.FixedWidth`, `Bifrost.Aspire`,
-  `Bifrost.Aspire.Hosting` (net11.0 seul).
+- Modules verts sur net10.0 **et** net11.0, 0 avertissement : `Bilrost`, `Bilrost.Data`,
+  `Bilrost.Data.{SqlServer,Postgres,Sqlite,MySql,MariaDb}`, `Bilrost.Extensions.DependencyInjection`,
+  `Bilrost.Telemetry`, `Bilrost.Csv`, `Bilrost.Excel`, `Bilrost.FixedWidth`, `Bilrost.Aspire`,
+  `Bilrost.Aspire.Hosting` (net11.0 seul).
 - Sémantique de redémarrage vérifiée en exécution sur SQLite : mêmes `JobParameters` → même
   `JobInstance` (2 instances après 3 lancements), step dont la dernière exécution sur la **même instance
   de job** est `Completed` → `Skipped` (2ᵉ passage `written=0`), paramètre neuf → nouvelle exécution.
-- Télémétrie : `MeterListener` observe compteurs et histogrammes de `Meter "Bifrost"` pendant un run
+- Télémétrie : `MeterListener` observe compteurs et histogrammes de `Meter "Bilrost"` pendant un run
   complet, et sur un run 100 % skip (`items.read=0`, `chunks.committed=0`). **Point ouvert** : la capture
-  `ActivityListener` des activités Bifrost doit écouter `ActivityStopped`, car `CreateActivity` ne
+  `ActivityListener` des activités Bilrost doit écouter `ActivityStopped`, car `CreateActivity` ne
   déclenche **pas** `ActivityStarted` (seul `StartActivity` le fait) : les assertions de tests utilisent
   `ActivityStopped`.
-- Santé : `HealthCheckService.CheckHealthAsync` → entrée `"bifrost"` `Healthy` après démarrage de l'hôte.
-- Restant : harnais `Bifrost.Testing`, tests TUnit MTP (unitaires + intégration sur les 4 fournisseurs),
+- Santé : `HealthCheckService.CheckHealthAsync` → entrée `"bilrost"` `Healthy` après démarrage de l'hôte.
+- Restant : harnais `Bilrost.Testing`, tests TUnit MTP (unitaires + intégration sur les 4 fournisseurs),
   re-validation Postgres / SqlServer / MariaDB, samples, `dotnet pack`.
 ## 11b. FixedWidth API (as compiled — canonical, overrides the sketch in section 11)
 
@@ -688,7 +688,7 @@ Padding characters are spaces **and** tabs; `PadWithZeros` columns pad with `'0'
 
 ## 11c. CSV et Excel API (as compiled — canonical, overrides the sketch in section 11)
 
-`src\Bifrost.Csv` on **Sep** 0.19.0 (span-native: no `string.Split`, no regex, no per-item `string`):
+`src\Bilrost.Csv` on **Sep** 0.19.0 (span-native: no `string.Split`, no regex, no per-item `string`):
 
 ```csharp
 public sealed class CsvSpec { char Separator = ','; CultureInfo Culture = InvariantCulture; }
@@ -727,7 +727,7 @@ public sealed class CsvReaderOptions { int BufferSize = 64_000; bool HasHeader =
 public sealed class CsvWriterOptions { bool WriteHeader = true; string? Header; Encoding? Encoding; int BufferSize = 64_000; }
 ```
 
-`src\Bifrost.Excel` on **MiniExcel** 2.0.1:
+`src\Bilrost.Excel` on **MiniExcel** 2.0.1:
 
 ```csharp
 public sealed class MiniExcelItemReader<T> : IItemReader<T>, IAsyncDisposable

@@ -4,7 +4,7 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <RootNamespace>Bifrost.Core.Tests</RootNamespace>
+    <RootNamespace>Bilrost.Core.Tests</RootNamespace>
     <!-- Unit tests use no SqlClient, so the invariant-mode perf setting is safe here. -->
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- MTP mode: tests run as a console application (OutputType Exe via Directory.Build.props). -->
@@ -13,9 +13,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Bifrost\Bifrost.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Testing\Bifrost.Testing.csproj" />
-    <Compile Include="..\Bifrost.Tests.Shared\TestJobs.cs" Link="TestJobs.cs" />
+    <ProjectReference Include="..\..\src\Bilrost\Bilrost.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Testing\Bilrost.Testing.csproj" />
+    <Compile Include="..\Bilrost.Tests.Shared\TestJobs.cs" Link="TestJobs.cs" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Platform.MSBuild" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

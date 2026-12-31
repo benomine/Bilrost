@@ -1,17 +1,17 @@
-using Bifrost.Data;
-using Bifrost.Data.Sqlite;
-using Bifrost.Extensions.DependencyInjection;
-using Bifrost.Tests.Shared;
+using Bilrost.Data;
+using Bilrost.Data.Sqlite;
+using Bilrost.Extensions.DependencyInjection;
+using Bilrost.Tests.Shared;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 
-namespace Bifrost.Extensions.DependencyInjection.Tests;
+namespace Bilrost.Extensions.DependencyInjection.Tests;
 
 /// <summary>
-/// Host registration: <c>host.AddBifrost(...)</c>, <c>services.AddBifrostJobWorker&lt;TJob&gt;()</c>,
-/// <see cref="BifrostBuilder"/> fluent paths (chunk size, serializer, telemetry, startup schema),
+/// Host registration: <c>host.AddBilrost(...)</c>, <c>services.AddBilrostJobWorker&lt;TJob&gt;()</c>,
+/// <see cref="BilrostBuilder"/> fluent paths (chunk size, serializer, telemetry, startup schema),
 /// registry names, health checks, and parsing Spring-style worker parameters. No database is
 /// opened; SQLite uses a temporary file.
 /// </summary>
@@ -58,7 +58,7 @@ public sealed class HostRegistrationTests
     }
 
     /// <summary>Fake telemetry configurer that counts calls without depending on the Telemetry module.</summary>
-    sealed class RecordingConfigurer : IBifrostTelemetryConfigurer
+    sealed class RecordingConfigurer : IBilrostTelemetryConfigurer
     {
         public int Calls;
 
@@ -77,11 +77,11 @@ public sealed class HostRegistrationTests
         public IReadOnlyList<StepExecution> GetLastStepExecutions() => throw new InvalidOperationException("store down");
     }
 
-    static ServiceProvider Build(Action<BifrostBuilder> configure)
+    static ServiceProvider Build(Action<BilrostBuilder> configure)
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddBifrost(configure);
+        services.AddBilrost(configure);
         return services.BuildServiceProvider();
     }
 
@@ -104,13 +104,13 @@ public sealed class HostRegistrationTests
     public async Task Host_Builder_Registers_The_Operations_Services()
     {
         var host = new HostApplicationBuilder();
-        BifrostBuilder builder = host.AddBifrost(x => x.UseInMemory().AddJob<CountJob>());
+        BilrostBuilder builder = host.AddBilrost(x => x.UseInMemory().AddJob<CountJob>());
 
         using ServiceProvider provider = host.Services.BuildServiceProvider();
         await Assert.That(provider.GetRequiredService<IJobOperator>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobLauncher>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobExplorer>()).IsNotNull();
-        await Assert.That(provider.GetRequiredService<BifrostJobRegistry>().Get("count-job")).IsNotNull();
+        await Assert.That(provider.GetRequiredService<BilrostJobRegistry>().Get("count-job")).IsNotNull();
         await Assert.That(builder.Options).IsNotNull();
         await Assert.That(builder.Options.DefaultChunkSize).IsEqualTo(100);
     }
@@ -120,15 +120,15 @@ public sealed class HostRegistrationTests
     {
         var host = new HostApplicationBuilder();
 
-        ExpectThrow<ArgumentNullException>(() => BifrostHostExtensions.AddBifrost(null!, x => x.UseInMemory()));
-        ExpectThrow<ArgumentNullException>(() => host.AddBifrost(null!));
-        ExpectThrow<ArgumentNullException>(() => new BifrostBuilder(null!));
+        ExpectThrow<ArgumentNullException>(() => BilrostHostExtensions.AddBilrost(null!, x => x.UseInMemory()));
+        ExpectThrow<ArgumentNullException>(() => host.AddBilrost(null!));
+        ExpectThrow<ArgumentNullException>(() => new BilrostBuilder(null!));
 
-        ExpectThrow<ArgumentOutOfRangeException>(() => new BifrostBuilder(new ServiceCollection()).UseChunkSize(0));
-        ExpectThrow<ArgumentOutOfRangeException>(() => new BifrostBuilder(new ServiceCollection()).UseChunkSize(-1));
-        ExpectThrow<ArgumentNullException>(() => new BifrostBuilder(new ServiceCollection()).UseSerializer(null!));
-        ExpectThrow<ArgumentNullException>(() => new BifrostJobRegistry(null!));
-        ExpectThrow<ArgumentNullException>(() => new BifrostHealthCheck(null!));
+        ExpectThrow<ArgumentOutOfRangeException>(() => new BilrostBuilder(new ServiceCollection()).UseChunkSize(0));
+        ExpectThrow<ArgumentOutOfRangeException>(() => new BilrostBuilder(new ServiceCollection()).UseChunkSize(-1));
+        ExpectThrow<ArgumentNullException>(() => new BilrostBuilder(new ServiceCollection()).UseSerializer(null!));
+        ExpectThrow<ArgumentNullException>(() => new BilrostJobRegistry(null!));
+        ExpectThrow<ArgumentNullException>(() => new BilrostHealthCheck(null!));
     }
 
     [Test]
@@ -136,15 +136,15 @@ public sealed class HostRegistrationTests
     {
         CountJob.Written.Clear();
         var services = new ServiceCollection();
-        services.AddBifrost(x => x.UseInMemory());
-        services.AddBifrostJobWorker<CountJob>("run.id=1");
+        services.AddBilrost(x => x.UseInMemory());
+        services.AddBilrostJobWorker<CountJob>("run.id=1");
 
         ExpectThrow<ArgumentNullException>(
-            () => BifrostHostExtensions.AddBifrostJobWorker<CountJob>(null!));
+            () => BilrostHostExtensions.AddBilrostJobWorker<CountJob>(null!));
 
         using ServiceProvider provider = services.BuildServiceProvider();
-        List<BifrostJobWorker<CountJob>> workers =
-            [.. provider.GetRequiredService<IEnumerable<IHostedService>>().OfType<BifrostJobWorker<CountJob>>()];
+        List<BilrostJobWorker<CountJob>> workers =
+            [.. provider.GetRequiredService<IEnumerable<IHostedService>>().OfType<BilrostJobWorker<CountJob>>()];
 
         await Assert.That(workers.Count).IsEqualTo(1);
         await workers[0].StartAsync(CancellationToken.None);
@@ -191,10 +191,10 @@ public sealed class HostRegistrationTests
         var launcher = provider.GetRequiredService<IJobLauncher>();
         var job = provider.GetRequiredService<CountJob>();
 
-        ExpectThrow<ArgumentNullException>(() => new BifrostJobWorker<CountJob>(null!, job, null, true));
-        ExpectThrow<ArgumentNullException>(() => new BifrostJobWorker<CountJob>(launcher, null!, null, true));
+        ExpectThrow<ArgumentNullException>(() => new BilrostJobWorker<CountJob>(null!, job, null, true));
+        ExpectThrow<ArgumentNullException>(() => new BilrostJobWorker<CountJob>(launcher, null!, null, true));
 
-        var worker = new BifrostJobWorker<CountJob>(launcher, job, "run.id=3", runOnStartup: false);
+        var worker = new BilrostJobWorker<CountJob>(launcher, job, "run.id=3", runOnStartup: false);
         await worker.StartAsync(CancellationToken.None);
         await Assert.That(CountJob.Written.IsEmpty).IsTrue();
         await worker.StopAsync(CancellationToken.None);
@@ -210,7 +210,7 @@ public sealed class HostRegistrationTests
     {
         using ServiceProvider provider = Build(x => x.UseInMemory().AddJob<CountJob>().AddJob<ProbeJob>());
 
-        var registry = provider.GetRequiredService<BifrostJobRegistry>();
+        var registry = provider.GetRequiredService<BilrostJobRegistry>();
         await Assert.That(registry.Names.Count).IsEqualTo(2);
         await Assert.That(registry.Names).Contains("count-job");
         await Assert.That(registry.Names).Contains("probe-job");
@@ -222,7 +222,7 @@ public sealed class HostRegistrationTests
     {
         var services = new ServiceCollection();
         var serializer = new FakeSerializer();
-        services.AddBifrost(x => x
+        services.AddBilrost(x => x
             .UseInMemory()
             .UseChunkSize(250)
             .UseSerializer(serializer));
@@ -235,14 +235,14 @@ public sealed class HostRegistrationTests
     [Test]
     public async Task Telemetry_Without_A_Registered_Configurer_Fails()
     {
-        ExpectThrow<InvalidOperationException>(() => new BifrostBuilder(new ServiceCollection()).AddTelemetry());
-        ExpectThrow<ArgumentNullException>(() => new BifrostBuilder(new ServiceCollection()).AddTelemetry(null!));
+        ExpectThrow<InvalidOperationException>(() => new BilrostBuilder(new ServiceCollection()).AddTelemetry());
+        ExpectThrow<ArgumentNullException>(() => new BilrostBuilder(new ServiceCollection()).AddTelemetry(null!));
 
         // The module is present, so the scan loop finds the registered instance.
         var found = new RecordingConfigurer();
         var withModule = new ServiceCollection();
-        withModule.AddSingleton<IBifrostTelemetryConfigurer>(found);
-        new BifrostBuilder(withModule).AddTelemetry();
+        withModule.AddSingleton<IBilrostTelemetryConfigurer>(found);
+        new BilrostBuilder(withModule).AddTelemetry();
         await Assert.That(found.Calls).IsEqualTo(1);
     }
 
@@ -251,13 +251,13 @@ public sealed class HostRegistrationTests
     {
         var registered = new RecordingConfigurer();
         var services = new ServiceCollection();
-        services.AddSingleton<IBifrostTelemetryConfigurer>(registered);
-        services.AddBifrost(x => x.UseInMemory().AddTelemetry());
+        services.AddSingleton<IBilrostTelemetryConfigurer>(registered);
+        services.AddBilrost(x => x.UseInMemory().AddTelemetry());
         await Assert.That(registered.Calls).IsEqualTo(1);
 
         var explicitConfigurer = new RecordingConfigurer();
         var other = new ServiceCollection();
-        other.AddBifrost(x => x.UseInMemory().AddTelemetry(explicitConfigurer));
+        other.AddBilrost(x => x.UseInMemory().AddTelemetry(explicitConfigurer));
         await Assert.That(explicitConfigurer.Calls).IsEqualTo(1);
 
         using ServiceProvider provider = other.BuildServiceProvider();
@@ -269,14 +269,14 @@ public sealed class HostRegistrationTests
     {
         using ServiceProvider provider = Build(x => x.UseInMemory().AddHealthCheck());
         HealthReport report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(CancellationToken.None);
-        await Assert.That(report.Entries["bifrost"].Status).IsEqualTo(HealthStatus.Healthy);
+        await Assert.That(report.Entries["bilrost"].Status).IsEqualTo(HealthStatus.Healthy);
 
         var context = new HealthCheckContext();
-        HealthCheckResult healthy = await new BifrostHealthCheck(provider.GetRequiredService<IJobExplorer>())
+        HealthCheckResult healthy = await new BilrostHealthCheck(provider.GetRequiredService<IJobExplorer>())
             .CheckHealthAsync(context, CancellationToken.None);
         await Assert.That(healthy.Description).Contains("reachable");
 
-        HealthCheckResult unhealthy = await new BifrostHealthCheck(new BrokenExplorer())
+        HealthCheckResult unhealthy = await new BilrostHealthCheck(new BrokenExplorer())
             .CheckHealthAsync(context, CancellationToken.None);
         await Assert.That(unhealthy.Status).IsEqualTo(HealthStatus.Unhealthy);
         await Assert.That(unhealthy.Exception!.Message).IsEqualTo("store down");
@@ -285,7 +285,7 @@ public sealed class HostRegistrationTests
     [Test]
     public async Task Schema_Initialization_Service_Initializes_And_Stops()
     {
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-host-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-host-{Guid.NewGuid():N}.db");
         try
         {
             using ServiceProvider provider = Build(x => x
@@ -293,8 +293,8 @@ public sealed class HostRegistrationTests
                 .EnsureSchemaOnStartup()
                 .AddJob<CountJob>());
 
-            List<BifrostSchemaInitializationService> services =
-                [.. provider.GetRequiredService<IEnumerable<IHostedService>>().OfType<BifrostSchemaInitializationService>()];
+            List<BilrostSchemaInitializationService> services =
+                [.. provider.GetRequiredService<IEnumerable<IHostedService>>().OfType<BilrostSchemaInitializationService>()];
 
             await Assert.That(services.Count).IsEqualTo(1);
             await services[0].StartAsync(CancellationToken.None);

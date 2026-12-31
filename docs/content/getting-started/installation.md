@@ -2,24 +2,24 @@
 
 ## Requirements
 
-Bifrost currently targets .NET 10 and .NET 11. Use an SDK compatible with the repository's
+Bilrost currently targets .NET 10 and .NET 11. Use an SDK compatible with the repository's
 `global.json` when building from source. Relational providers also require the corresponding database
 server or an accessible database connection string.
 
 ## Choose the packages
 
-Bifrost is split into packages by capability. A typical hosted application starts with
-`Bifrost.Extensions.DependencyInjection` and one persistence provider. Add other packages only for
+Bilrost is split into packages by capability. A typical hosted application starts with
+`Bilrost.Extensions.DependencyInjection` and one persistence provider. Add other packages only for
 the features you use; see the full [package map](../reference/packages.md).
 
 For example, after selecting a released version, add the DI and PostgreSQL packages:
 
 ```powershell
-dotnet add package Bifrost.Extensions.DependencyInjection --version <release-version>
-dotnet add package Bifrost.Data.Postgres --version <release-version>
+dotnet add package Bilrost.Extensions.DependencyInjection --version <release-version>
+dotnet add package Bilrost.Data.Postgres --version <release-version>
 ```
 
-Replace `<release-version>` with the Bifrost version you intend to use. Keep Bifrost package versions
+Replace `<release-version>` with the Bilrost version you intend to use. Keep Bilrost package versions
 aligned. The repository's package version declarations are centralized in `Directory.Packages.props`;
 they are not a promise that a particular version is available on NuGet.
 
@@ -31,14 +31,14 @@ installing a package version.
 The following is the registration pattern for a worker, console host, or ASP.NET Core application:
 
 ```csharp
-using Bifrost.Extensions.DependencyInjection;
+using Bilrost.Extensions.DependencyInjection;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddBifrost(options => options
+builder.Services.AddBilrost(options => options
     .UsePostgres(
         builder.Configuration.GetConnectionString("batch"),
-        schemaName: "bifrost")
+        schemaName: "bilrost")
     .EnsureSchemaOnStartup()
     .UseChunkSize(500)
     .AddJob<ImportJob>());
@@ -54,7 +54,7 @@ See [your first job](first-job.md) for a job and step example.
 For a quick local experiment or tests, use the in-memory repository instead of a database:
 
 ```csharp
-builder.Services.AddBifrost(options => options
+builder.Services.AddBilrost(options => options
     .UseInMemory()
     .AddJob<ImportJob>());
 ```

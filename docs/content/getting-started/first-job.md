@@ -1,13 +1,13 @@
 # Your first job
 
-A Bifrost job is an `IJob` with a name and an ordered collection of steps. A chunk-oriented step
+A Bilrost job is an `IJob` with a name and an ordered collection of steps. A chunk-oriented step
 connects an item reader, an optional processor, and an item writer.
 
 The following example shows the shape of an import step. The reader, processor, and writer are
-application-specific implementations; Bifrost also provides adapters for common file formats.
+application-specific implementations; Bilrost also provides adapters for common file formats.
 
 ```csharp
-using Bifrost;
+using Bilrost;
 
 public sealed class ImportJob : IJob
 {
@@ -32,11 +32,11 @@ for dependencies supplied by your application. Build the step with the repositor
 
 ## Register and launch
 
-Register the job with the host's Bifrost builder:
+Register the job with the host's Bilrost builder:
 
 ```csharp
-builder.Services.AddBifrost(options => options
-    .UsePostgres(builder.Configuration.GetConnectionString("batch"), schemaName: "bifrost")
+builder.Services.AddBilrost(options => options
+    .UsePostgres(builder.Configuration.GetConnectionString("batch"), schemaName: "bilrost")
     .EnsureSchemaOnStartup()
     .AddJob<ImportJob>()
     .AddJobWorker<ImportJob>(parameters: "run.id=1 file=orders.csv"));
@@ -48,7 +48,7 @@ host, choose `UseInMemory()` instead of a relational provider.
 
 ## What happens during execution
 
-1. Bifrost identifies or creates the job instance using the job name and identifying parameters.
+1. Bilrost identifies or creates the job instance using the job name and identifying parameters.
 2. The job runner starts its steps in order, unless a configured flow changes the path.
 3. Each chunk reads items, processes them, and passes the resulting items to the writer.
 4. Step and job execution metadata is updated by the configured repository.

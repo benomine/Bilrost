@@ -1,11 +1,11 @@
-using Bifrost.Engine;
-using Bifrost.Items;
-using Bifrost.Testing;
+using Bilrost.Engine;
+using Bilrost.Items;
+using Bilrost.Testing;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Core.Tests;
+namespace Bilrost.Core.Tests;
 
 /// <summary>
 /// Covers engine operators: <see cref="DefaultJobOperator"/>, <see cref="DefaultJobLauncher"/>,
@@ -173,7 +173,7 @@ public sealed class EngineOperatorTests
         return null!;
     }
 
-    static string TempDb() => Path.Combine(Path.GetTempPath(), $"bifrost-engine-{Guid.NewGuid():N}.db");
+    static string TempDb() => Path.Combine(Path.GetTempPath(), $"bilrost-engine-{Guid.NewGuid():N}.db");
 
     static void SeedRows(string path, int count)
     {

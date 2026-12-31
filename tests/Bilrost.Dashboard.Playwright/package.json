@@ -1,5 +1,5 @@
 {
-  "name": "bifrost-dashboard-playwright",
+  "name": "bilrost-dashboard-playwright",
   "private": true,
   "scripts": {
     "test": "playwright test"

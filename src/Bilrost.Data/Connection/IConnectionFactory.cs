@@ -1,7 +1,7 @@
 using System.Data;
 using System.Data.Common;
 
-namespace Bifrost.Data;
+namespace Bilrost.Data;
 
 /// <summary>
 /// Supplies <see cref="DbConnection"/> instances to the job repository and schema initializer.

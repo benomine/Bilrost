@@ -2,15 +2,15 @@
 
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <RootNamespace>Bifrost.Data.Postgres</RootNamespace>
-    <PackageId>Bifrost.Data.Postgres</PackageId>
-    <Description>PostgreSQL module for Bifrost: dialect, schema DDL, sequence strategy, Npgsql connection factory, DI registration.</Description>
+    <RootNamespace>Bilrost.Data.Postgres</RootNamespace>
+    <PackageId>Bilrost.Data.Postgres</PackageId>
+    <Description>PostgreSQL module for Bilrost: dialect, schema DDL, sequence strategy, Npgsql connection factory, DI registration.</Description>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Bifrost.Data/Bifrost.Data.csproj" />
-    <ProjectReference Include="../Bifrost.Extensions.DependencyInjection/Bifrost.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="../Bilrost.Data/Bilrost.Data.csproj" />
+    <ProjectReference Include="../Bilrost.Extensions.DependencyInjection/Bilrost.Extensions.DependencyInjection.csproj" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>

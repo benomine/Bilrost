@@ -1,13 +1,13 @@
 using Microsoft.Extensions.Hosting;
 
-namespace Bifrost.Extensions.DependencyInjection;
+namespace Bilrost.Extensions.DependencyInjection;
 
 /// <summary>
 /// Hosted service that launches one job through <see cref="IJobLauncher"/>. When
 /// <c>runOnStartup</c> is false, the job is registered and can be started through
 /// <see cref="IJobOperator"/> instead.
 /// </summary>
-public sealed class BifrostJobWorker<TJob> : IHostedService
+public sealed class BilrostJobWorker<TJob> : IHostedService
     where TJob : class, IJob
 {
     private readonly IJobLauncher _launcher;
@@ -15,13 +15,13 @@ public sealed class BifrostJobWorker<TJob> : IHostedService
     private readonly JobParameters _parameters;
     private readonly bool _runOnStartup;
 
-    public BifrostJobWorker(IJobLauncher launcher, TJob job, string? parameters, bool runOnStartup)
+    public BilrostJobWorker(IJobLauncher launcher, TJob job, string? parameters, bool runOnStartup)
     {
         ArgumentNullException.ThrowIfNull(launcher);
         ArgumentNullException.ThrowIfNull(job);
         _launcher = launcher;
         _job = job;
-        _parameters = BifrostJobParameters.Parse(parameters);
+        _parameters = BilrostJobParameters.Parse(parameters);
         _runOnStartup = runOnStartup;
     }
 

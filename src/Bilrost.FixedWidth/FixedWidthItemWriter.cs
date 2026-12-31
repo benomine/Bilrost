@@ -1,7 +1,7 @@
 using System.Buffers;
 using System.Text;
 
-namespace Bifrost.FixedWidth;
+namespace Bilrost.FixedWidth;
 
 /// <summary>
 /// Fixed-width flat file writer. The whole chunk is rendered into one pooled byte buffer and

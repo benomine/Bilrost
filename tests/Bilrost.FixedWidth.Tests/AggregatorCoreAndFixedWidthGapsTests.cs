@@ -1,10 +1,10 @@
 using System.Text;
 
-using Bifrost.Engine;
-using Bifrost.FixedWidth;
-using Bifrost.Items;
+using Bilrost.Engine;
+using Bilrost.FixedWidth;
+using Bilrost.Items;
 
-namespace Bifrost.FixedWidth.Tests;
+namespace Bilrost.FixedWidth.Tests;
 
 /// <summary>
 /// Covers public aggregation methods (fan-out across multiple listeners), execution-context

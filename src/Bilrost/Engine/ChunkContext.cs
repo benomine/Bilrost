@@ -1,4 +1,4 @@
-namespace Bifrost.Engine;
+namespace Bilrost.Engine;
 
 /// <summary>
 /// Reusable chunk context handed to chunk listeners. One instance per step, never

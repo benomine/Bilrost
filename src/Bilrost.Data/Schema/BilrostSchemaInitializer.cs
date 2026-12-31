@@ -1,16 +1,16 @@
-namespace Bifrost.Data;
+namespace Bilrost.Data;
 
 /// <summary>
 /// Creates and drops the batch schema. Statements come from <see cref="ISqlDialect.CreateSchemaSql"/>
 /// and are executed one command at a time on a single connection, so the DDL is idempotent and
 /// allocation-free per table.
 /// </summary>
-public sealed class BifrostSchemaInitializer
+public sealed class BilrostSchemaInitializer
 {
     private readonly ISqlDialect _dialect;
     private readonly IConnectionFactory _factory;
 
-    public BifrostSchemaInitializer(ISqlDialect dialect, IConnectionFactory factory)
+    public BilrostSchemaInitializer(ISqlDialect dialect, IConnectionFactory factory)
     {
         ArgumentNullException.ThrowIfNull(dialect);
         ArgumentNullException.ThrowIfNull(factory);

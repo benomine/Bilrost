@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 
-using Bifrost.Data;
-using Bifrost.Data.Sqlite;
+using Bilrost.Data;
+using Bilrost.Data.Sqlite;
 
 using Microsoft.Data.Sqlite;
 
-namespace Bifrost.Data.Tests;
+namespace Bilrost.Data.Tests;
 
 [NotInParallel]
 public sealed class RelationalSequenceIdentityTests
@@ -14,23 +14,23 @@ public sealed class RelationalSequenceIdentityTests
     [Test]
     public async Task Sequence_Identity_Persists_Job_And_Step_Executions()
     {
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-sequence-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-sequence-{Guid.NewGuid():N}.db");
         try
         {
-            var dialect = new SequenceSqliteDialect("bifrost");
+            var dialect = new SequenceSqliteDialect("bilrost");
             var factory = new ConnectionStringConnectionFactory(
                 connectionString => new SqliteConnection(connectionString),
                 $"Data Source={database}");
             var operations = new ConcurrentBag<string?>();
             using var listener = new ActivityListener
             {
-                ShouldListenTo = source => source.Name == "Bifrost.Data",
+                ShouldListenTo = source => source.Name == "Bilrost.Data",
                 Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
-                ActivityStopped = activity => operations.Add(activity.GetTagItem("bifrost.operation")?.ToString()),
+                ActivityStopped = activity => operations.Add(activity.GetTagItem("bilrost.operation")?.ToString()),
             };
             ActivitySource.AddActivityListener(listener);
 
-            var initializer = new BifrostSchemaInitializer(dialect, factory);
+            var initializer = new BilrostSchemaInitializer(dialect, factory);
             await initializer.EnsureSchemaAsync(CancellationToken.None);
 
             var repository = new RelationalJobRepository(
@@ -104,7 +104,7 @@ public sealed class RelationalSequenceIdentityTests
         protected override IEnumerable<string> CreateSequenceSql =>
         [
             $"CREATE TABLE IF NOT EXISTS {Qualify(SequenceTable)} (\"name\" TEXT PRIMARY KEY, \"value\" INTEGER NOT NULL)",
-            $"INSERT OR IGNORE INTO {Qualify(SequenceTable)} (\"name\", \"value\") VALUES ('{BifrostTables.JobSequence}', 0), ('{BifrostTables.StepSequence}', 0)",
+            $"INSERT OR IGNORE INTO {Qualify(SequenceTable)} (\"name\", \"value\") VALUES ('{BilrostTables.JobSequence}', 0), ('{BilrostTables.StepSequence}', 0)",
         ];
 
         protected override IEnumerable<string> DropSequenceSql =>

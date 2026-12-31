@@ -4,20 +4,20 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <RootNamespace>Bifrost.Integration.Tests</RootNamespace>
+    <RootNamespace>Bilrost.Integration.Tests</RootNamespace>
     <TestingPlatformReportFormat>junit</TestingPlatformReportFormat>
     <!-- Integration tests need a running container engine (Podman / Docker). -->
     <DefineConstants>$(DefineConstants);INTEGRATION_TESTS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Bifrost\Bifrost.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Data\Bifrost.Data.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Data.SqlServer\Bifrost.Data.SqlServer.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Data.Postgres\Bifrost.Data.Postgres.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Data.Sqlite\Bifrost.Data.Sqlite.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Extensions.DependencyInjection\Bifrost.Extensions.DependencyInjection.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Testing\Bifrost.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost\Bilrost.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Data\Bilrost.Data.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Data.SqlServer\Bilrost.Data.SqlServer.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Data.Postgres\Bilrost.Data.Postgres.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Data.Sqlite\Bilrost.Data.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Extensions.DependencyInjection\Bilrost.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Testing\Bilrost.Testing.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Platform.MSBuild" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

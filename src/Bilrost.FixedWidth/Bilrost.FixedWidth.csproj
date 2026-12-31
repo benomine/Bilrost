@@ -2,12 +2,12 @@
 
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <RootNamespace>Bifrost.FixedWidth</RootNamespace>
-    <Description>Fixed-width flat file reader/writer for Bifrost (column spans, space and tab padding).</Description>
+    <RootNamespace>Bilrost.FixedWidth</RootNamespace>
+    <Description>Fixed-width flat file reader/writer for Bilrost (column spans, space and tab padding).</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Bifrost/Bifrost.csproj" />
-    <ProjectReference Include="../Bifrost.Extensions.DependencyInjection/Bifrost.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="../Bilrost/Bilrost.csproj" />
+    <ProjectReference Include="../Bilrost.Extensions.DependencyInjection/Bilrost.Extensions.DependencyInjection.csproj" />
   </ItemGroup>
 </Project>

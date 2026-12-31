@@ -1,7 +1,7 @@
-using Bifrost.Testing;
-using Bifrost.Tests.Shared;
+using Bilrost.Testing;
+using Bilrost.Tests.Shared;
 
-namespace Bifrost.Core.Tests;
+namespace Bilrost.Core.Tests;
 
 /// <summary>
 /// Engine semantics against the in-memory harness: completion, counters, the

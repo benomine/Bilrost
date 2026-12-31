@@ -1,22 +1,22 @@
-namespace Bifrost.Aspire.Hosting;
+namespace Bilrost.Aspire.Hosting;
 
 /// <summary>
-/// AppHost extensions that create the database Bifrost expects: a server plus one
-/// <c>bifrost</c> database, named so the connection string lands in the
+/// AppHost extensions that create the database Bilrost expects: a server plus one
+/// <c>bilrost</c> database, named so the connection string lands in the
 /// <c>ConnectionStrings</c> section the service reads, ready for
-/// <c>AddBifrostPostgres("bifrost")</c> and friends in the service project.
+/// <c>AddBilrostPostgres("bilrost")</c> and friends in the service project.
 /// <code>
-/// var db = builder.AddBifrostPostgres("postgres");
-/// builder.AddProject&lt;ImportService&gt;("import").WithBifrostReference(db, "bifrost");
+/// var db = builder.AddBilrostPostgres("postgres");
+/// builder.AddProject&lt;ImportService&gt;("import").WithBilrostReference(db, "bilrost");
 /// </code>
 /// </summary>
-public static class BifrostHostingExtensions
+public static class BilrostHostingExtensions
 {
-    /// <summary>The default database name Bifrost services connect to.</summary>
-    public const string DefaultDatabaseName = "bifrost";
+    /// <summary>The default database name Bilrost services connect to.</summary>
+    public const string DefaultDatabaseName = "bilrost";
 
-    /// <summary>Adds a PostgreSQL server with a Bifrost database.</summary>
-    public static IResourceBuilder<PostgresDatabaseResource> AddBifrostPostgres(
+    /// <summary>Adds a PostgreSQL server with a Bilrost database.</summary>
+    public static IResourceBuilder<PostgresDatabaseResource> AddBilrostPostgres(
         this IDistributedApplicationBuilder builder,
         string name,
         string databaseName = DefaultDatabaseName,
@@ -29,8 +29,8 @@ public static class BifrostHostingExtensions
         return server.AddDatabase(databaseName);
     }
 
-    /// <summary>Adds a SQL Server instance with a Bifrost database.</summary>
-    public static IResourceBuilder<SqlServerDatabaseResource> AddBifrostSqlServer(
+    /// <summary>Adds a SQL Server instance with a Bilrost database.</summary>
+    public static IResourceBuilder<SqlServerDatabaseResource> AddBilrostSqlServer(
         this IDistributedApplicationBuilder builder,
         string name,
         string databaseName = DefaultDatabaseName,
@@ -42,8 +42,8 @@ public static class BifrostHostingExtensions
         return server.AddDatabase(databaseName);
     }
 
-    /// <summary>Adds a MySQL server with a Bifrost database.</summary>
-    public static IResourceBuilder<MySqlDatabaseResource> AddBifrostMySql(
+    /// <summary>Adds a MySQL server with a Bilrost database.</summary>
+    public static IResourceBuilder<MySqlDatabaseResource> AddBilrostMySql(
         this IDistributedApplicationBuilder builder,
         string name,
         string databaseName = DefaultDatabaseName,
@@ -55,8 +55,8 @@ public static class BifrostHostingExtensions
         return server.AddDatabase(databaseName);
     }
 
-    /// <summary>Adds a MariaDB server (MySQL image swapped for <c>mariadb</c>) with a Bifrost database.</summary>
-    public static IResourceBuilder<MySqlDatabaseResource> AddBifrostMariaDb(
+    /// <summary>Adds a MariaDB server (MySQL image swapped for <c>mariadb</c>) with a Bilrost database.</summary>
+    public static IResourceBuilder<MySqlDatabaseResource> AddBilrostMariaDb(
         this IDistributedApplicationBuilder builder,
         string name,
         string databaseName = DefaultDatabaseName,
@@ -73,21 +73,21 @@ public static class BifrostHostingExtensions
     /// Adds a SQLite file resource: the directory is created under the AppHost directory, and the
     /// connection string is the file path, so a service sharing the machine opens the same file.
     /// </summary>
-    public static IResourceBuilder<BifrostSqliteResource> AddBifrostSqlite(
+    public static IResourceBuilder<BilrostSqliteResource> AddBilrostSqlite(
         this IDistributedApplicationBuilder builder,
         string name,
         string? databaseFileName = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrEmpty(name);
-        var directory = Path.Combine(builder.AppHostDirectory, "bifrost-data");
+        var directory = Path.Combine(builder.AppHostDirectory, "bilrost-data");
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, databaseFileName ?? $"{name}.db");
-        return builder.AddResource(new BifrostSqliteResource(name, path));
+        return builder.AddResource(new BilrostSqliteResource(name, path));
     }
 
-    /// <summary>Injects a Bifrost connection string into a project under the given connection name.</summary>
-    public static IResourceBuilder<TProject> WithBifrostReference<TProject>(
+    /// <summary>Injects a Bilrost connection string into a project under the given connection name.</summary>
+    public static IResourceBuilder<TProject> WithBilrostReference<TProject>(
         this IResourceBuilder<TProject> project,
         IResourceBuilder<IResourceWithConnectionString> resource,
         string connectionName)

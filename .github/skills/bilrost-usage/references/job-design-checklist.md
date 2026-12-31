@@ -1,4 +1,4 @@
-# Bifrost job design and review checklist
+# Bilrost job design and review checklist
 
 Use these questions when creating or reviewing a job. Report only relevant findings.
 

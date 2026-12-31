@@ -1,24 +1,24 @@
-using Bifrost.Data.Postgres;
+using Bilrost.Data.Postgres;
 
-namespace Bifrost.Extensions.DependencyInjection;
+namespace Bilrost.Extensions.DependencyInjection;
 
 /// <summary>
 /// Fluent PostgreSQL Server: <c>x.UsePostgres(connectionString)</c> plugs the PostgreSQL
-/// provider into <see cref="BifrostBuilder"/> through <c>UseRelational</c>, so the builder assembly
+/// provider into <see cref="BilrostBuilder"/> through <c>UseRelational</c>, so the builder assembly
 /// never references this module.
 /// </summary>
-public static class BifrostPostgresBuilderExtensions
+public static class BilrostPostgresBuilderExtensions
 {
     /// <summary>
     /// Registers the PostgreSQL connection factory, dialect, schema initializer, job repository, and
-    /// context serializer for one connection string and schema (default <c>bifrost</c>). Delegates to the
+    /// context serializer for one connection string and schema (default <c>bilrost</c>). Delegates to the
     /// shared relational hook so provider modules stay out of the core dependency graph.
     /// </summary>
     /// <param name="builder">The builder to configure.</param>
     /// <param name="connectionString">Npgsql connection string.</param>
-    /// <param name="schemaName">Schema owning the batch tables; defaults to <c>bifrost</c>.</param>
+    /// <param name="schemaName">Schema owning the batch tables; defaults to <c>bilrost</c>.</param>
     /// <returns>The same builder, for chaining.</returns>
-    public static BifrostBuilder UsePostgres(this BifrostBuilder builder, string connectionString, string schemaName = "bifrost")
+    public static BilrostBuilder UsePostgres(this BilrostBuilder builder, string connectionString, string schemaName = "bilrost")
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrEmpty(connectionString);

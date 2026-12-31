@@ -1,4 +1,4 @@
-@page "/bifrost"
+@page "/bilrost"
 @attribute [Authorize]
 @implements IAsyncDisposable
 @using System.Globalization
@@ -7,16 +7,16 @@
 @using Microsoft.Extensions.Logging
 @inject IJobExplorer JobExplorer
 @inject IJobRegistry JobRegistry
-@inject ILogger<BifrostDashboard> Logger
+@inject ILogger<BilrostDashboard> Logger
 
-<PageTitle>Bifrost dashboard</PageTitle>
+<PageTitle>Bilrost dashboard</PageTitle>
 
 <div class="dashboard-shell" data-theme="@(_isDarkTheme ? "dark" : "light")">
-    <main class="bifrost-dashboard">
+    <main class="bilrost-dashboard">
         <header class="dashboard-header">
             <div class="dashboard-intro">
                 <p class="dashboard-kicker">OPERATIONS</p>
-                <h1>Bifrost dashboard</h1>
+                <h1>Bilrost dashboard</h1>
                 <p>Read-only view of registered jobs and their latest persisted executions.</p>
             </div>
             <div class="dashboard-actions">
@@ -57,7 +57,7 @@
             <FluentCard class="dashboard-card">
                 <div class="empty-state">
                     <h2>No registered jobs</h2>
-                    <p>Register jobs with Bifrost before opening the dashboard.</p>
+                    <p>Register jobs with Bilrost before opening the dashboard.</p>
                 </div>
             </FluentCard>
         }
@@ -336,7 +336,7 @@
         catch (Exception exception)
         {
             _refreshError = "Unable to refresh job history. See application logs for details.";
-            Logger.LogError(exception, "Unable to refresh Bifrost dashboard job history.");
+            Logger.LogError(exception, "Unable to refresh Bilrost dashboard job history.");
         }
         finally
         {

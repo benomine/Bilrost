@@ -1,15 +1,15 @@
-namespace Bifrost.Extensions.DependencyInjection;
+namespace Bilrost.Extensions.DependencyInjection;
 
 /// <summary>
 /// Name-based job registry built from the registered <see cref="IJob"/> instances, ordinal keys.
-/// Used by <see cref="Bifrost.Engine.DefaultJobOperator"/> so the operations API can start a job
+/// Used by <see cref="Bilrost.Engine.DefaultJobOperator"/> so the operations API can start a job
 /// by name for both the in-memory and relational paths.
 /// </summary>
-public sealed class BifrostJobRegistry : IJobRegistry
+public sealed class BilrostJobRegistry : IJobRegistry
 {
     private readonly Dictionary<string, IJob> _jobs;
 
-    public BifrostJobRegistry(IEnumerable<IJob> jobs)
+    public BilrostJobRegistry(IEnumerable<IJob> jobs)
     {
         ArgumentNullException.ThrowIfNull(jobs);
         _jobs = new Dictionary<string, IJob>(StringComparer.Ordinal);

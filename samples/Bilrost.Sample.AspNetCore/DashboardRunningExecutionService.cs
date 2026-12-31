@@ -1,6 +1,6 @@
-using Bifrost;
+using Bilrost;
 
-namespace Bifrost.Sample.AspNetCore;
+namespace Bilrost.Sample.AspNetCore;
 
 public sealed class DashboardRunningExecutionService(IJobOperator jobOperator) : BackgroundService
 {

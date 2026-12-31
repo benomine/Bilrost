@@ -4,9 +4,9 @@ const isUserOrOrganizationSite = project === `${owner}.github.io`;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: "Bifrost",
+  title: "Bilrost",
   tagline: "Restartable, chunk-oriented batch processing for .NET",
-  favicon: "img/bifrost-icon.png",
+  favicon: "img/bilrost-icon.png",
   url: owner ? `https://${owner}.github.io` : "https://github.com",
   baseUrl: isUserOrOrganizationSite ? "/" : project ? `/${project}/` : "/",
   onBrokenLinks: "throw",
@@ -37,10 +37,10 @@ const config = {
     },
     navbar: {
       logo: {
-        alt: "Bifrost logo",
-        src: "img/bifrost-logo.png",
+        alt: "Bilrost logo",
+        src: "img/bilrost-logo.png",
       },
-      title: "Bifrost",
+      title: "Bilrost",
       items: [
         {
           to: "/docs",
@@ -79,7 +79,7 @@ const config = {
           ],
         },
       ],
-      copyright: `Copyright ${new Date().getFullYear()} Bifrost contributors.`,
+      copyright: `Copyright ${new Date().getFullYear()} Bilrost contributors.`,
     },
     prism: {
       additionalLanguages: ["csharp", "powershell", "bash", "json"],

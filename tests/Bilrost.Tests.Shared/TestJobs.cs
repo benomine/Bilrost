@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 
-using Bifrost.Engine;
+using Bilrost.Engine;
 
-namespace Bifrost.Tests.Shared;
+namespace Bilrost.Tests.Shared;
 
 /// <summary>
 /// Reference job for the harness: reads six integers, filters the last one, writes five.

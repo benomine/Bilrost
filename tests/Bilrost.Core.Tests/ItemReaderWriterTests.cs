@@ -1,10 +1,10 @@
 using System.Text;
 
-using Bifrost.Items;
+using Bilrost.Items;
 
 using Microsoft.Data.Sqlite;
 
-namespace Bifrost.Core.Tests;
+namespace Bilrost.Core.Tests;
 
 /// <summary>
 /// Item pipeline tests: flat-file reader/writer (buffer refill, headers/footers, cursor resume),
@@ -590,7 +590,7 @@ public class ItemReaderWriterTests
         Assert.Fail($"Expected {typeof(TException).Name}.");
     }
 
-    static string TempDb() => Path.Combine(Path.GetTempPath(), $"bifrost-items-{Guid.NewGuid():N}.db");
+    static string TempDb() => Path.Combine(Path.GetTempPath(), $"bilrost-items-{Guid.NewGuid():N}.db");
 
     static void SeedTable(string path)
     {

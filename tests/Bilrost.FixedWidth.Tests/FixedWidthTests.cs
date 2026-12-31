@@ -1,8 +1,8 @@
 using System.Text;
 
-using Bifrost.FixedWidth;
+using Bilrost.FixedWidth;
 
-namespace Bifrost.FixedWidth.Tests;
+namespace Bilrost.FixedWidth.Tests;
 
 /// <summary>
 /// FixedWidth module tests: splitting a line into columns (trimming padding), skipping a

@@ -14,9 +14,9 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591;NU1903;NU1608</NoWarn>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Authors>Bifrost</Authors>
-    <Product>Bifrost</Product>
-    <PackageIcon>bifrost-icon.png</PackageIcon>
+    <Authors>Bilrost</Authors>
+    <Product>Bilrost</Product>
+    <PackageIcon>bilrost-icon.png</PackageIcon>
     <Version>1.1.0</Version>
     <RepositoryType>git</RepositoryType>
     <DebugType>portable</DebugType>
@@ -26,7 +26,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)assets/bifrost-icon.png" Pack="true" PackagePath="\"/>
+    <None Include="$(MSBuildThisFileDirectory)assets/bilrost-icon.png" Pack="true" PackagePath="\"/>
   </ItemGroup>
 
   <!-- Performance baseline: batch jobs are throughput-bound, so the release

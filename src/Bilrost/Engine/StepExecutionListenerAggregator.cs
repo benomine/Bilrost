@@ -1,4 +1,4 @@
-namespace Bifrost.Engine;
+namespace Bilrost.Engine;
 
 /// <summary>
 /// Composes multiple listeners into one: step, chunk, item read/process/write, retry and skip

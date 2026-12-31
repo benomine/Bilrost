@@ -1,7 +1,7 @@
 # Restartability
 
-Relational persistence lets Bifrost retain job and step metadata between processes. When the same job
-is launched with the same identifying `JobParameters`, Bifrost reuses the corresponding job instance.
+Relational persistence lets Bilrost retain job and step metadata between processes. When the same job
+is launched with the same identifying `JobParameters`, Bilrost reuses the corresponding job instance.
 Each launch is an execution of that instance.
 
 On restart:

@@ -1,15 +1,15 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Data.SqlServer;
+namespace Bilrost.Data.SqlServer;
 
 /// <summary>
 /// SQL Server registration hook: wires the <c>Microsoft.Data.SqlClient</c> connection factory, the
 /// SQL Server dialect, the schema initializer, the context serializer, and a single job repository
 /// that serves both the write-side <see cref="IJobRepository"/> and the read-side
 /// <see cref="IJobExplorer"/>. The builder calls <see cref="Register"/> through
-/// <c>BifrostBuilder.UseRelational</c>, so this module stays out of the core dependency graph.
+/// <c>BilrostBuilder.UseRelational</c>, so this module stays out of the core dependency graph.
 /// </summary>
-public sealed class SqlServerRelationalRegistrar : IBifrostRelationalRegistrar
+public sealed class SqlServerRelationalRegistrar : IBilrostRelationalRegistrar
 {
     /// <inheritdoc/>
     public string ProviderName => "sqlserver";
@@ -30,7 +30,7 @@ public sealed class SqlServerRelationalRegistrar : IBifrostRelationalRegistrar
         services.AddSingleton<ISqlDialect>(dialect);
         services.AddSingleton<IExecutionContextSerializer>(serializer);
         services.AddSingleton(options);
-        services.AddSingleton<BifrostSchemaInitializer>();
+        services.AddSingleton<BilrostSchemaInitializer>();
 
         var repository = new RelationalJobRepository(factory, dialect, serializer, options);
         services.AddSingleton<IJobRepository>(repository);

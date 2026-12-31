@@ -1,15 +1,15 @@
-namespace Bifrost.Aspire.Hosting;
+namespace Bilrost.Aspire.Hosting;
 
 /// <summary>
 /// An Aspire resource that exposes a SQLite database file as a connection string
 /// (<c>Data Source=path</c>). SQLite has no server, so the resource publishes a shared file
 /// path that the AppHost creates ahead of the run; services get it through
-/// <c>WithReference</c> and Bifrost opens it with its own connection factory.
+/// <c>WithReference</c> and Bilrost opens it with its own connection factory.
 /// </summary>
-public sealed class BifrostSqliteResource : Resource, IResourceWithConnectionString
+public sealed class BilrostSqliteResource : Resource, IResourceWithConnectionString
 {
     /// <summary>Creates the resource for a database file.</summary>
-    public BifrostSqliteResource(string name, string databasePath) : base(name)
+    public BilrostSqliteResource(string name, string databasePath) : base(name)
     {
         ArgumentException.ThrowIfNullOrEmpty(databasePath);
         DatabasePath = databasePath;
@@ -37,5 +37,5 @@ public sealed class BifrostSqliteResource : Resource, IResourceWithConnectionStr
         => ValueTask.FromResult((string?)$"Data Source={DatabasePath}");
 
     /// <summary>Display name shown in the Aspire dashboard.</summary>
-    public override string ResourceTypeDisplayName => "Bifrost SQLite";
+    public override string ResourceTypeDisplayName => "Bilrost SQLite";
 }

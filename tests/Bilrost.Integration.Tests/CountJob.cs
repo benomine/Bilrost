@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 
-using Bifrost.Engine;
+using Bilrost.Engine;
 
-namespace Bifrost.Integration.Tests;
+namespace Bilrost.Integration.Tests;
 
 /// <summary>
 /// Reference job for relational integration runs: reads six integers, filters the last one,

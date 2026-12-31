@@ -1,7 +1,7 @@
-using Bifrost.Testing;
-using Bifrost.Tests.Shared;
+using Bilrost.Testing;
+using Bilrost.Tests.Shared;
 
-namespace Bifrost.Data.Sqlite.Tests;
+namespace Bilrost.Data.Sqlite.Tests;
 
 /// <summary>
 /// Relational semantics over the SQLite file harness: schema creation, persistence,

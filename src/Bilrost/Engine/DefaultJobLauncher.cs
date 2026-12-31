@@ -1,4 +1,4 @@
-namespace Bifrost.Engine;
+namespace Bilrost.Engine;
 
 /// <summary>
 /// Launches jobs: creates the <see cref="JobExecution"/> before running, refuses to launch

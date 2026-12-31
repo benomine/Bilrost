@@ -1,12 +1,12 @@
-using Bifrost.Data;
-using Bifrost.Extensions.DependencyInjection;
+using Bilrost.Data;
+using Bilrost.Extensions.DependencyInjection;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Testing;
+namespace Bilrost.Testing;
 
 /// <summary>
-/// Self-contained Bifrost service provider for tests: registers the engine (in-memory or relational),
+/// Self-contained Bilrost service provider for tests: registers the engine (in-memory or relational),
 /// the jobs under test, and exposes the launcher / explorer / operator for assertions.
 /// Built without a host, so schema initialization is explicit through <see cref="EnsureSchemaAsync"/>.
 /// </summary>
@@ -27,7 +27,7 @@ public sealed class BatchHarness : IAsyncDisposable
     public BatchHarness RegisterJob<TJob>()
         where TJob : class, IJob
     {
-        new BifrostBuilder(Services).AddJob<TJob>().Finish();
+        new BilrostBuilder(Services).AddJob<TJob>().Finish();
         _provider?.Dispose();
         _provider = null;
         return this;
@@ -59,8 +59,8 @@ public sealed class BatchHarness : IAsyncDisposable
     /// <summary>Creates the batch schema (relational harnesses only; idempotent).</summary>
     public ValueTask EnsureSchemaAsync(CancellationToken cancellationToken = default)
     {
-        BifrostSchemaInitializer? initializer = GetProvider()
-            .GetService<BifrostSchemaInitializer>();
+        BilrostSchemaInitializer? initializer = GetProvider()
+            .GetService<BilrostSchemaInitializer>();
         if (initializer is null)
         {
             return ValueTask.CompletedTask;
@@ -72,8 +72,8 @@ public sealed class BatchHarness : IAsyncDisposable
     /// <summary>Drops then recreates the batch schema (isolation between test runs).</summary>
     public async ValueTask ResetSchemaAsync(CancellationToken cancellationToken = default)
     {
-        BifrostSchemaInitializer? initializer = GetProvider()
-            .GetService<BifrostSchemaInitializer>();
+        BilrostSchemaInitializer? initializer = GetProvider()
+            .GetService<BilrostSchemaInitializer>();
         if (initializer is null)
         {
             return;
@@ -106,10 +106,10 @@ public sealed class BatchHarness : IAsyncDisposable
         => RunAsync(GetProvider().GetRequiredService<TJob>().Name, parameters, cancellationToken);
 
     /// <summary>In-memory harness (no database).</summary>
-    public static BatchHarness InMemory(Action<BifrostBuilder>? configure = null)
+    public static BatchHarness InMemory(Action<BilrostBuilder>? configure = null)
     {
         IServiceCollection services = new ServiceCollection();
-        services.AddBifrost(builder =>
+        services.AddBilrost(builder =>
         {
             builder.UseInMemory();
             configure?.Invoke(builder);
@@ -119,13 +119,13 @@ public sealed class BatchHarness : IAsyncDisposable
 
     /// <summary>Relational harness for one provider registrar and connection string.</summary>
     public static BatchHarness Relational(
-        IBifrostRelationalRegistrar registrar,
+        IBilrostRelationalRegistrar registrar,
         string connectionString,
         string schemaName,
-        Action<BifrostBuilder>? configure = null)
+        Action<BilrostBuilder>? configure = null)
     {
         IServiceCollection services = new ServiceCollection();
-        services.AddBifrost(builder =>
+        services.AddBilrost(builder =>
         {
             builder.UseRelational(registrar, connectionString, schemaName);
             configure?.Invoke(builder);
@@ -137,8 +137,8 @@ public sealed class BatchHarness : IAsyncDisposable
     public static BatchHarness Relational<TRegistrar>(
         string connectionString,
         string schemaName,
-        Action<BifrostBuilder>? configure = null)
-        where TRegistrar : IBifrostRelationalRegistrar, new()
+        Action<BilrostBuilder>? configure = null)
+        where TRegistrar : IBilrostRelationalRegistrar, new()
         => Relational(new TRegistrar(), connectionString, schemaName, configure);
 
     /// <inheritdoc/>

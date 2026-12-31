@@ -1,4 +1,4 @@
-namespace Bifrost;
+namespace Bilrost;
 
 /// <summary>
 /// Reusable chunk buffer. The buffer is rented from <see cref="System.Buffers.ArrayPool{T}"/> and

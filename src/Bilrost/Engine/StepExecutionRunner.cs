@@ -1,4 +1,4 @@
-namespace Bifrost.Engine;
+namespace Bilrost.Engine;
 
 /// <summary>
 /// Shared step launch helper used by <see cref="JobRunner"/> and flows: creates the
@@ -26,7 +26,7 @@ internal static class StepExecutionRunner
             stepExecution = repository.CreateStepExecution(jobExecution, configuration, isRestart: false);
         }
 
-        var activity = BifrostInstruments.StartStep(stepExecution);
+        var activity = BilrostInstruments.StartStep(stepExecution);
         var last = repository.GetLastStepExecution(stepExecution);
         if (last is not null && last.Status == StepStatus.Completed)
         {
@@ -35,14 +35,14 @@ internal static class StepExecutionRunner
             stepExecution.EndTime = DateTimeOffset.UtcNow;
             stepExecution.LastUpdated = stepExecution.EndTime;
             repository.Update(stepExecution);
-            BifrostInstruments.RecordStep(stepExecution);
-            BifrostInstruments.Stop(activity);
+            BilrostInstruments.RecordStep(stepExecution);
+            BilrostInstruments.Stop(activity);
             return stepExecution;
         }
 
         var result = await step.StartAsync(stepExecution, cancellationToken).ConfigureAwait(false);
-        BifrostInstruments.RecordStep(result);
-        BifrostInstruments.Stop(activity);
+        BilrostInstruments.RecordStep(result);
+        BilrostInstruments.Stop(activity);
         return result;
     }
 }

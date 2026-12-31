@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 
-using Bifrost.Engine;
-using Bifrost.Testing;
+using Bilrost.Engine;
+using Bilrost.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Core.Tests;
+namespace Bilrost.Core.Tests;
 
 /// <summary>
 /// Less-covered flow branches: a switch with an undeclared entry step, a switch and while

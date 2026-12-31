@@ -2,13 +2,13 @@
 
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <RootNamespace>Bifrost.Excel</RootNamespace>
-    <Description>Excel (xlsx) item reader/writer for Bifrost, built on MiniExcel.</Description>
+    <RootNamespace>Bilrost.Excel</RootNamespace>
+    <Description>Excel (xlsx) item reader/writer for Bilrost, built on MiniExcel.</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Bifrost/Bifrost.csproj" />
-    <ProjectReference Include="../Bifrost.Extensions.DependencyInjection/Bifrost.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="../Bilrost/Bilrost.csproj" />
+    <ProjectReference Include="../Bilrost.Extensions.DependencyInjection/Bilrost.Extensions.DependencyInjection.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -20,10 +20,10 @@
 ## How to test
 
 ```powershell
-dotnet build Bifrost.slnx -c Release
-dotnet test tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj -c Release
+dotnet build Bilrost.slnx -c Release
+dotnet test tests/Bilrost.Core.Tests/Bilrost.Core.Tests.csproj -c Release
 # when provider behaviour is involved:
-dotnet test tests/Bifrost.Integration.Tests/Bifrost.Integration.Tests.csproj -c Release
+dotnet test tests/Bilrost.Integration.Tests/Bilrost.Integration.Tests.csproj -c Release
 ```
 
 ## Evidence

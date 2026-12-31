@@ -62,7 +62,7 @@ function ReadingProgress() {
     };
   }, []);
 
-  return <div aria-hidden="true" className="bifrostReadingProgress" ref={progressRef} />;
+  return <div aria-hidden="true" className="bilrostReadingProgress" ref={progressRef} />;
 }
 
 export default function Root({ children }) {

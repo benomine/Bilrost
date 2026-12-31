@@ -2,7 +2,7 @@
 
 ## Job parameters
 
-Job parameters describe a launch. Bifrost uses the identifying parameters together with the job name
+Job parameters describe a launch. Bilrost uses the identifying parameters together with the job name
 to find or create the job instance. The same identifying values therefore mean “another execution of
 this logical job,” not necessarily “a new job instance.”
 

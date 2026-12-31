@@ -1,10 +1,10 @@
 using System.Text;
 
-using Bifrost.Testing;
+using Bilrost.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Csv.Tests;
+namespace Bilrost.Csv.Tests;
 
 /// <summary>
 /// Edge cases for item modules: synchronous and asynchronous disposal of CSV readers and

@@ -1,9 +1,9 @@
-using Bifrost.Engine;
-using Bifrost.Testing;
+using Bilrost.Engine;
+using Bilrost.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Core.Tests;
+namespace Bilrost.Core.Tests;
 
 /// <summary>
 /// Tests for listener aggregator fan-out (multiple listeners of the same type through the

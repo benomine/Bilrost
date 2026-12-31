@@ -1,7 +1,7 @@
 # Chunk processing
 
 Chunk processing bounds the amount of data held in memory and groups writes into manageable units.
-For each chunk, Bifrost reads items, optionally processes them, and supplies the output items to the
+For each chunk, Bilrost reads items, optionally processes them, and supplies the output items to the
 writer. The configured chunk size is the number of items handled before the chunk is committed and
 execution metadata is checkpointed.
 
@@ -31,7 +31,7 @@ work larger. A smaller chunk checkpoints more frequently but can increase overhe
 based on item size, destination capacity, and recovery requirements, then measure it with representative
 data.
 
-The default chunk size is 100; configure a different value in the step or through Bifrost's host
+The default chunk size is 100; configure a different value in the step or through Bilrost's host
 options.
 
 ## Failure and checkpoint boundaries

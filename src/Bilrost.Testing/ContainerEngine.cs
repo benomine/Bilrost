@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Bifrost.Testing;
+namespace Bilrost.Testing;
 
 /// <summary>
 /// Detects a usable container engine (Podman or Docker) for Testcontainers fixtures.

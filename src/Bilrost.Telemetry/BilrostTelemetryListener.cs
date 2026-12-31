@@ -3,21 +3,21 @@ using System.Diagnostics.Metrics;
 
 using Microsoft.Extensions.Options;
 
-namespace Bifrost.Telemetry;
+namespace Bilrost.Telemetry;
 
 /// <summary>
 /// Owns the BCL <see cref="ActivityListener"/> and <see cref="MeterListener"/> that
-/// capture Bifrost activities and measurements and forward them to the configured
+/// capture Bilrost activities and measurements and forward them to the configured
 /// callbacks. Registered as a singleton so the listeners live for the application
 /// lifetime; disposal detaches them.
 /// </summary>
-public sealed class BifrostTelemetryListener : IDisposable
+public sealed class BilrostTelemetryListener : IDisposable
 {
     private readonly ActivityListener _activityListener;
     private readonly MeterListener _meterListener;
 
     /// <summary>Attaches the listeners built from <paramref name="options"/>.</summary>
-    public BifrostTelemetryListener(IOptions<BifrostTelemetryConfiguration> options)
+    public BilrostTelemetryListener(IOptions<BilrostTelemetryConfiguration> options)
     {
         ArgumentNullException.ThrowIfNull(options);
         var config = options.Value;

@@ -3,19 +3,19 @@ const { defineConfig } = require("@playwright/test");
 
 const sampleProject = path.resolve(
   __dirname,
-  "../../samples/Bifrost.Sample.AspNetCore/Bifrost.Sample.AspNetCore.csproj",
+  "../../samples/Bilrost.Sample.AspNetCore/Bilrost.Sample.AspNetCore.csproj",
 );
-const sampleFramework = process.env.BIFROST_SAMPLE_TFM ?? "net11.0";
+const sampleFramework = process.env.BILROST_SAMPLE_TFM ?? "net11.0";
 
 if (!["net10.0", "net11.0"].includes(sampleFramework)) {
-  throw new Error(`Unsupported BIFROST_SAMPLE_TFM: ${sampleFramework}`);
+  throw new Error(`Unsupported BILROST_SAMPLE_TFM: ${sampleFramework}`);
 }
 
 module.exports = defineConfig({
   testDir: ".",
   testMatch: "**/*.spec.cjs",
   workers: 1,
-  outputDir: path.resolve(__dirname, "../../artifacts/test/Bifrost.Dashboard.Playwright"),
+  outputDir: path.resolve(__dirname, "../../artifacts/test/Bilrost.Dashboard.Playwright"),
   use: {
     baseURL: "http://127.0.0.1:5138",
     headless: true,
@@ -26,9 +26,9 @@ module.exports = defineConfig({
     env: {
       ASPNETCORE_ENVIRONMENT: "Development",
       ASPNETCORE_URLS: "http://127.0.0.1:5138",
-      BIFROST_SAMPLE_DATA_DIRECTORY: path.resolve(
+      BILROST_SAMPLE_DATA_DIRECTORY: path.resolve(
         __dirname,
-        "../../artifacts/test/Bifrost.Dashboard.Playwright-data",
+        "../../artifacts/test/Bilrost.Dashboard.Playwright-data",
       ),
     },
     url: "http://127.0.0.1:5138/",

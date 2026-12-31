@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Bifrost.Extensions.DependencyInjection;
+namespace Bilrost.Extensions.DependencyInjection;
 
 /// <summary>
 /// Parses a Spring-style parameter string such as <c>run.id=1 file=orders.csv</c>
@@ -8,7 +8,7 @@ namespace Bifrost.Extensions.DependencyInjection;
 /// Values are typed by scan: integer first, then double, then string; comparisons are
 /// ordinal because the build runs with <c>InvariantGlobalization</c>.
 /// </summary>
-internal static class BifrostJobParameters
+internal static class BilrostJobParameters
 {
     public static JobParameters Parse(string? text)
     {

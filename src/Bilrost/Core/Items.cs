@@ -1,4 +1,4 @@
-namespace Bifrost;
+namespace Bilrost;
 
 /// <summary>
 /// Reads one item at a time. Returning <c>null</c> signals end-of-input (Spring's

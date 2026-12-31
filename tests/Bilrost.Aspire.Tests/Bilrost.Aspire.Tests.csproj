@@ -4,16 +4,16 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <RootNamespace>Bifrost.Aspire.Tests</RootNamespace>
+    <RootNamespace>Bilrost.Aspire.Tests</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
     <TestingPlatformReportFormat>junit</TestingPlatformReportFormat>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Bifrost.Aspire\Bifrost.Aspire.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Testing\Bifrost.Testing.csproj" />
-    <Compile Include="..\Bifrost.Tests.Shared\TestJobs.cs" Link="TestJobs.cs" />
+    <ProjectReference Include="..\..\src\Bilrost.Aspire\Bilrost.Aspire.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Testing\Bilrost.Testing.csproj" />
+    <Compile Include="..\Bilrost.Tests.Shared\TestJobs.cs" Link="TestJobs.cs" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Platform.MSBuild" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

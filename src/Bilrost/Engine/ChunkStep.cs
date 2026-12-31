@@ -1,4 +1,4 @@
-namespace Bifrost.Engine;
+namespace Bilrost.Engine;
 
 /// <summary>
 /// Chunk-oriented step: reads items one by one into a pooled <see cref="Chunk{T}"/> rented
@@ -98,7 +98,7 @@ public sealed class ChunkStep<TIn, TOut> : IStep
                 }
 
                 chunk.Clear();
-                var chunkActivity = BifrostInstruments.StartChunk(stepExecution, _chunkSize);
+                var chunkActivity = BilrostInstruments.StartChunk(stepExecution, _chunkSize);
                 await BeforeChunkAsync(chunkContext, cancellationToken).ConfigureAwait(false);
 
                 var aborted = false;
@@ -154,33 +154,33 @@ public sealed class ChunkStep<TIn, TOut> : IStep
 
                 if (aborted)
                 {
-                    BifrostInstruments.Stop(chunkActivity);
+                    BilrostInstruments.Stop(chunkActivity);
                     break;
                 }
 
                 if (!chunk.IsEmpty)
                 {
                     var outcome = await WriteAndCommitAsync(stepExecution, chunk, skip, writeRetry, chunkContext, cancellationToken).ConfigureAwait(false);
-                    chunkActivity?.SetTag("bifrost.chunk.items", chunk.Count);
+                    chunkActivity?.SetTag("bilrost.chunk.items", chunk.Count);
                     if (outcome == PhaseKind.Failed)
                     {
-                        BifrostInstruments.Stop(chunkActivity);
+                        BilrostInstruments.Stop(chunkActivity);
                         failed = true;
                         break;
                     }
                 }
                 else
                 {
-                    chunkActivity?.SetTag("bifrost.chunk.items", chunk.Count);
+                    chunkActivity?.SetTag("bilrost.chunk.items", chunk.Count);
                 }
 
                 if (endOfInput)
                 {
-                    BifrostInstruments.Stop(chunkActivity);
+                    BilrostInstruments.Stop(chunkActivity);
                     break;
                 }
 
-                BifrostInstruments.Stop(chunkActivity);
+                BilrostInstruments.Stop(chunkActivity);
             }
 
             if (stopped)
@@ -473,7 +473,7 @@ public sealed class ChunkStep<TIn, TOut> : IStep
         stepExecution.IncrementCommitCount();
         stepExecution.LastUpdated = DateTimeOffset.UtcNow;
         _repository.Update(stepExecution);
-        BifrostInstruments.RecordChunkCommit(stepExecution, chunk.Count);
+        BilrostInstruments.RecordChunkCommit(stepExecution, chunk.Count);
         await AfterChunkAsync(chunkContext, cancellationToken).ConfigureAwait(false);
         retry.Count = 0;
         return success ? PhaseKind.Ok : PhaseKind.Skip;

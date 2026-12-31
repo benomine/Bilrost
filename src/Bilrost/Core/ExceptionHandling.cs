@@ -1,4 +1,4 @@
-namespace Bifrost;
+namespace Bilrost;
 
 public enum FilterOutcome
 {

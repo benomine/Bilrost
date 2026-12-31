@@ -4,13 +4,13 @@
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
-    <RootNamespace>Bifrost.Samples.Aspire.Service</RootNamespace>
+    <RootNamespace>Bilrost.Samples.Aspire.Service</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Bifrost\Bifrost.csproj" />
-    <ProjectReference Include="..\..\..\src\Bifrost.Aspire\Bifrost.Aspire.csproj" />
-    <ProjectReference Include="..\..\..\src\Bifrost.Data.Postgres\Bifrost.Data.Postgres.csproj" />
+    <ProjectReference Include="..\..\..\src\Bilrost\Bilrost.csproj" />
+    <ProjectReference Include="..\..\..\src\Bilrost.Aspire\Bilrost.Aspire.csproj" />
+    <ProjectReference Include="..\..\..\src\Bilrost.Data.Postgres\Bilrost.Data.Postgres.csproj" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
   </ItemGroup>

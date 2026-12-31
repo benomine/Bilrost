@@ -1,4 +1,4 @@
-namespace Bifrost;
+namespace Bilrost;
 
 /// <summary>Life-cycle status of a job execution (mirrors Spring Batch <c>JobStatus</c>).</summary>
 public enum JobStatus

@@ -1,9 +1,9 @@
-using Bifrost.Engine;
-using Bifrost.Testing;
+using Bilrost.Engine;
+using Bilrost.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Core.Tests;
+namespace Bilrost.Core.Tests;
 
 /// <summary>
 /// Tests for item construction blocks: composite writer (ordered fan-out), span callback

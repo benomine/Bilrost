@@ -1,13 +1,13 @@
 using System.Collections.Concurrent;
 using System.Text;
 
-using Bifrost.Engine;
-using Bifrost.Items;
-using Bifrost.Testing;
+using Bilrost.Engine;
+using Bilrost.Items;
+using Bilrost.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Core.Tests;
+namespace Bilrost.Core.Tests;
 
 public sealed class HotspotRegressionTests
 {

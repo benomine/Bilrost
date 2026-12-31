@@ -16,8 +16,8 @@ test("signs in, sorts executions, switches themes, and filters jobs by name", as
   await page.goto("/dev-login");
   await page.waitForLoadState("networkidle");
 
-  await expect(page).toHaveURL(/\/bifrost$/);
-  await expect(page.getByRole("heading", { name: "Bifrost dashboard" })).toBeVisible();
+  await expect(page).toHaveURL(/\/bilrost$/);
+  await expect(page.getByRole("heading", { name: "Bilrost dashboard" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "dashboard-demo" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "dashboard-failed-demo" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "dashboard-running-demo" })).toBeVisible();
@@ -119,7 +119,7 @@ test("keeps bottom spacing on desktop and mobile", async ({ page }) => {
   await page.goto("/dev-login");
   await page.waitForLoadState("networkidle");
 
-  const dashboard = page.locator(".bifrost-dashboard");
+  const dashboard = page.locator(".bilrost-dashboard");
   await expect(dashboard).toHaveCSS("padding-bottom", "64px");
 
   await page.setViewportSize({ width: 390, height: 844 });

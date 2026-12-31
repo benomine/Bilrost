@@ -2,14 +2,14 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Npgsql;
 
-namespace Bifrost.Data.Postgres;
+namespace Bilrost.Data.Postgres;
 
 /// <summary>
 /// PostgreSQL registration hook: wires the Npgsql connection factory, the Postgres dialect, the
 /// schema initializer, the context serializer, and a single job repository that serves both the
 /// write-side <see cref="IJobRepository"/> and the read-side <see cref="IJobExplorer"/>.
 /// </summary>
-public sealed class PostgresRelationalRegistrar : IBifrostRelationalRegistrar
+public sealed class PostgresRelationalRegistrar : IBilrostRelationalRegistrar
 {
     /// <inheritdoc/>
     public string ProviderName => "postgres";
@@ -34,7 +34,7 @@ public sealed class PostgresRelationalRegistrar : IBifrostRelationalRegistrar
         services.AddSingleton<ISqlDialect>(dialect);
         services.AddSingleton<IExecutionContextSerializer>(serializer);
         services.AddSingleton(options);
-        services.AddSingleton<BifrostSchemaInitializer>();
+        services.AddSingleton<BilrostSchemaInitializer>();
         services.AddNpgsqlDataSource(connectionString);
 
         var repository = new RelationalJobRepository(factory, dialect, serializer, options);

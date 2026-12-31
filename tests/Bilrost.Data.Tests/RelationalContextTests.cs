@@ -1,13 +1,13 @@
 using System.Buffers;
 using System.Diagnostics;
 
-using Bifrost.Data.Sqlite;
-using Bifrost.Testing;
-using Bifrost.Tests.Shared;
+using Bilrost.Data.Sqlite;
+using Bilrost.Testing;
+using Bilrost.Tests.Shared;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Data.Tests;
+namespace Bilrost.Data.Tests;
 
 /// <summary>
 /// Unit-level relational path using a temporary SQLite file: execution persistence,
@@ -171,7 +171,7 @@ public sealed class RelationalContextTests
     [Test]
     public async Task Relational_Round_Trips_The_Job_And_Step_Contexts()
     {
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-ctx-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-ctx-{Guid.NewGuid():N}.db");
         try
         {
             await using BatchHarness harness = BatchHarness.Relational<SqliteRelationalRegistrar>($"Data Source={database}", "batch");
@@ -224,14 +224,14 @@ public sealed class RelationalContextTests
         var statements = new List<Activity>();
         using var listener = new ActivityListener
         {
-            ShouldListenTo = source => source.Name == "Bifrost.Data",
+            ShouldListenTo = source => source.Name == "Bilrost.Data",
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
             ActivityStarted = _ => started++,
             ActivityStopped = activity => statements.Add(activity),
         };
         ActivitySource.AddActivityListener(listener);
 
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-read-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-read-{Guid.NewGuid():N}.db");
         try
         {
             await using BatchHarness harness = BatchHarness.Relational<SqliteRelationalRegistrar>(
@@ -315,10 +315,10 @@ public sealed class RelationalContextTests
             await Assert.That(statements.Count).IsGreaterThan(0);
             await Assert.That(statements.Count).IsEqualTo(started);
             await Assert.That(statements.All(activity =>
-                activity.GetTagItem("bifrost.schema") is string schema && schema == "batch" &&
-                activity.GetTagItem("bifrost.table") is string table && !string.IsNullOrEmpty(table) &&
-                activity.GetTagItem("bifrost.operation") is string operation && operation is "insert" or "read" or "update" &&
-                activity.GetTagItem("bifrost.rows") is long)).IsTrue();
+                activity.GetTagItem("bilrost.schema") is string schema && schema == "batch" &&
+                activity.GetTagItem("bilrost.table") is string table && !string.IsNullOrEmpty(table) &&
+                activity.GetTagItem("bilrost.operation") is string operation && operation is "insert" or "read" or "update" &&
+                activity.GetTagItem("bilrost.rows") is long)).IsTrue();
         }
         finally
         {

@@ -3,7 +3,7 @@ using System.Data.Common;
 
 using MySqlConnector;
 
-namespace Bifrost.Data.MySql;
+namespace Bilrost.Data.MySql;
 
 /// <summary>
 /// MySQL/MariaDB connection factory built from a connection string. Each call returns a fresh, opened
@@ -16,7 +16,7 @@ public sealed class MySqlConnectionFactory : IConnectionFactory
     private readonly string _connectionString;
 
     /// <summary>Creates a factory for the given MySQL connection string
-    /// (e.g. <c>Server=localhost;Port=3306;Database=bifrost;User Id=bifrost;Password=bifrost</c>).</summary>
+    /// (e.g. <c>Server=localhost;Port=3306;Database=bilrost;User Id=bilrost;Password=bilrost</c>).</summary>
     public MySqlConnectionFactory(string connectionString)
         => _connectionString = ValidateConnectionString(connectionString);
 

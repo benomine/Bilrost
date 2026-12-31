@@ -1,4 +1,4 @@
-namespace Bifrost.Engine;
+namespace Bilrost.Engine;
 
 /// <summary>
 /// Adapts an <see cref="IExceptionClassifier"/> to <see cref="IExceptionFilter"/> so a

@@ -1,16 +1,16 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Data.Sqlite;
+namespace Bilrost.Data.Sqlite;
 
 /// <summary>
 /// SQLite registration hook: wires the <c>Microsoft.Data.Sqlite</c> connection factory (WAL, busy
 /// timeout, foreign keys), the SQLite dialect with its counter-table sequences, the schema initializer,
 /// the context serializer, and a single job repository that serves both the write-side
 /// <see cref="IJobRepository"/> and the read-side <see cref="IJobExplorer"/>. The builder calls
-/// <see cref="Register"/> through <c>BifrostBuilder.UseRelational</c>, so this module stays out of the
+/// <see cref="Register"/> through <c>BilrostBuilder.UseRelational</c>, so this module stays out of the
 /// core dependency graph.
 /// </summary>
-public sealed class SqliteRelationalRegistrar : IBifrostRelationalRegistrar
+public sealed class SqliteRelationalRegistrar : IBilrostRelationalRegistrar
 {
     /// <inheritdoc/>
     public string ProviderName => "sqlite";
@@ -31,7 +31,7 @@ public sealed class SqliteRelationalRegistrar : IBifrostRelationalRegistrar
         services.AddSingleton<ISqlDialect>(dialect);
         services.AddSingleton<IExecutionContextSerializer>(serializer);
         services.AddSingleton(options);
-        services.AddSingleton<BifrostSchemaInitializer>();
+        services.AddSingleton<BilrostSchemaInitializer>();
 
         var repository = new RelationalJobRepository(factory, dialect, serializer, options);
         services.AddSingleton<IJobRepository>(repository);

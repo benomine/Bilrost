@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Bifrost.Data;
+namespace Bilrost.Data;
 
 /// <summary>
 /// Allocation-conscious JSON serializer for <see cref="ExecutionContext"/>. The wire format is

@@ -1,7 +1,7 @@
 # ASP.NET Core dashboard
 
-`Bifrost.Dashboard` is a reusable Razor Class Library that provides a read-only Fluent UI Blazor
-dashboard at `/bifrost`. It shows registered job definitions, instance totals, and a paginated list
+`Bilrost.Dashboard` is a reusable Razor Class Library that provides a read-only Fluent UI Blazor
+dashboard at `/bilrost`. It shows registered job definitions, instance totals, and a paginated list
 of the latest persisted execution for each job instance, newest instances first. Rows include the
 job name, instance ID, execution ID, status, exit code, start time, and step count. Each job shows
 ten instances per page by default. A status donut summarizes the same recent executions. The
@@ -13,26 +13,26 @@ jobs.
 
 ## Install and register
 
-Add the dashboard package and a Bifrost repository/provider package to the ASP.NET Core application:
+Add the dashboard package and a Bilrost repository/provider package to the ASP.NET Core application:
 
 ```xml
-<PackageReference Include="Bifrost.Dashboard" Version="1.0.0" />
-<PackageReference Include="Bifrost.Extensions.DependencyInjection" Version="1.0.0" />
-<PackageReference Include="Bifrost.Data.Sqlite" Version="1.0.0" />
+<PackageReference Include="Bilrost.Dashboard" Version="1.0.0" />
+<PackageReference Include="Bilrost.Extensions.DependencyInjection" Version="1.0.0" />
+<PackageReference Include="Bilrost.Data.Sqlite" Version="1.0.0" />
 ```
 
-Register Bifrost and the dashboard services. Use a relational repository when the dashboard should
+Register Bilrost and the dashboard services. Use a relational repository when the dashboard should
 show history that survives process restarts:
 
 ```csharp
-builder.Services.AddBifrost(options => options
+builder.Services.AddBilrost(options => options
     .UseRelational(
         new SqliteRelationalRegistrar(),
-        builder.Configuration.GetConnectionString("bifrost")!,
-        schemaName: "bifrost")
+        builder.Configuration.GetConnectionString("bilrost")!,
+        schemaName: "bilrost")
     .AddJob<ImportJob>());
 
-builder.Services.AddBifrostDashboard();
+builder.Services.AddBilrostDashboard();
 builder.Services.AddAuthentication(/* configure the host's authentication scheme */);
 builder.Services.AddAuthorization();
 ```
@@ -55,19 +55,19 @@ Include the dashboard assembly in both the endpoint route table and the Blazor r
 ```csharp
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
-    .AddAdditionalAssemblies(typeof(BifrostDashboard).Assembly);
+    .AddAdditionalAssemblies(typeof(BilrostDashboard).Assembly);
 ```
 
 ```razor
 <Router AppAssembly="typeof(Program).Assembly"
-        AdditionalAssemblies="new[] { typeof(BifrostDashboard).Assembly }">
+        AdditionalAssemblies="new[] { typeof(BilrostDashboard).Assembly }">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="routeData" />
     </Found>
 </Router>
 ```
 
-Register Fluent UI with `AddBifrostDashboard()`. The host's root document must also include the
+Register Fluent UI with `AddBilrostDashboard()`. The host's root document must also include the
 Fluent UI module script:
 
 ```html
@@ -75,7 +75,7 @@ Fluent UI module script:
         type="module" async></script>
 ```
 
-The `samples/Bifrost.Sample.AspNetCore` project contains a complete SQLite-backed host and dashboard
+The `samples/Bilrost.Sample.AspNetCore` project contains a complete SQLite-backed host and dashboard
 setup.
 
 ## Data scope
@@ -103,14 +103,14 @@ display an error banner if job history cannot be loaded.
 From the repository root:
 
 ```powershell
-dotnet run --project samples\Bifrost.Sample.AspNetCore\Bifrost.Sample.AspNetCore.csproj --framework net11.0
+dotnet run --project samples\Bilrost.Sample.AspNetCore\Bilrost.Sample.AspNetCore.csproj --framework net11.0
 ```
 
 The sample creates a local SQLite database under `App_Data`, runs two completed demonstration
 instances and a failing demonstration job, and starts a long-running job in the background so the
 dashboard shows all three statuses and the grid can demonstrate sorting. The running sample
 execution is stopped cleanly when the host shuts down.
-In Development, visit `/dev-login` to establish a local sample cookie and open `/bifrost`. That
+In Development, visit `/dev-login` to establish a local sample cookie and open `/bilrost`. That
 endpoint is a development convenience only; replace it with the application's real authentication
 provider before deployment.
 
@@ -121,7 +121,7 @@ failed, and running sample jobs, theme-aware chart text, scrolling, grid sorting
 refresh controls, Nord colors, and job filtering:
 
 ```powershell
-Push-Location tests\Bifrost.Dashboard.Playwright
+Push-Location tests\Bilrost.Dashboard.Playwright
 npm ci
 npx playwright install chromium
 npm test

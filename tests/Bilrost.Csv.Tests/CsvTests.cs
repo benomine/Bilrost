@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Bifrost.Csv.Tests;
+namespace Bilrost.Csv.Tests;
 
 /// <summary>
 /// Tests for the CSV module: the Span-first reader (header, SkipLines, cursor resume,

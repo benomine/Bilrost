@@ -3,7 +3,7 @@ using System.Data.Common;
 
 using Microsoft.Data.Sqlite;
 
-namespace Bifrost.Data.Sqlite;
+namespace Bilrost.Data.Sqlite;
 
 /// <summary>
 /// SQLite connection factory built from a connection string. Each call returns a fresh, opened

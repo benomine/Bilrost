@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Bifrost.Items;
+namespace Bilrost.Items;
 
 /// <summary>
 /// Options for <see cref="FlatFileItemReader{T}"/>. Buffers are rented once from

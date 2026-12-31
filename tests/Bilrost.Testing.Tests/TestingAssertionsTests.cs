@@ -1,9 +1,9 @@
-using Bifrost.Testing;
-using Bifrost.Tests.Shared;
+using Bilrost.Testing;
+using Bilrost.Tests.Shared;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Testing.Tests;
+namespace Bilrost.Testing.Tests;
 
 /// <summary>
 /// Assertion helpers from the test library: accepting a completed execution, checking

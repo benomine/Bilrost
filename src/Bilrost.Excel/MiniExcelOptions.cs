@@ -1,4 +1,4 @@
-namespace Bifrost.Excel;
+namespace Bilrost.Excel;
 
 /// <summary>
 /// Options for <see cref="MiniExcelItemReader{T}"/>.

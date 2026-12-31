@@ -1,10 +1,10 @@
-using Bifrost.Data;
-using Bifrost.Data.MySql;
-using Bifrost.Data.Postgres;
-using Bifrost.Data.Sqlite;
-using Bifrost.Data.SqlServer;
-using Bifrost.Extensions.DependencyInjection;
-using Bifrost.Tests.Shared;
+using Bilrost.Data;
+using Bilrost.Data.MySql;
+using Bilrost.Data.Postgres;
+using Bilrost.Data.Sqlite;
+using Bilrost.Data.SqlServer;
+using Bilrost.Extensions.DependencyInjection;
+using Bilrost.Tests.Shared;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
@@ -14,7 +14,7 @@ using Microsoft.Extensions.Hosting;
 
 using Npgsql;
 
-namespace Bifrost.Extensions.DependencyInjection.Tests;
+namespace Bilrost.Extensions.DependencyInjection.Tests;
 
 /// <summary>
 /// Fluent registration path for every provider: <c>UsePostgres</c>, <c>UseSqlServer</c>,
@@ -25,15 +25,15 @@ namespace Bifrost.Extensions.DependencyInjection.Tests;
 /// </summary>
 public sealed class ProviderRegistrationTests
 {
-    const string Postgres = "Server=localhost;Port=1;Database=bifrost;Username=bifrost;Password=bifrost";
-    const string SqlServer = "Server=localhost;Database=bifrost;Trusted_Connection=True";
-    const string MySql = "Server=localhost;Port=1;Database=bifrost;User Id=bifrost;Password=bifrost";
+    const string Postgres = "Server=localhost;Port=1;Database=bilrost;Username=bilrost;Password=bilrost";
+    const string SqlServer = "Server=localhost;Database=bilrost;Trusted_Connection=True";
+    const string MySql = "Server=localhost;Port=1;Database=bilrost;User Id=bilrost;Password=bilrost";
     const string Sqlite = "Data Source=:memory:";
 
-    static ServiceProvider Build(Action<BifrostBuilder> configure)
+    static ServiceProvider Build(Action<BilrostBuilder> configure)
     {
         var services = new ServiceCollection();
-        services.AddBifrost(configure);
+        services.AddBilrost(configure);
         return services.BuildServiceProvider();
     }
 
@@ -57,7 +57,7 @@ public sealed class ProviderRegistrationTests
 
         RelationalSqlDialect dialect = (RelationalSqlDialect)provider.GetRequiredService<ISqlDialect>();
         await Assert.That(dialect.GetType().Name).IsEqualTo(nameof(PostgresSqlDialect));
-        await Assert.That(dialect.SchemaName).IsEqualTo("bifrost");
+        await Assert.That(dialect.SchemaName).IsEqualTo("bilrost");
         await Assert.That(dialect.IdentityStrategy).IsEqualTo(IdentityStrategy.Sequence);
         await Assert.That(dialect.SupportsJsonColumn).IsTrue();
         await Assert.That(dialect.MaxContextBytes).IsEqualTo(1_048_576);
@@ -77,7 +77,7 @@ public sealed class ProviderRegistrationTests
 
         RelationalSqlDialect dialect = (RelationalSqlDialect)provider.GetRequiredService<ISqlDialect>();
         await Assert.That(dialect.GetType().Name).IsEqualTo(nameof(SqlServerSqlDialect));
-        await Assert.That(dialect.SchemaName).IsEqualTo("bifrost");
+        await Assert.That(dialect.SchemaName).IsEqualTo("bilrost");
         await Assert.That(dialect.IdentityStrategy).IsEqualTo(IdentityStrategy.Sequence);
         await Assert.That(dialect.SupportsJsonColumn).IsTrue();
         await Assert.That(provider.GetRequiredService<IConnectionFactory>().GetType().Name)
@@ -91,12 +91,12 @@ public sealed class ProviderRegistrationTests
 
         RelationalSqlDialect dialect = (RelationalSqlDialect)provider.GetRequiredService<ISqlDialect>();
         await Assert.That(dialect.GetType().Name).IsEqualTo(nameof(MySqlSqlDialect));
-        await Assert.That(dialect.SchemaName).IsEqualTo("bifrost");
+        await Assert.That(dialect.SchemaName).IsEqualTo("bilrost");
         await Assert.That(dialect.IdentityStrategy).IsEqualTo(IdentityStrategy.AutoIncrement);
         await Assert.That(dialect.SupportsJsonColumn).IsFalse();
         // MySQL has no schema objects: the prefix is glued to the table name.
         await Assert.That(dialect.Qualify("BATCH_JOB_INSTANCE"))
-            .IsEqualTo("`bifrost_BATCH_JOB_INSTANCE`");
+            .IsEqualTo("`bilrost_BATCH_JOB_INSTANCE`");
         await Assert.That(provider.GetRequiredService<IConnectionFactory>().GetType().Name)
             .IsEqualTo(nameof(MySqlConnectionFactory));
     }
@@ -118,10 +118,10 @@ public sealed class ProviderRegistrationTests
 
         RelationalSqlDialect dialect = (RelationalSqlDialect)provider.GetRequiredService<ISqlDialect>();
         await Assert.That(dialect.GetType().Name).IsEqualTo(nameof(SqliteSqlDialect));
-        await Assert.That(dialect.SchemaName).IsEqualTo("bifrost");
+        await Assert.That(dialect.SchemaName).IsEqualTo("bilrost");
         await Assert.That(dialect.SupportsJsonColumn).IsTrue();
         await Assert.That(dialect.IdentityStrategy).IsEqualTo(IdentityStrategy.AutoIncrement);
-        await Assert.That(dialect.Qualify("BATCH_JOB_INSTANCE")).IsEqualTo("\"bifrost_BATCH_JOB_INSTANCE\"");
+        await Assert.That(dialect.Qualify("BATCH_JOB_INSTANCE")).IsEqualTo("\"bilrost_BATCH_JOB_INSTANCE\"");
         await Assert.That(provider.GetRequiredService<IConnectionFactory>().GetType().Name)
             .IsEqualTo(nameof(SqliteConnectionFactory));
     }
@@ -143,21 +143,21 @@ public sealed class ProviderRegistrationTests
         ISqlDialect dialect = provider.GetRequiredService<ISqlDialect>();
         await Assert.That(dialect.GetType().Name)
             .IsEqualTo(nameof(SqliteSqlDialect));
-        await Assert.That(dialect.SchemaName).IsEqualTo("bifrost");
+        await Assert.That(dialect.SchemaName).IsEqualTo("bilrost");
     }
 
     [Test]
-    public async Task UseRelational_Uses_Bifrost_Schema_By_Default()
+    public async Task UseRelational_Uses_Bilrost_Schema_By_Default()
     {
         using ServiceProvider provider = Build(x => x.UseRelational(new SqliteRelationalRegistrar(), Sqlite));
 
-        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bifrost");
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bilrost");
     }
 
     [Test]
     public async Task Registration_Rejects_Missing_Arguments()
     {
-        var builder = new BifrostBuilder(new ServiceCollection());
+        var builder = new BilrostBuilder(new ServiceCollection());
         ExpectThrow<ArgumentNullException>(() => builder.UseRelational(null!, Postgres));
         ExpectThrow<ArgumentException>(() => builder.UseRelational(new PostgresRelationalRegistrar(), string.Empty));
         ExpectThrow<ArgumentException>(() => builder.UseRelational(new PostgresRelationalRegistrar(), Postgres, string.Empty));
@@ -182,12 +182,12 @@ public sealed class ProviderRegistrationTests
     public async Task GetBatchConnectionString_Reads_The_Named_Connection_String()
     {
         IConfiguration configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:bifrost"] = Sqlite })
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:bilrost"] = Sqlite })
             .Build();
 
         string? captured = null;
         var services = new ServiceCollection();
-        services.AddBifrost(configuration, x =>
+        services.AddBilrost(configuration, x =>
         {
             captured = x.GetBatchConnectionString();
             x.UseSqlite(captured);
@@ -199,7 +199,7 @@ public sealed class ProviderRegistrationTests
             .IsEqualTo(nameof(SqliteConnectionFactory));
 
         ExpectThrow<InvalidOperationException>(
-            () => new BifrostBuilder(new ServiceCollection()).GetBatchConnectionString("missing"));
+            () => new BilrostBuilder(new ServiceCollection()).GetBatchConnectionString("missing"));
     }
 
     [Test]
@@ -208,7 +208,7 @@ public sealed class ProviderRegistrationTests
         CountJob.Written.Clear();
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddBifrost(x => x
+        services.AddBilrost(x => x
             .UseInMemory()
             .AddJobWorker<CountJob>("run.id=7 file=orders.csv", runOnStartup: true)
             .AddHealthCheck());
@@ -222,8 +222,8 @@ public sealed class ProviderRegistrationTests
         await Assert.That(CountJob.Written.Count).IsEqualTo(5);
         HealthReport report = await provider.GetRequiredService<HealthCheckService>()
             .CheckHealthAsync(CancellationToken.None);
-        await Assert.That(report.Entries["bifrost"].Status).IsEqualTo(HealthStatus.Healthy);
-        await Assert.That(report.Entries["bifrost"].Description).Contains("reachable");
+        await Assert.That(report.Entries["bilrost"].Status).IsEqualTo(HealthStatus.Healthy);
+        await Assert.That(report.Entries["bilrost"].Description).Contains("reachable");
 
         // The Spring-style parameter string is parsed with typed values.
         JobParameters parsed = provider.GetRequiredService<IJobExplorer>()
@@ -251,7 +251,7 @@ public sealed class ProviderRegistrationTests
     [Test]
     public async Task EnsureSchemaOnStartup_Adds_The_Schema_Hosted_Service()
     {
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-reg-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-reg-{Guid.NewGuid():N}.db");
         try
         {
             using ServiceProvider provider = Build(x => x
@@ -259,8 +259,8 @@ public sealed class ProviderRegistrationTests
                 .EnsureSchemaOnStartup(true));
 
             List<IHostedService> hosted = [.. provider.GetRequiredService<IEnumerable<IHostedService>>()];
-            BifrostSchemaInitializationService initializer = hosted
-                .OfType<BifrostSchemaInitializationService>().First();
+            BilrostSchemaInitializationService initializer = hosted
+                .OfType<BilrostSchemaInitializationService>().First();
             await Assert.That(hosted.Count).IsEqualTo(1);
             await initializer.StartAsync(CancellationToken.None);
 
@@ -276,7 +276,7 @@ public sealed class ProviderRegistrationTests
     [Test]
     public async Task EnsureSchemaOnStartup_Runs_Before_A_Startup_Job_Worker()
     {
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-worker-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-worker-{Guid.NewGuid():N}.db");
         try
         {
             using ServiceProvider provider = Build(x => x
@@ -305,7 +305,7 @@ public sealed class ProviderRegistrationTests
         using ServiceProvider provider = Build(x => x.UseSqlite(Sqlite));
         await Assert.That(provider
             .GetRequiredService<IEnumerable<IHostedService>>()
-            .OfType<BifrostSchemaInitializationService>().Count()).IsEqualTo(0);
+            .OfType<BilrostSchemaInitializationService>().Count()).IsEqualTo(0);
     }
 
     static async Task AssertSchemaTables(string connectionString)
@@ -313,7 +313,7 @@ public sealed class ProviderRegistrationTests
         using var connection = new SqliteConnectionFactory(connectionString).GetConnection();
         using var command = connection.CreateCommand();
         command.CommandText =
-            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'bifrost_%' ORDER BY name";
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'bilrost_%' ORDER BY name";
         using var reader = await command.ExecuteReaderAsync();
         List<string> names = [];
         while (await reader.ReadAsync())
@@ -322,6 +322,6 @@ public sealed class ProviderRegistrationTests
         }
 
         await Assert.That(names.Count).IsEqualTo(7); // 6 batch tables + the counter table
-        await Assert.That(names).Contains("bifrost_BATCH_JOB_INSTANCE");
+        await Assert.That(names).Contains("bilrost_BATCH_JOB_INSTANCE");
     }
 }

@@ -1,13 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Data;
+namespace Bilrost.Data;
 
 /// <summary>
 /// Registration hook implemented by each relational provider module (SqlServer, Postgres, Sqlite).
 /// The fluent builder resolves the hook and calls it, so provider modules stay out of the core
 /// dependency graph and the builder needs no provider-specific code.
 /// </summary>
-public interface IBifrostRelationalRegistrar
+public interface IBilrostRelationalRegistrar
 {
     /// <summary>Provider name used in diagnostics: "sqlserver", "postgres", "sqlite", "mysql".</summary>
     string ProviderName { get; }

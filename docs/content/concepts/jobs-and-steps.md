@@ -3,7 +3,7 @@
 ## Jobs
 
 A job is the top-level unit of work. It has a stable name and an ordered set of steps. Jobs may be
-registered with dependency injection and launched by a hosted worker or through Bifrost's job
+registered with dependency injection and launched by a hosted worker or through Bilrost's job
 launcher/operator abstractions.
 
 Use the same job name when you want executions with the same identifying parameters to belong to the
@@ -11,7 +11,7 @@ same job instance. Choose a new identifying parameter when the input represents 
 
 ## Steps
 
-A step is a named unit of work that Bifrost tracks independently. The main processing step type is
+A step is a named unit of work that Bilrost tracks independently. The main processing step type is
 chunk-oriented: it reads and writes items in bounded batches. Job and step execution metadata includes
 status and execution statistics, so operators can inspect progress and failures.
 

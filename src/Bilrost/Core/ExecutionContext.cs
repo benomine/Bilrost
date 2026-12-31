@@ -1,4 +1,4 @@
-namespace Bifrost;
+namespace Bilrost;
 
 /// <summary>
 /// Mutable key/value bag attached to a job or step execution, persisted by the job repository.

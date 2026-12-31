@@ -2,14 +2,14 @@
 
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <RootNamespace>Bifrost.Sample.AspNetCore</RootNamespace>
+    <RootNamespace>Bilrost.Sample.AspNetCore</RootNamespace>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Bifrost.Dashboard\Bifrost.Dashboard.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Data.Sqlite\Bifrost.Data.Sqlite.csproj" />
-    <ProjectReference Include="..\..\src\Bifrost.Extensions.DependencyInjection\Bifrost.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Dashboard\Bilrost.Dashboard.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Data.Sqlite\Bilrost.Data.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Extensions.DependencyInjection\Bilrost.Extensions.DependencyInjection.csproj" />
   </ItemGroup>
 
 </Project>

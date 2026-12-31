@@ -1,7 +1,7 @@
-using Bifrost.Data;
-using Bifrost.Data.Sqlite;
-using Bifrost.Extensions.DependencyInjection;
-using Bifrost.Samples.Worker;
+using Bilrost.Data;
+using Bilrost.Data.Sqlite;
+using Bilrost.Extensions.DependencyInjection;
+using Bilrost.Samples.Worker;
 
 using Microsoft.Extensions.Hosting;
 
@@ -9,11 +9,11 @@ HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
 string dataDirectory = Path.Combine(AppContext.BaseDirectory, "App_Data");
 Directory.CreateDirectory(dataDirectory);
-string connectionString = $"Data Source={Path.Combine(dataDirectory, "bifrost.db")}";
+string connectionString = $"Data Source={Path.Combine(dataDirectory, "bilrost.db")}";
 string parameters = $"run.id={DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
 
-builder.Services.AddBifrost(options => options
-    .UseRelational(new SqliteRelationalRegistrar(), connectionString, schemaName: "bifrost")
+builder.Services.AddBilrost(options => options
+    .UseRelational(new SqliteRelationalRegistrar(), connectionString, schemaName: "bilrost")
     .EnsureSchemaOnStartup()
     .AddJobWorker<WorkerDemoJob>(parameters));
 

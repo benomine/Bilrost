@@ -2,15 +2,15 @@ using System.Data;
 using System.Data.Common;
 using System.Diagnostics;
 
-using Bifrost.Data;
-using Bifrost.Data.Sqlite;
-using Bifrost.Engine;
-using Bifrost.Testing;
+using Bilrost.Data;
+using Bilrost.Data.Sqlite;
+using Bilrost.Engine;
+using Bilrost.Testing;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Data.Tests;
+namespace Bilrost.Data.Tests;
 
 /// <summary>
 /// Engine stop-request paths (the chunk aborts while reading and the step moves to
@@ -72,7 +72,7 @@ public sealed class StopFilterAndRelationalGapsTests
     [Test]
     public async Task Relational_Context_Is_Reinserted_When_Update_Affects_No_Rows()
     {
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-reinsert-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-reinsert-{Guid.NewGuid():N}.db");
         try
         {
             await using BatchHarness harness = BatchHarness.Relational<SqliteRelationalRegistrar>($"Data Source={database}", "batch");
@@ -115,7 +115,7 @@ public sealed class StopFilterAndRelationalGapsTests
     [Test]
     public async Task Connection_Factories_Open_Synchronously_And_Asynchronously()
     {
-        string database = Path.Combine(Path.GetTempPath(), $"bifrost-factory-{Guid.NewGuid():N}.db");
+        string database = Path.Combine(Path.GetTempPath(), $"bilrost-factory-{Guid.NewGuid():N}.db");
         try
         {
             string connectionString = $"Data Source={database}";

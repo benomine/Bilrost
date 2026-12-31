@@ -1,6 +1,6 @@
-namespace Bifrost.Excel;
+namespace Bilrost.Excel;
 
-using Bifrost;
+using Bilrost;
 
 using MiniExcelLibs;
 

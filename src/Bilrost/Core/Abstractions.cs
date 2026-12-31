@@ -1,4 +1,4 @@
-namespace Bifrost;
+namespace Bilrost;
 
 /// <summary>A step: the unit of chunk-oriented processing. Implementations mutate the given
 /// <see cref="StepExecution"/> (status, counters, exit status) and return it.</summary>

@@ -1,4 +1,4 @@
-namespace Bifrost;
+namespace Bilrost;
 
 /// <summary>A unique (job name, identifying parameters) pair. The job key is the parameter signature.</summary>
 public sealed record JobInstance(long Id, string JobName, string JobKey)

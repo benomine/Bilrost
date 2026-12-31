@@ -1,4 +1,4 @@
-namespace Bifrost.Engine;
+namespace Bilrost.Engine;
 
 /// <summary>Decides the next flow state from the last step execution.</summary>
 public interface IDecider

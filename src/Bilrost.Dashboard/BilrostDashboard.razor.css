@@ -93,7 +93,7 @@
     color-scheme: dark;
 }
 
-.bifrost-dashboard {
+.bilrost-dashboard {
     display: grid;
     gap: 2rem;
     margin: 0 auto;
@@ -231,7 +231,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 }
 
-.bifrost-dashboard ::deep .dashboard-card {
+.bilrost-dashboard ::deep .dashboard-card {
     background: var(--dashboard-surface);
     border: 1px solid var(--dashboard-border);
     border-radius: 1rem;
@@ -287,8 +287,8 @@
     padding: 1.5rem;
 }
 
-.bifrost-dashboard ::deep fluent-donut-chart,
-.bifrost-dashboard ::deep fluent-line-chart {
+.bilrost-dashboard ::deep fluent-donut-chart,
+.bilrost-dashboard ::deep fluent-line-chart {
     --colorNeutralForeground1: var(--dashboard-text);
     --neutral-foreground-rest: var(--dashboard-text);
     color: var(--dashboard-text);
@@ -464,7 +464,7 @@
     --neutral-foreground-disabled: #d8dee9;
 }
 
-.bifrost-dashboard ::deep table {
+.bilrost-dashboard ::deep table {
     border-collapse: separate;
     border-spacing: 0;
     font-size: 0.925rem;
@@ -472,7 +472,7 @@
     width: 100%;
 }
 
-.bifrost-dashboard ::deep caption {
+.bilrost-dashboard ::deep caption {
     color: var(--dashboard-muted);
     font-size: 0.825rem;
     font-weight: 600;
@@ -480,7 +480,7 @@
     text-align: left;
 }
 
-.bifrost-dashboard ::deep th {
+.bilrost-dashboard ::deep th {
     background: var(--dashboard-layer-2);
     color: var(--dashboard-muted);
     font-size: 0.75rem;
@@ -489,39 +489,39 @@
     text-transform: uppercase;
 }
 
-.bifrost-dashboard ::deep th,
-.bifrost-dashboard ::deep td {
+.bilrost-dashboard ::deep th,
+.bilrost-dashboard ::deep td {
     border-bottom: 1px solid var(--dashboard-border);
     color: var(--dashboard-text);
     text-align: left;
     white-space: nowrap;
 }
 
-.bifrost-dashboard ::deep .fluent-data-grid th[cell-type="columnheader"] {
+.bilrost-dashboard ::deep .fluent-data-grid th[cell-type="columnheader"] {
     padding: 1rem 1.15rem;
     text-align: left;
 }
 
-.bifrost-dashboard ::deep .fluent-data-grid td:not([col-select="true"]) {
+.bilrost-dashboard ::deep .fluent-data-grid td:not([col-select="true"]) {
     height: 3.5rem;
     padding: 0.65rem 1.15rem;
 }
 
-.bifrost-dashboard ::deep tbody tr:last-child td {
+.bilrost-dashboard ::deep tbody tr:last-child td {
     border-bottom: 0;
 }
 
-.bifrost-dashboard ::deep tbody tr:hover {
+.bilrost-dashboard ::deep tbody tr:hover {
     background: var(--dashboard-layer-2);
 }
 
-.bifrost-dashboard ::deep td:nth-child(1),
-.bifrost-dashboard ::deep td:nth-child(2),
-.bifrost-dashboard ::deep td:nth-child(6) {
+.bilrost-dashboard ::deep td:nth-child(1),
+.bilrost-dashboard ::deep td:nth-child(2),
+.bilrost-dashboard ::deep td:nth-child(6) {
     font-variant-numeric: tabular-nums;
 }
 
-.bifrost-dashboard ::deep .status-badge {
+.bilrost-dashboard ::deep .status-badge {
     border: 1px solid transparent;
     border-radius: 999px;
     display: inline-flex;
@@ -533,25 +533,25 @@
     padding: 0.3rem 0.7rem;
 }
 
-.bifrost-dashboard ::deep .status-badge.completed {
+.bilrost-dashboard ::deep .status-badge.completed {
     background: var(--dashboard-completed-background);
     border-color: var(--dashboard-completed-border);
     color: var(--dashboard-completed);
 }
 
-.bifrost-dashboard ::deep .status-badge.failed {
+.bilrost-dashboard ::deep .status-badge.failed {
     background: var(--dashboard-failed-background);
     border-color: var(--dashboard-failed-border);
     color: var(--dashboard-failed);
 }
 
-.bifrost-dashboard ::deep .status-badge.running {
+.bilrost-dashboard ::deep .status-badge.running {
     background: var(--dashboard-running-background);
     border-color: var(--dashboard-running-border);
     color: var(--dashboard-running);
 }
 
-.bifrost-dashboard ::deep .status-badge.other {
+.bilrost-dashboard ::deep .status-badge.other {
     background: var(--dashboard-other-background);
     border-color: var(--dashboard-other-border);
     color: var(--dashboard-other);
@@ -572,7 +572,7 @@
 }
 
 @media (max-width: 40rem) {
-    .bifrost-dashboard {
+    .bilrost-dashboard {
         gap: 1.4rem;
         padding: 1rem;
         padding-bottom: 2.5rem;

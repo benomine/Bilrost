@@ -4,14 +4,14 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <RootNamespace>Bifrost.FixedWidth.Tests</RootNamespace>
+    <RootNamespace>Bilrost.FixedWidth.Tests</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
     <TestingPlatformReportFormat>junit</TestingPlatformReportFormat>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Bifrost.FixedWidth\Bifrost.FixedWidth.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.FixedWidth\Bilrost.FixedWidth.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Platform.MSBuild" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

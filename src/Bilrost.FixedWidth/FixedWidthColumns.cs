@@ -1,4 +1,4 @@
-namespace Bifrost.FixedWidth;
+namespace Bilrost.FixedWidth;
 
 /// <summary>
 /// One fixed-width column: a zero-based <see cref="Start"/> offset and a <see cref="Length"/>.

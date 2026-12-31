@@ -1,6 +1,6 @@
-using Bifrost.Engine;
+using Bilrost.Engine;
 
-namespace Bifrost.Sample.AspNetCore;
+namespace Bilrost.Sample.AspNetCore;
 
 public sealed class DashboardDemoJob : IJob
 {

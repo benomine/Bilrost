@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 
-using Bifrost.Aspire;
-using Bifrost.Data;
-using Bifrost.Extensions.DependencyInjection;
-using Bifrost.Telemetry;
-using Bifrost.Tests.Shared;
+using Bilrost.Aspire;
+using Bilrost.Data;
+using Bilrost.Extensions.DependencyInjection;
+using Bilrost.Telemetry;
+using Bilrost.Tests.Shared;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,7 +17,7 @@ using Npgsql;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
-namespace Bifrost.Aspire.Tests;
+namespace Bilrost.Aspire.Tests;
 
 /// <summary>
 /// Tests for the service-side Aspire integration: single-call registration per provider
@@ -28,173 +28,173 @@ namespace Bifrost.Aspire.Tests;
 [NotInParallel]
 public class AspireTests
 {
-    const string PostgresConnectionString = "Host=localhost;Database=bifrost;Username=postgres;Password=bifrost";
-    const string SqlServerConnectionString = "Server=localhost;Database=bifrost;User Id=sa;Password=bifrost;TrustServerCertificate=true";
-    const string MySqlConnectionString = "Server=localhost;Database=bifrost;User Id=root;Password=bifrost";
+    const string PostgresConnectionString = "Host=localhost;Database=bilrost;Username=postgres;Password=bilrost";
+    const string SqlServerConnectionString = "Server=localhost;Database=bilrost;User Id=sa;Password=bilrost;TrustServerCertificate=true";
+    const string MySqlConnectionString = "Server=localhost;Database=bilrost;User Id=root;Password=bilrost";
 
     [Test]
-    public async Task AddBifrostInMemory_Wires_Launcher_Telemetry_And_Jobs()
+    public async Task AddBilrostInMemory_Wires_Launcher_Telemetry_And_Jobs()
     {
         var builder = new HostApplicationBuilder();
 
-        builder.AddBifrostInMemory(x => x.AddJobWorker<CountJob>(runOnStartup: false));
+        builder.AddBilrostInMemory(x => x.AddJobWorker<CountJob>(runOnStartup: false));
 
         using var host = builder.Build();
         var provider = host.Services;
 
         await Assert.That(provider.GetRequiredService<IJobLauncher>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRegistry>().Get("count-job")).IsNotNull();
-        await Assert.That(provider.GetRequiredService<BifrostTelemetryListener>()).IsNotNull();
+        await Assert.That(provider.GetRequiredService<BilrostTelemetryListener>()).IsNotNull();
         // In-memory: no schema or health check.
-        await Assert.That(provider.GetService<BifrostSchemaInitializer>()).IsNull();
+        await Assert.That(provider.GetService<BilrostSchemaInitializer>()).IsNull();
         await Assert.That(provider.GetService<HealthCheckService>()).IsNull();
     }
 
     [Test]
-    public async Task AddBifrostPostgres_Wires_Aspire_DataSource_Schema_And_HealthCheck()
+    public async Task AddBilrostPostgres_Wires_Aspire_DataSource_Schema_And_HealthCheck()
     {
         var builder = new HostApplicationBuilder();
-        AddConnectionString(builder, "bifrost", PostgresConnectionString);
+        AddConnectionString(builder, "bilrost", PostgresConnectionString);
 
-        builder.AddBifrostPostgres("bifrost", configure: x => x.AddJobWorker<CountJob>(runOnStartup: false));
+        builder.AddBilrostPostgres("bilrost", configure: x => x.AddJobWorker<CountJob>(runOnStartup: false));
 
         using var host = builder.Build();
         var provider = host.Services;
 
         // Aspire component: the Npgsql data source is registered by connection name.
-        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bifrost");
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bilrost");
         await Assert.That(provider.GetServices<NpgsqlDataSource>().Count()).IsGreaterThan(0);
-        await Assert.That(provider.GetRequiredService<BifrostSchemaInitializer>()).IsNotNull();
+        await Assert.That(provider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRepository>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRegistry>().Get("count-job")).IsNotNull();
         await Assert.That(provider.GetRequiredService<HealthCheckService>()).IsNotNull();
-        await Assert.That(provider.GetRequiredService<BifrostTelemetryListener>()).IsNotNull();
+        await Assert.That(provider.GetRequiredService<BilrostTelemetryListener>()).IsNotNull();
     }
 
     [Test]
-    public async Task AddBifrostSqlServer_Wires_Schema_And_HealthCheck()
+    public async Task AddBilrostSqlServer_Wires_Schema_And_HealthCheck()
     {
         var builder = new HostApplicationBuilder();
-        AddConnectionString(builder, "bifrost", SqlServerConnectionString);
+        AddConnectionString(builder, "bilrost", SqlServerConnectionString);
 
-        builder.AddBifrostSqlServer("bifrost", configure: x => x.AddJobWorker<CountJob>(runOnStartup: false));
+        builder.AddBilrostSqlServer("bilrost", configure: x => x.AddJobWorker<CountJob>(runOnStartup: false));
 
         using var host = builder.Build();
         var provider = host.Services;
 
-        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bifrost");
-        await Assert.That(provider.GetRequiredService<BifrostSchemaInitializer>()).IsNotNull();
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bilrost");
+        await Assert.That(provider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRepository>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<HealthCheckService>()).IsNotNull();
     }
 
     [Test]
-    public async Task AddBifrostMySql_Wires_Schema_And_Job()
+    public async Task AddBilrostMySql_Wires_Schema_And_Job()
     {
         var builder = new HostApplicationBuilder();
-        AddConnectionString(builder, "bifrost", MySqlConnectionString);
+        AddConnectionString(builder, "bilrost", MySqlConnectionString);
 
-        builder.AddBifrostMySql("bifrost", configure: x => x.AddJobWorker<CountJob>(runOnStartup: false));
+        builder.AddBilrostMySql("bilrost", configure: x => x.AddJobWorker<CountJob>(runOnStartup: false));
 
         using var host = builder.Build();
         var provider = host.Services;
 
-        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bifrost");
-        await Assert.That(provider.GetRequiredService<BifrostSchemaInitializer>()).IsNotNull();
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bilrost");
+        await Assert.That(provider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRepository>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRegistry>().Get("count-job")).IsNotNull();
     }
 
     [Test]
-    public async Task AddBifrostMariaDb_Uses_The_MySql_Dialect()
+    public async Task AddBilrostMariaDb_Uses_The_MySql_Dialect()
     {
         var builder = new HostApplicationBuilder();
-        AddConnectionString(builder, "bifrost", MySqlConnectionString);
+        AddConnectionString(builder, "bilrost", MySqlConnectionString);
 
-        builder.AddBifrostMariaDb("bifrost", "bifrost_batch", x => x.AddJobWorker<CountJob>(runOnStartup: false));
+        builder.AddBilrostMariaDb("bilrost", "bilrost_batch", x => x.AddJobWorker<CountJob>(runOnStartup: false));
 
         using var host = builder.Build();
         var provider = host.Services;
 
-        await Assert.That(provider.GetRequiredService<BifrostSchemaInitializer>()).IsNotNull();
+        await Assert.That(provider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobExplorer>()).IsNotNull();
     }
 
     [Test]
-    public async Task AddBifrostSqlite_Wires_Schema_And_Health_Check_Can_Be_Disabled()
+    public async Task AddBilrostSqlite_Wires_Schema_And_Health_Check_Can_Be_Disabled()
     {
         var builder = new HostApplicationBuilder();
-        var path = Path.Combine(Path.GetTempPath(), $"bifrost-aspire-{Guid.NewGuid():N}.db");
-        AddConnectionString(builder, "bifrost", $"Data Source={path}");
+        var path = Path.Combine(Path.GetTempPath(), $"bilrost-aspire-{Guid.NewGuid():N}.db");
+        AddConnectionString(builder, "bilrost", $"Data Source={path}");
 
-        builder.AddBifrostSqlite("bifrost", configure: x => x.AddJobWorker<CountJob>(runOnStartup: false), healthCheck: false);
+        builder.AddBilrostSqlite("bilrost", configure: x => x.AddJobWorker<CountJob>(runOnStartup: false), healthCheck: false);
 
         using var host = builder.Build();
         var provider = host.Services;
 
-        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bifrost");
-        await Assert.That(provider.GetRequiredService<BifrostSchemaInitializer>()).IsNotNull();
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bilrost");
+        await Assert.That(provider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRepository>()).IsNotNull();
         await Assert.That(provider.GetService<HealthCheckService>()).IsNull();
     }
 
     [Test]
-    public void AddBifrost_Rejects_A_Missing_Connection_String()
+    public void AddBilrost_Rejects_A_Missing_Connection_String()
     {
         var builder = new HostApplicationBuilder();
 
-        AssertThrows<InvalidOperationException>(() => builder.AddBifrostMySql("absent"));
-        AssertThrows<InvalidOperationException>(() => builder.AddBifrostSqlite("absent"));
-        AssertThrows<InvalidOperationException>(() => builder.AddBifrostMariaDb("absent"));
+        AssertThrows<InvalidOperationException>(() => builder.AddBilrostMySql("absent"));
+        AssertThrows<InvalidOperationException>(() => builder.AddBilrostSqlite("absent"));
+        AssertThrows<InvalidOperationException>(() => builder.AddBilrostMariaDb("absent"));
     }
 
     [Test]
     public async Task UsePostgresByConnection_Reads_The_Named_Connection_String()
     {
-        IConfiguration configuration = BuildConfiguration("bifrost", PostgresConnectionString);
+        IConfiguration configuration = BuildConfiguration("bilrost", PostgresConnectionString);
         IServiceCollection services = new ServiceCollection();
 
-        services.AddBifrost(configuration, b => b.UsePostgresByConnection("bifrost").AddJobWorker<CountJob>(runOnStartup: false));
+        services.AddBilrost(configuration, b => b.UsePostgresByConnection("bilrost").AddJobWorker<CountJob>(runOnStartup: false));
 
         using var provider = services.BuildServiceProvider();
 
-        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bifrost");
-        await Assert.That(provider.GetRequiredService<BifrostSchemaInitializer>()).IsNotNull();
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bilrost");
+        await Assert.That(provider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
         await Assert.That(provider.GetRequiredService<IJobRegistry>().Get("count-job")).IsNotNull();
     }
 
     [Test]
     public async Task UseSqliteByConnection_Reads_The_Named_Connection_String()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"bifrost-conn-{Guid.NewGuid():N}.db");
-        IConfiguration configuration = BuildConfiguration("bifrost", $"Data Source={path}");
+        var path = Path.Combine(Path.GetTempPath(), $"bilrost-conn-{Guid.NewGuid():N}.db");
+        IConfiguration configuration = BuildConfiguration("bilrost", $"Data Source={path}");
         IServiceCollection services = new ServiceCollection();
 
-        services.AddBifrost(configuration, b => b.UseSqliteByConnection("bifrost").AddJobWorker<CountJob>(runOnStartup: false));
+        services.AddBilrost(configuration, b => b.UseSqliteByConnection("bilrost").AddJobWorker<CountJob>(runOnStartup: false));
 
         using var provider = services.BuildServiceProvider();
 
-        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bifrost");
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("bilrost");
         await Assert.That(provider.GetRequiredService<IJobRepository>()).IsNotNull();
-        await Assert.That(provider.GetRequiredService<BifrostSchemaInitializer>()).IsNotNull();
+        await Assert.That(provider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
     }
 
     [Test]
     public async Task UseMySqlAndMariaDbByConnection_Are_The_Same_Dialect()
     {
-        IConfiguration configuration = BuildConfiguration("bifrost", MySqlConnectionString);
+        IConfiguration configuration = BuildConfiguration("bilrost", MySqlConnectionString);
 
         IServiceCollection first = new ServiceCollection();
-        first.AddBifrost(configuration, b => b.UseMySqlByConnection("bifrost", "bifrost_batch"));
+        first.AddBilrost(configuration, b => b.UseMySqlByConnection("bilrost", "bilrost_batch"));
 
         IServiceCollection second = new ServiceCollection();
-        second.AddBifrost(configuration, b => b.UseMariaDbByConnection("bifrost", "bifrost_batch"));
+        second.AddBilrost(configuration, b => b.UseMariaDbByConnection("bilrost", "bilrost_batch"));
 
         using var firstProvider = first.BuildServiceProvider();
         using var secondProvider = second.BuildServiceProvider();
 
-        await Assert.That(firstProvider.GetRequiredService<BifrostSchemaInitializer>()).IsNotNull();
-        await Assert.That(secondProvider.GetRequiredService<BifrostSchemaInitializer>()).IsNotNull();
+        await Assert.That(firstProvider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
+        await Assert.That(secondProvider.GetRequiredService<BilrostSchemaInitializer>()).IsNotNull();
     }
 
     [Test]
@@ -203,19 +203,19 @@ public class AspireTests
         IConfiguration configuration = BuildConfiguration("other", SqlServerConnectionString);
         IServiceCollection services = new ServiceCollection();
 
-        await Assert.That(() => services.AddBifrost(configuration, b => b.UseSqlServerByConnection("absent")))
+        await Assert.That(() => services.AddBilrost(configuration, b => b.UseSqlServerByConnection("absent")))
             .Throws<InvalidOperationException>();
     }
 
     [Test]
-    public async Task WithBifrostTelemetry_Exposes_Sources_And_Meters_To_OpenTelemetry()
+    public async Task WithBilrostTelemetry_Exposes_Sources_And_Meters_To_OpenTelemetry()
     {
         var spans = new List<Activity>();
         var metrics = new List<Metric>();
         IServiceCollection services = new ServiceCollection();
 
         services.AddOpenTelemetry()
-            .WithBifrostTelemetry()
+            .WithBilrostTelemetry()
             .WithTracing(tracer => tracer.AddInMemoryExporter(spans))
             .WithMetrics(meter => meter.AddInMemoryExporter(metrics));
 
@@ -223,8 +223,8 @@ public class AspireTests
         var tracerProvider = provider.GetRequiredService<TracerProvider>();
         var meterProvider = provider.GetRequiredService<MeterProvider>();
 
-        using var source = new ActivitySource(BifrostTelemetryOptions.ActivitySourceName, "1.0.0");
-        using (var activity = source.StartActivity("bifrost.job"))
+        using var source = new ActivitySource(BilrostTelemetryOptions.ActivitySourceName, "1.0.0");
+        using (var activity = source.StartActivity("bilrost.job"))
         {
             activity?.Stop();
         }
@@ -232,25 +232,25 @@ public class AspireTests
         tracerProvider.ForceFlush();
 
         await Assert.That(spans.Count).IsEqualTo(1);
-        await Assert.That(spans[0].OperationName).IsEqualTo("bifrost.job");
+        await Assert.That(spans[0].OperationName).IsEqualTo("bilrost.job");
 
-        using var meter = new Meter(BifrostTelemetryOptions.MeterName, "1.0.0");
-        Counter<long> counter = meter.CreateCounter<long>("bifrost.items.read");
+        using var meter = new Meter(BilrostTelemetryOptions.MeterName, "1.0.0");
+        Counter<long> counter = meter.CreateCounter<long>("bilrost.items.read");
         counter.Add(2);
         meterProvider.ForceFlush();
 
         await Assert.That(metrics.Count).IsEqualTo(1);
-        await Assert.That(metrics[0].Name).IsEqualTo("bifrost.items.read");
+        await Assert.That(metrics[0].Name).IsEqualTo("bilrost.items.read");
     }
 
     [Test]
     public async Task Aspire_Guards_Reject_Null_Arguments()
     {
-        await Assert.That(() => BifrostAspireExtensions.AddBifrostInMemory(null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => BifrostAspireExtensions.AddBifrostPostgres(null!, "bifrost")).Throws<ArgumentNullException>();
-        await Assert.That(() => BifrostAspireExtensions.AddBifrostMySql(null!, "bifrost")).Throws<ArgumentNullException>();
-        await Assert.That(() => BifrostAspireOpenTelemetryExtensions.WithBifrostTracing(null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => BifrostAspireOpenTelemetryExtensions.WithBifrostMetrics(null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => BilrostAspireExtensions.AddBilrostInMemory(null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => BilrostAspireExtensions.AddBilrostPostgres(null!, "bilrost")).Throws<ArgumentNullException>();
+        await Assert.That(() => BilrostAspireExtensions.AddBilrostMySql(null!, "bilrost")).Throws<ArgumentNullException>();
+        await Assert.That(() => BilrostAspireOpenTelemetryExtensions.WithBilrostTracing(null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => BilrostAspireOpenTelemetryExtensions.WithBilrostMetrics(null!)).Throws<ArgumentNullException>();
     }
 
     static void AddConnectionString(HostApplicationBuilder builder, string name, string connectionString)

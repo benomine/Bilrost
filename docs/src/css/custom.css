@@ -1,20 +1,20 @@
 :root {
-  --bifrost-nord-polar-night: #2e3440;
-  --bifrost-nord-polar-night-soft: #3b4252;
-  --bifrost-nord-snow-storm: #d8dee9;
-  --bifrost-nord-snow: #eceff4;
-  --bifrost-nord-frost: #8fbcbb;
-  --bifrost-nord-frost-rgb: 143 188 187;
-  --bifrost-nord-frost-bright: #88c0d0;
-  --bifrost-nord-frost-bright-rgb: 136 192 208;
-  --bifrost-nord-blue: #5e81ac;
-  --bifrost-nord-blue-rgb: 94 129 172;
-  --bifrost-nord-blue-light: #81a1c1;
-  --bifrost-nord-blue-light-rgb: 129 161 193;
-  --bifrost-nord-purple: #b48ead;
-  --bifrost-nord-purple-rgb: 180 142 173;
-  --bifrost-nord-yellow: #ebcb8b;
-  --bifrost-nord-yellow-rgb: 235 203 139;
+  --bilrost-nord-polar-night: #2e3440;
+  --bilrost-nord-polar-night-soft: #3b4252;
+  --bilrost-nord-snow-storm: #d8dee9;
+  --bilrost-nord-snow: #eceff4;
+  --bilrost-nord-frost: #8fbcbb;
+  --bilrost-nord-frost-rgb: 143 188 187;
+  --bilrost-nord-frost-bright: #88c0d0;
+  --bilrost-nord-frost-bright-rgb: 136 192 208;
+  --bilrost-nord-blue: #5e81ac;
+  --bilrost-nord-blue-rgb: 94 129 172;
+  --bilrost-nord-blue-light: #81a1c1;
+  --bilrost-nord-blue-light-rgb: 129 161 193;
+  --bilrost-nord-purple: #b48ead;
+  --bilrost-nord-purple-rgb: 180 142 173;
+  --bilrost-nord-yellow: #ebcb8b;
+  --bilrost-nord-yellow-rgb: 235 203 139;
   --ifm-color-primary: #4c566a;
   --ifm-color-primary-dark: #434c5e;
   --ifm-color-primary-darker: #3b4252;
@@ -22,101 +22,101 @@
   --ifm-color-primary-light: #5d687d;
   --ifm-color-primary-lighter: #6f7a8e;
   --ifm-color-primary-lightest: #8390a3;
-  --ifm-background-color: var(--bifrost-nord-snow);
+  --ifm-background-color: var(--bilrost-nord-snow);
   --ifm-background-surface-color: #e5e9f0;
-  --ifm-font-color-base: var(--bifrost-nord-polar-night);
-  --ifm-heading-color: var(--bifrost-nord-polar-night);
+  --ifm-font-color-base: var(--bilrost-nord-polar-night);
+  --ifm-heading-color: var(--bilrost-nord-polar-night);
   --ifm-card-background-color: #fff;
-  --ifm-navbar-background-color: var(--bifrost-nord-polar-night);
-  --ifm-navbar-link-color: var(--bifrost-nord-snow-storm);
-  --ifm-navbar-link-hover-color: var(--bifrost-nord-frost-bright);
-  --ifm-navbar-shadow: 0 1px 0 var(--bifrost-nord-polar-night-soft);
-  --ifm-footer-background-color: var(--bifrost-nord-polar-night-soft);
-  --bifrost-ink: var(--bifrost-nord-polar-night);
-  --bifrost-sidebar-rail: var(--bifrost-nord-snow-storm);
-  --bifrost-rune-marker: var(--bifrost-nord-blue);
+  --ifm-navbar-background-color: var(--bilrost-nord-polar-night);
+  --ifm-navbar-link-color: var(--bilrost-nord-snow-storm);
+  --ifm-navbar-link-hover-color: var(--bilrost-nord-frost-bright);
+  --ifm-navbar-shadow: 0 1px 0 var(--bilrost-nord-polar-night-soft);
+  --ifm-footer-background-color: var(--bilrost-nord-polar-night-soft);
+  --bilrost-ink: var(--bilrost-nord-polar-night);
+  --bilrost-sidebar-rail: var(--bilrost-nord-snow-storm);
+  --bilrost-rune-marker: var(--bilrost-nord-blue);
 }
 
 [data-theme="dark"] {
-  --ifm-color-primary: var(--bifrost-nord-frost-bright);
+  --ifm-color-primary: var(--bilrost-nord-frost-bright);
   --ifm-color-primary-dark: #79b4c3;
   --ifm-color-primary-darker: #6da9b8;
   --ifm-color-primary-darkest: #5c95a4;
   --ifm-color-primary-light: #9acbd8;
   --ifm-color-primary-lighter: #acd5df;
   --ifm-color-primary-lightest: #c4e1e8;
-  --ifm-background-color: var(--bifrost-nord-polar-night);
-  --ifm-background-surface-color: var(--bifrost-nord-polar-night-soft);
-  --ifm-font-color-base: var(--bifrost-nord-snow-storm);
-  --ifm-heading-color: var(--bifrost-nord-snow);
-  --ifm-card-background-color: var(--bifrost-nord-polar-night-soft);
-  --ifm-navbar-background-color: var(--bifrost-nord-polar-night);
-  --ifm-navbar-link-color: var(--bifrost-nord-snow-storm);
-  --ifm-navbar-link-hover-color: var(--bifrost-nord-frost-bright);
-  --ifm-navbar-shadow: 0 1px 0 var(--bifrost-nord-polar-night-soft);
-  --ifm-footer-background-color: var(--bifrost-nord-polar-night-soft);
-  --bifrost-ink: var(--bifrost-nord-snow);
-  --bifrost-sidebar-rail: #4c566a;
-  --bifrost-rune-marker: var(--bifrost-nord-frost-bright);
+  --ifm-background-color: var(--bilrost-nord-polar-night);
+  --ifm-background-surface-color: var(--bilrost-nord-polar-night-soft);
+  --ifm-font-color-base: var(--bilrost-nord-snow-storm);
+  --ifm-heading-color: var(--bilrost-nord-snow);
+  --ifm-card-background-color: var(--bilrost-nord-polar-night-soft);
+  --ifm-navbar-background-color: var(--bilrost-nord-polar-night);
+  --ifm-navbar-link-color: var(--bilrost-nord-snow-storm);
+  --ifm-navbar-link-hover-color: var(--bilrost-nord-frost-bright);
+  --ifm-navbar-shadow: 0 1px 0 var(--bilrost-nord-polar-night-soft);
+  --ifm-footer-background-color: var(--bilrost-nord-polar-night-soft);
+  --bilrost-ink: var(--bilrost-nord-snow);
+  --bilrost-sidebar-rail: #4c566a;
+  --bilrost-rune-marker: var(--bilrost-nord-frost-bright);
 }
 
 [data-theme="dark"] .button--primary {
-  color: var(--bifrost-nord-polar-night);
+  color: var(--bilrost-nord-polar-night);
 }
 
-.bifrostHero {
+.bilrostHero {
   isolation: isolate;
   overflow: hidden;
   position: relative;
   background: linear-gradient(
     125deg,
-    var(--bifrost-nord-polar-night) 0%,
-    var(--bifrost-nord-polar-night-soft) 62%,
+    var(--bilrost-nord-polar-night) 0%,
+    var(--bilrost-nord-polar-night-soft) 62%,
     #434c5e 100%
   );
-  color: var(--bifrost-nord-snow);
+  color: var(--bilrost-nord-snow);
   padding: 6rem 0;
   text-align: left;
 }
 
-.bifrostHero::before {
+.bilrostHero::before {
   background:
     radial-gradient(
       ellipse at 62% 34%,
-      rgb(var(--bifrost-nord-frost-rgb) / 46%),
+      rgb(var(--bilrost-nord-frost-rgb) / 46%),
       transparent 36%
     ),
     radial-gradient(
       ellipse at 79% 38%,
-      rgb(var(--bifrost-nord-frost-bright-rgb) / 38%),
+      rgb(var(--bilrost-nord-frost-bright-rgb) / 38%),
       transparent 38%
     ),
     radial-gradient(
       ellipse at 91% 31%,
-      rgb(var(--bifrost-nord-blue-light-rgb) / 28%),
+      rgb(var(--bilrost-nord-blue-light-rgb) / 28%),
       transparent 40%
     ),
     radial-gradient(
       ellipse at 78% 53%,
-      rgb(var(--bifrost-nord-blue-rgb) / 16%),
+      rgb(var(--bilrost-nord-blue-rgb) / 16%),
       transparent 43%
     ),
     radial-gradient(
       ellipse at 69% 63%,
-      rgb(var(--bifrost-nord-purple-rgb) / 18%),
+      rgb(var(--bilrost-nord-purple-rgb) / 18%),
       transparent 42%
     ),
     radial-gradient(
       ellipse at 86% 72%,
-      rgb(var(--bifrost-nord-yellow-rgb) / 14%),
+      rgb(var(--bilrost-nord-yellow-rgb) / 14%),
       transparent 38%
     ),
     linear-gradient(
       112deg,
       transparent 8%,
-      rgb(var(--bifrost-nord-frost-rgb) / 7%) 25%,
-      rgb(var(--bifrost-nord-frost-bright-rgb) / 24%) 43%,
-      rgb(var(--bifrost-nord-blue-light-rgb) / 12%) 58%,
+      rgb(var(--bilrost-nord-frost-rgb) / 7%) 25%,
+      rgb(var(--bilrost-nord-frost-bright-rgb) / 24%) 43%,
+      rgb(var(--bilrost-nord-blue-light-rgb) / 12%) 58%,
       transparent 76%
     );
   content: "";
@@ -128,39 +128,39 @@
   z-index: -1;
 }
 
-.bifrostHero .container {
+.bilrostHero .container {
   position: relative;
 }
 
-.bifrostHero .hero__subtitle {
+.bilrostHero .hero__subtitle {
   color: rgb(236 239 244 / 84%);
   max-width: 42rem;
 }
 
-.bifrostEyebrow {
-  color: var(--bifrost-nord-frost);
+.bilrostEyebrow {
+  color: var(--bilrost-nord-frost);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
 
-.bifrostHero .button--outline.button--primary {
-  border-color: var(--bifrost-nord-frost-bright);
-  color: var(--bifrost-nord-frost-bright);
+.bilrostHero .button--outline.button--primary {
+  border-color: var(--bilrost-nord-frost-bright);
+  color: var(--bilrost-nord-frost-bright);
 }
 
-.bifrostHero .button--outline.button--primary:hover {
-  background: rgb(var(--bifrost-nord-frost-bright-rgb) / 12%);
+.bilrostHero .button--outline.button--primary:hover {
+  background: rgb(var(--bilrost-nord-frost-bright-rgb) / 12%);
 }
 
-.bifrostHeroActions {
+.bilrostHeroActions {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
   margin-top: 2rem;
 }
 
-.bifrostFeatureCard {
+.bilrostFeatureCard {
   background: var(--ifm-card-background-color);
   border: 1px solid var(--ifm-color-emphasis-200);
   border-radius: 0.75rem;
@@ -168,12 +168,12 @@
   padding: 1.5rem;
 }
 
-.bifrostFeatureCard h2 {
-  color: var(--bifrost-ink);
+.bilrostFeatureCard h2 {
+  color: var(--bilrost-ink);
   font-size: 1.25rem;
 }
 
-.bifrostFeatureCard p {
+.bilrostFeatureCard p {
   min-height: 5rem;
 }
 
@@ -186,7 +186,7 @@
 }
 
 .navbar__title {
-  color: var(--bifrost-nord-snow);
+  color: var(--bilrost-nord-snow);
   font-size: 1.375rem;
   font-weight: 700;
 }
@@ -201,11 +201,11 @@
 
 .navbar__link:hover,
 .navbar__link--active {
-  color: var(--bifrost-nord-frost-bright);
+  color: var(--bilrost-nord-frost-bright);
 }
 
 .navbar__link--active::after {
-  background-color: var(--bifrost-nord-frost-bright);
+  background-color: var(--bilrost-nord-frost-bright);
   border-radius: 999px;
   bottom: calc(-1 * var(--ifm-navbar-item-padding-vertical));
   content: "";
@@ -215,11 +215,11 @@
   right: calc(-1 * var(--ifm-navbar-item-padding-horizontal));
 }
 
-.bifrostReadingProgress {
+.bilrostReadingProgress {
   background: linear-gradient(
     90deg,
-    var(--bifrost-nord-frost),
-    var(--bifrost-nord-frost-bright)
+    var(--bilrost-nord-frost),
+    var(--bilrost-nord-frost-bright)
   );
   height: 3px;
   left: 0;
@@ -234,7 +234,7 @@
 }
 
 .theme-doc-sidebar-container .menu__list .menu__list {
-  border-inline-start: 1px solid var(--bifrost-sidebar-rail);
+  border-inline-start: 1px solid var(--bilrost-sidebar-rail);
   margin-inline-start: 0.5rem;
   padding-inline-start: var(--ifm-menu-link-padding-horizontal);
 }
@@ -252,7 +252,7 @@
   .menu__list
   > .menu__list-item
   > .menu__link--active:not(.menu__link--sublist)::before {
-  color: var(--bifrost-rune-marker);
+  color: var(--bilrost-rune-marker);
   content: "ᛒ";
   font-family: "Segoe UI Symbol", "Noto Sans Runic", "Noto Sans Symbols 2", sans-serif;
   font-size: 1.2rem;
@@ -271,16 +271,16 @@
     margin-right: 1.25rem;
   }
 
-  .bifrostHero {
+  .bilrostHero {
     padding: 4rem 0;
   }
 
-  .bifrostHero::before {
+  .bilrostHero::before {
     inset: -16% -34% -22% 10%;
     mask-image: linear-gradient(90deg, transparent 0%, #000 20%);
   }
 
-  .bifrostFeatureCard {
+  .bilrostFeatureCard {
     margin-bottom: 1rem;
   }
 }

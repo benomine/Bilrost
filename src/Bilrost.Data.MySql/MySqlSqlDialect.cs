@@ -1,4 +1,4 @@
-namespace Bifrost.Data.MySql;
+namespace Bilrost.Data.MySql;
 
 /// <summary>
 /// MySQL/MariaDB dialect: backtick-quoted identifiers, a prefix-based schema convention (MySQL has no
@@ -14,7 +14,7 @@ public sealed class MySqlSqlDialect : RelationalSqlDialect
     private readonly string _schemaName;
 
     /// <summary>Creates a dialect whose tables carry the <c>{schemaName}_</c> prefix, e.g.
-    /// <c>`bifrost_BATCH_JOB_INSTANCE`</c>, inside the database targeted by the connection string. The
+    /// <c>`bilrost_BATCH_JOB_INSTANCE`</c>, inside the database targeted by the connection string. The
     /// schema name is used verbatim, so its case is preserved.</summary>
     public MySqlSqlDialect(string schemaName)
     {
@@ -50,7 +50,7 @@ public sealed class MySqlSqlDialect : RelationalSqlDialect
 
     /// <summary>
     /// Atomically increments and returns one counter row with the MySQL sequence trick:
-    /// <c>UPDATE `bifrost_BATCH_SEQUENCE` SET `value` = LAST_INSERT_ID(`value` + 1) WHERE `name` = 'BATCH_JOB_SEQ'; SELECT LAST_INSERT_ID()</c>.
+    /// <c>UPDATE `bilrost_BATCH_SEQUENCE` SET `value` = LAST_INSERT_ID(`value` + 1) WHERE `name` = 'BATCH_JOB_SEQ'; SELECT LAST_INSERT_ID()</c>.
     /// The sequence name is inlined as a literal, so the statement runs with no parameters. The
     /// counter value is stored in the session's last-insert-id, so concurrent updates cannot read a
     /// neighbour's value.
@@ -75,7 +75,7 @@ public sealed class MySqlSqlDialect : RelationalSqlDialect
     protected override IEnumerable<string> CreateSequenceSql =>
     [
         CreateTableSql(Qualify(SequenceTable), $"{Col(SequenceName)} VARCHAR(64) NOT NULL PRIMARY KEY, {Col(SequenceValue)} BIGINT NOT NULL"),
-        $"INSERT IGNORE INTO {Qualify(SequenceTable)} ({Col(SequenceName)}, {Col(SequenceValue)}) VALUES ('{BifrostTables.JobSequence}', 0), ('{BifrostTables.StepSequence}', 0)",
+        $"INSERT IGNORE INTO {Qualify(SequenceTable)} ({Col(SequenceName)}, {Col(SequenceValue)}) VALUES ('{BilrostTables.JobSequence}', 0), ('{BilrostTables.StepSequence}', 0)",
     ];
 
     /// <summary>Idempotent drop of the counter table; the batch tables are dropped by the statement list before it.</summary>
@@ -92,7 +92,7 @@ public sealed class MySqlSqlDialect : RelationalSqlDialect
 
     /// <summary>
     /// Schema prefix convention: MySQL has no schema objects inside a database, so the schema name is
-    /// glued to the table name with an underscore, e.g. <c>`bifrost_BATCH_JOB_INSTANCE`</c>, and the whole
+    /// glued to the table name with an underscore, e.g. <c>`bilrost_BATCH_JOB_INSTANCE`</c>, and the whole
     /// identifier is quoted with backticks.
     /// </summary>
     public override string Qualify(string table) => $"`{_schemaName}_{table}`";
@@ -118,9 +118,9 @@ public sealed class MySqlSqlDialect : RelationalSqlDialect
     /// id-generating batch tables; the context and parameter tables keep their supplied ids.</summary>
     private static string WithAutoIncrement(string qualifiedTable, string body)
     {
-        if (!qualifiedTable.Contains(BifrostTables.JobInstance, StringComparison.Ordinal)
-            && !qualifiedTable.Contains(BifrostTables.JobExecution, StringComparison.Ordinal)
-            && !qualifiedTable.Contains(BifrostTables.StepExecution, StringComparison.Ordinal))
+        if (!qualifiedTable.Contains(BilrostTables.JobInstance, StringComparison.Ordinal)
+            && !qualifiedTable.Contains(BilrostTables.JobExecution, StringComparison.Ordinal)
+            && !qualifiedTable.Contains(BilrostTables.StepExecution, StringComparison.Ordinal))
         {
             return body;
         }

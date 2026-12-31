@@ -1,19 +1,19 @@
-using Bifrost.Data;
+using Bilrost.Data;
 
 using Microsoft.Extensions.Hosting;
 
-namespace Bifrost.Extensions.DependencyInjection;
+namespace Bilrost.Extensions.DependencyInjection;
 
 /// <summary>
 /// Hosted service that creates the batch schema before the first job runs, using the
 /// idempotent DDL of the registered dialect. Registered only for a relational provider
-/// when <see cref="BifrostBuilder.EnsureSchemaOnStartup"/> is enabled.
+/// when <see cref="BilrostBuilder.EnsureSchemaOnStartup"/> is enabled.
 /// </summary>
-public sealed class BifrostSchemaInitializationService : IHostedService
+public sealed class BilrostSchemaInitializationService : IHostedService
 {
-    private readonly BifrostSchemaInitializer _initializer;
+    private readonly BilrostSchemaInitializer _initializer;
 
-    public BifrostSchemaInitializationService(BifrostSchemaInitializer initializer)
+    public BilrostSchemaInitializationService(BilrostSchemaInitializer initializer)
     {
         ArgumentNullException.ThrowIfNull(initializer);
         _initializer = initializer;

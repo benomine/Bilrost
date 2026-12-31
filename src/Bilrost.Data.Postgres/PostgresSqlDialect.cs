@@ -1,4 +1,4 @@
-namespace Bifrost.Data.Postgres;
+namespace Bilrost.Data.Postgres;
 
 /// <summary>
 /// PostgreSQL dialect: double-quoted identifiers, schema qualification, sequences for ids,
@@ -10,7 +10,7 @@ public sealed class PostgresSqlDialect : RelationalSqlDialect
 {
     private readonly string _schemaName;
 
-    /// <summary>Creates a dialect that owns the given schema (default <c>bifrost</c>). The schema name is
+    /// <summary>Creates a dialect that owns the given schema (default <c>bilrost</c>). The schema name is
     /// used verbatim, so its case is preserved in every quoted identifier.</summary>
     public PostgresSqlDialect(string schemaName)
     {
@@ -48,7 +48,7 @@ public sealed class PostgresSqlDialect : RelationalSqlDialect
 
     /// <summary>
     /// Selects the next value of a schema-qualified sequence, preserving the case of both names:
-    /// <c>SELECT nextval('bifrost."BATCH_JOB_SEQ"')</c>. The single-quoted argument is the sequence's
+    /// <c>SELECT nextval('bilrost."BATCH_JOB_SEQ"')</c>. The single-quoted argument is the sequence's
     /// fully qualified name with each part double-quoted.
     /// </summary>
     public override string NextIdSql(string sequenceName)
@@ -63,15 +63,15 @@ public sealed class PostgresSqlDialect : RelationalSqlDialect
     /// <summary>Idempotent CREATE SEQUENCE for the three batch sequences, qualified by the schema.</summary>
     protected override IEnumerable<string> CreateSequenceSql =>
     [
-        $"CREATE SEQUENCE IF NOT EXISTS {Qualify(BifrostTables.JobSequence)}",
-        $"CREATE SEQUENCE IF NOT EXISTS {Qualify(BifrostTables.StepSequence)}",
+        $"CREATE SEQUENCE IF NOT EXISTS {Qualify(BilrostTables.JobSequence)}",
+        $"CREATE SEQUENCE IF NOT EXISTS {Qualify(BilrostTables.StepSequence)}",
     ];
 
     /// <summary>Idempotent DROP SEQUENCE for the three batch sequences, qualified by the schema.</summary>
     protected override IEnumerable<string> DropSequenceSql =>
     [
-        $"DROP SEQUENCE IF EXISTS {Qualify(BifrostTables.JobSequence)}",
-        $"DROP SEQUENCE IF EXISTS {Qualify(BifrostTables.StepSequence)}",
+        $"DROP SEQUENCE IF EXISTS {Qualify(BilrostTables.JobSequence)}",
+        $"DROP SEQUENCE IF EXISTS {Qualify(BilrostTables.StepSequence)}",
     ];
 
     /// <summary>Logical upper bound for the context payload; <c>JSONB</c> is not size-limited, so this is a

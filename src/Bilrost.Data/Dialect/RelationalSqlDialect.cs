@@ -1,4 +1,4 @@
-namespace Bifrost.Data;
+namespace Bilrost.Data;
 
 /// <summary>
 /// Shared SQL source for all relational providers. A concrete provider implements only a handful
@@ -73,7 +73,7 @@ public abstract class RelationalSqlDialect : ISqlDialect
     public abstract string NextIdSql(string sequenceName);
 
     /// <summary>Interface view of <see cref="NextIdSql(string)"/> for the job sequence.</summary>
-    string ISqlDialect.NextIdSql => NextIdSql(BifrostTables.JobSequence);
+    string ISqlDialect.NextIdSql => NextIdSql(BilrostTables.JobSequence);
 
     /// <summary>Schema-qualified, quoted table name. Override for engines with a different separator.</summary>
     public virtual string Qualify(string table) => $"{QuoteIdentifier(SchemaName)}.{QuoteIdentifier(table)}";
@@ -117,124 +117,124 @@ public abstract class RelationalSqlDialect : ISqlDialect
 
     /// <inheritdoc/>
     public string InsertJobInstanceSql => _insertJobInstanceSql ??=
-        $"INSERT INTO {Qualify(BifrostTables.JobInstance)} ({Col(BifrostTables.JobInstanceId)}, {Col(BifrostTables.Version)}, {Col(BifrostTables.JobName)}, {Col(BifrostTables.JobKey)}) VALUES (@p0, 1, @p1, @p2)";
+        $"INSERT INTO {Qualify(BilrostTables.JobInstance)} ({Col(BilrostTables.JobInstanceId)}, {Col(BilrostTables.Version)}, {Col(BilrostTables.JobName)}, {Col(BilrostTables.JobKey)}) VALUES (@p0, 1, @p1, @p2)";
 
     /// <summary>Insert without the id column, returning the generated id (autoincrement engines).</summary>
     public string InsertJobInstanceReturningSql => _insertJobInstanceReturningSql ??=
-        $"INSERT INTO {Qualify(BifrostTables.JobInstance)} ({Col(BifrostTables.Version)}, {Col(BifrostTables.JobName)}, {Col(BifrostTables.JobKey)}) VALUES (1, @p0, @p1)" + ReturningIdSql(BifrostTables.JobInstanceId);
+        $"INSERT INTO {Qualify(BilrostTables.JobInstance)} ({Col(BilrostTables.Version)}, {Col(BilrostTables.JobName)}, {Col(BilrostTables.JobKey)}) VALUES (1, @p0, @p1)" + ReturningIdSql(BilrostTables.JobInstanceId);
 
     /// <inheritdoc/>
     public string SelectJobInstanceSql => _selectJobInstanceSql ??=
-        $"SELECT {Col(BifrostTables.JobInstanceId)}, {Col(BifrostTables.JobName)}, {Col(BifrostTables.JobKey)} FROM {Qualify(BifrostTables.JobInstance)} WHERE {Col(BifrostTables.JobName)} = @p0 AND {Col(BifrostTables.JobKey)} = @p1";
+        $"SELECT {Col(BilrostTables.JobInstanceId)}, {Col(BilrostTables.JobName)}, {Col(BilrostTables.JobKey)} FROM {Qualify(BilrostTables.JobInstance)} WHERE {Col(BilrostTables.JobName)} = @p0 AND {Col(BilrostTables.JobKey)} = @p1";
 
     /// <summary>Job instance lookup by primary key, used when loading an execution by id.</summary>
     public string SelectJobInstanceByIdSql => _selectJobInstanceByIdSql ??=
-        $"SELECT {Col(BifrostTables.JobInstanceId)}, {Col(BifrostTables.JobName)}, {Col(BifrostTables.JobKey)} FROM {Qualify(BifrostTables.JobInstance)} WHERE {Col(BifrostTables.JobInstanceId)} = @p0";
+        $"SELECT {Col(BilrostTables.JobInstanceId)}, {Col(BilrostTables.JobName)}, {Col(BilrostTables.JobKey)} FROM {Qualify(BilrostTables.JobInstance)} WHERE {Col(BilrostTables.JobInstanceId)} = @p0";
 
     /// <inheritdoc/>
-    public string SelectJobExecutionSql => _selectJobExecutionSql ??= JobExecutionSelect + $" WHERE {Col(BifrostTables.JobExecutionId)} = @p0";
+    public string SelectJobExecutionSql => _selectJobExecutionSql ??= JobExecutionSelect + $" WHERE {Col(BilrostTables.JobExecutionId)} = @p0";
 
     /// <inheritdoc/>
     public string InsertJobExecutionSql => _insertJobExecutionSql ??=
-        $"INSERT INTO {Qualify(BifrostTables.JobExecution)} ({Col(BifrostTables.JobExecutionId)}, {Col(BifrostTables.Version)}, {Col(BifrostTables.JobInstanceId)}, {Col(BifrostTables.CreateTime)}, {Col(BifrostTables.StartTime)}, {Col(BifrostTables.EndTime)}, {Col(BifrostTables.Status)}, {Col(BifrostTables.ExitCode)}, {Col(BifrostTables.ExitMessage)}, {Col(BifrostTables.JobConfigurationLocation)}) VALUES (@p0, 1, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)";
+        $"INSERT INTO {Qualify(BilrostTables.JobExecution)} ({Col(BilrostTables.JobExecutionId)}, {Col(BilrostTables.Version)}, {Col(BilrostTables.JobInstanceId)}, {Col(BilrostTables.CreateTime)}, {Col(BilrostTables.StartTime)}, {Col(BilrostTables.EndTime)}, {Col(BilrostTables.Status)}, {Col(BilrostTables.ExitCode)}, {Col(BilrostTables.ExitMessage)}, {Col(BilrostTables.JobConfigurationLocation)}) VALUES (@p0, 1, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)";
 
     /// <summary>Insert without the id column, returning the generated id (autoincrement engines).</summary>
     public string InsertJobExecutionReturningSql => _insertJobExecutionReturningSql ??=
-        $"INSERT INTO {Qualify(BifrostTables.JobExecution)} ({Col(BifrostTables.Version)}, {Col(BifrostTables.JobInstanceId)}, {Col(BifrostTables.CreateTime)}, {Col(BifrostTables.StartTime)}, {Col(BifrostTables.EndTime)}, {Col(BifrostTables.Status)}, {Col(BifrostTables.ExitCode)}, {Col(BifrostTables.ExitMessage)}, {Col(BifrostTables.JobConfigurationLocation)}) VALUES (1, @p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7)" + ReturningIdSql(BifrostTables.JobExecutionId);
+        $"INSERT INTO {Qualify(BilrostTables.JobExecution)} ({Col(BilrostTables.Version)}, {Col(BilrostTables.JobInstanceId)}, {Col(BilrostTables.CreateTime)}, {Col(BilrostTables.StartTime)}, {Col(BilrostTables.EndTime)}, {Col(BilrostTables.Status)}, {Col(BilrostTables.ExitCode)}, {Col(BilrostTables.ExitMessage)}, {Col(BilrostTables.JobConfigurationLocation)}) VALUES (1, @p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7)" + ReturningIdSql(BilrostTables.JobExecutionId);
 
     /// <inheritdoc/>
     public string UpdateJobExecutionSql => _updateJobExecutionSql ??=
-        $"UPDATE {Qualify(BifrostTables.JobExecution)} SET {Col(BifrostTables.Status)} = @p0, {Col(BifrostTables.StartTime)} = @p1, {Col(BifrostTables.EndTime)} = @p2, {Col(BifrostTables.ExitCode)} = @p3, {Col(BifrostTables.ExitMessage)} = @p4, {Col(BifrostTables.JobConfigurationLocation)} = @p5, {Col(BifrostTables.Version)} = {Col(BifrostTables.Version)} + 1 WHERE {Col(BifrostTables.JobExecutionId)} = @p6";
+        $"UPDATE {Qualify(BilrostTables.JobExecution)} SET {Col(BilrostTables.Status)} = @p0, {Col(BilrostTables.StartTime)} = @p1, {Col(BilrostTables.EndTime)} = @p2, {Col(BilrostTables.ExitCode)} = @p3, {Col(BilrostTables.ExitMessage)} = @p4, {Col(BilrostTables.JobConfigurationLocation)} = @p5, {Col(BilrostTables.Version)} = {Col(BilrostTables.Version)} + 1 WHERE {Col(BilrostTables.JobExecutionId)} = @p6";
 
     /// <inheritdoc/>
     public string InsertJobExecutionParamsSql => _insertJobExecutionParamsSql ??=
-        $"INSERT INTO {Qualify(BifrostTables.JobExecutionParams)} ({Col(BifrostTables.JobExecutionId)}, {Col(BifrostTables.KeyName)}, {Col(BifrostTables.TypeCode)}, {Col(BifrostTables.Value)}, {Col(BifrostTables.Identifying)}) VALUES (@p0, @p1, @p2, @p3, @p4)";
+        $"INSERT INTO {Qualify(BilrostTables.JobExecutionParams)} ({Col(BilrostTables.JobExecutionId)}, {Col(BilrostTables.KeyName)}, {Col(BilrostTables.TypeCode)}, {Col(BilrostTables.Value)}, {Col(BilrostTables.Identifying)}) VALUES (@p0, @p1, @p2, @p3, @p4)";
 
     /// <inheritdoc/>
     public string SelectJobExecutionParamsSql => _selectJobExecutionParamsSql ??=
-        $"SELECT {Col(BifrostTables.KeyName)}, {Col(BifrostTables.TypeCode)}, {Col(BifrostTables.Value)}, {Col(BifrostTables.Identifying)} FROM {Qualify(BifrostTables.JobExecutionParams)} WHERE {Col(BifrostTables.JobExecutionId)} = @p0";
+        $"SELECT {Col(BilrostTables.KeyName)}, {Col(BilrostTables.TypeCode)}, {Col(BilrostTables.Value)}, {Col(BilrostTables.Identifying)} FROM {Qualify(BilrostTables.JobExecutionParams)} WHERE {Col(BilrostTables.JobExecutionId)} = @p0";
 
     /// <inheritdoc/>
     public string InsertJobContextSql => _insertJobContextSql ??=
-        $"INSERT INTO {Qualify(BifrostTables.JobExecutionContext)} ({Col(BifrostTables.JobExecutionId)}, {Col(BifrostTables.ShortContext)}) VALUES (@p0, @p1)";
+        $"INSERT INTO {Qualify(BilrostTables.JobExecutionContext)} ({Col(BilrostTables.JobExecutionId)}, {Col(BilrostTables.ShortContext)}) VALUES (@p0, @p1)";
 
     /// <inheritdoc/>
     public string UpdateJobContextSql => _updateJobContextSql ??=
-        $"UPDATE {Qualify(BifrostTables.JobExecutionContext)} SET {Col(BifrostTables.ShortContext)} = @p0 WHERE {Col(BifrostTables.JobExecutionId)} = @p1";
+        $"UPDATE {Qualify(BilrostTables.JobExecutionContext)} SET {Col(BilrostTables.ShortContext)} = @p0 WHERE {Col(BilrostTables.JobExecutionId)} = @p1";
 
     /// <inheritdoc/>
     public string SelectJobContextSql => _selectJobContextSql ??=
-        $"SELECT {Col(BifrostTables.ShortContext)} FROM {Qualify(BifrostTables.JobExecutionContext)} WHERE {Col(BifrostTables.JobExecutionId)} = @p0";
+        $"SELECT {Col(BilrostTables.ShortContext)} FROM {Qualify(BilrostTables.JobExecutionContext)} WHERE {Col(BilrostTables.JobExecutionId)} = @p0";
 
     /// <inheritdoc/>
     public string InsertStepExecutionSql => _insertStepExecutionSql ??=
-        $"INSERT INTO {Qualify(BifrostTables.StepExecution)} ({Col(BifrostTables.StepExecutionId)}, {Col(BifrostTables.Version)}, {Col(BifrostTables.JobExecutionId)}, {Col(BifrostTables.StepName)}, {Col(BifrostTables.StartTime)}, {Col(BifrostTables.EndTime)}, {Col(BifrostTables.Status)}, {Col(BifrostTables.CommitCount)}, {Col(BifrostTables.ReadCount)}, {Col(BifrostTables.FilterCount)}, {Col(BifrostTables.WriteCount)}, {Col(BifrostTables.ExitCode)}, {Col(BifrostTables.ExitMessage)}, {Col(BifrostTables.ReadSkipCount)}, {Col(BifrostTables.WriteSkipCount)}, {Col(BifrostTables.ProcessSkipCount)}, {Col(BifrostTables.RollbackCount)}, {Col(BifrostTables.LastUpdated)}) VALUES (@p0, 1, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16)";
+        $"INSERT INTO {Qualify(BilrostTables.StepExecution)} ({Col(BilrostTables.StepExecutionId)}, {Col(BilrostTables.Version)}, {Col(BilrostTables.JobExecutionId)}, {Col(BilrostTables.StepName)}, {Col(BilrostTables.StartTime)}, {Col(BilrostTables.EndTime)}, {Col(BilrostTables.Status)}, {Col(BilrostTables.CommitCount)}, {Col(BilrostTables.ReadCount)}, {Col(BilrostTables.FilterCount)}, {Col(BilrostTables.WriteCount)}, {Col(BilrostTables.ExitCode)}, {Col(BilrostTables.ExitMessage)}, {Col(BilrostTables.ReadSkipCount)}, {Col(BilrostTables.WriteSkipCount)}, {Col(BilrostTables.ProcessSkipCount)}, {Col(BilrostTables.RollbackCount)}, {Col(BilrostTables.LastUpdated)}) VALUES (@p0, 1, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16)";
 
     /// <summary>Insert without the id column, returning the generated id (autoincrement engines).</summary>
     public string InsertStepExecutionReturningSql => _insertStepExecutionReturningSql ??=
-        $"INSERT INTO {Qualify(BifrostTables.StepExecution)} ({Col(BifrostTables.Version)}, {Col(BifrostTables.JobExecutionId)}, {Col(BifrostTables.StepName)}, {Col(BifrostTables.StartTime)}, {Col(BifrostTables.EndTime)}, {Col(BifrostTables.Status)}, {Col(BifrostTables.CommitCount)}, {Col(BifrostTables.ReadCount)}, {Col(BifrostTables.FilterCount)}, {Col(BifrostTables.WriteCount)}, {Col(BifrostTables.ExitCode)}, {Col(BifrostTables.ExitMessage)}, {Col(BifrostTables.ReadSkipCount)}, {Col(BifrostTables.WriteSkipCount)}, {Col(BifrostTables.ProcessSkipCount)}, {Col(BifrostTables.RollbackCount)}, {Col(BifrostTables.LastUpdated)}) VALUES (1, @p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15)" + ReturningIdSql(BifrostTables.StepExecutionId);
+        $"INSERT INTO {Qualify(BilrostTables.StepExecution)} ({Col(BilrostTables.Version)}, {Col(BilrostTables.JobExecutionId)}, {Col(BilrostTables.StepName)}, {Col(BilrostTables.StartTime)}, {Col(BilrostTables.EndTime)}, {Col(BilrostTables.Status)}, {Col(BilrostTables.CommitCount)}, {Col(BilrostTables.ReadCount)}, {Col(BilrostTables.FilterCount)}, {Col(BilrostTables.WriteCount)}, {Col(BilrostTables.ExitCode)}, {Col(BilrostTables.ExitMessage)}, {Col(BilrostTables.ReadSkipCount)}, {Col(BilrostTables.WriteSkipCount)}, {Col(BilrostTables.ProcessSkipCount)}, {Col(BilrostTables.RollbackCount)}, {Col(BilrostTables.LastUpdated)}) VALUES (1, @p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15)" + ReturningIdSql(BilrostTables.StepExecutionId);
 
     /// <inheritdoc/>
     public string UpdateStepExecutionSql => _updateStepExecutionSql ??=
-        $"UPDATE {Qualify(BifrostTables.StepExecution)} SET {Col(BifrostTables.Status)} = @p0, {Col(BifrostTables.EndTime)} = @p1, {Col(BifrostTables.CommitCount)} = @p2, {Col(BifrostTables.ReadCount)} = @p3, {Col(BifrostTables.FilterCount)} = @p4, {Col(BifrostTables.WriteCount)} = @p5, {Col(BifrostTables.ExitCode)} = @p6, {Col(BifrostTables.ExitMessage)} = @p7, {Col(BifrostTables.ReadSkipCount)} = @p8, {Col(BifrostTables.WriteSkipCount)} = @p9, {Col(BifrostTables.ProcessSkipCount)} = @p10, {Col(BifrostTables.RollbackCount)} = @p11, {Col(BifrostTables.LastUpdated)} = @p12, {Col(BifrostTables.Version)} = {Col(BifrostTables.Version)} + 1 WHERE {Col(BifrostTables.StepExecutionId)} = @p13";
+        $"UPDATE {Qualify(BilrostTables.StepExecution)} SET {Col(BilrostTables.Status)} = @p0, {Col(BilrostTables.EndTime)} = @p1, {Col(BilrostTables.CommitCount)} = @p2, {Col(BilrostTables.ReadCount)} = @p3, {Col(BilrostTables.FilterCount)} = @p4, {Col(BilrostTables.WriteCount)} = @p5, {Col(BilrostTables.ExitCode)} = @p6, {Col(BilrostTables.ExitMessage)} = @p7, {Col(BilrostTables.ReadSkipCount)} = @p8, {Col(BilrostTables.WriteSkipCount)} = @p9, {Col(BilrostTables.ProcessSkipCount)} = @p10, {Col(BilrostTables.RollbackCount)} = @p11, {Col(BilrostTables.LastUpdated)} = @p12, {Col(BilrostTables.Version)} = {Col(BilrostTables.Version)} + 1 WHERE {Col(BilrostTables.StepExecutionId)} = @p13";
 
     /// <inheritdoc/>
     public string SelectStepExecutionsSql => _selectStepExecutionsSql ??=
-        StepExecutionSelect + $" WHERE {Col(BifrostTables.JobExecutionId)} = @p0 ORDER BY {Col(BifrostTables.StepExecutionId)}";
+        StepExecutionSelect + $" WHERE {Col(BilrostTables.JobExecutionId)} = @p0 ORDER BY {Col(BilrostTables.StepExecutionId)}";
 
     /// <summary>Single step execution by primary key.</summary>
     public string SelectStepExecutionByIdSql => _selectStepExecutionByIdSql ??=
-        StepExecutionSelect + $" WHERE {Col(BifrostTables.StepExecutionId)} = @p0";
+        StepExecutionSelect + $" WHERE {Col(BilrostTables.StepExecutionId)} = @p0";
 
     /// <inheritdoc/>
     public string InsertStepContextSql => _insertStepContextSql ??=
-        $"INSERT INTO {Qualify(BifrostTables.StepExecutionContext)} ({Col(BifrostTables.StepExecutionId)}, {Col(BifrostTables.ShortContext)}) VALUES (@p0, @p1)";
+        $"INSERT INTO {Qualify(BilrostTables.StepExecutionContext)} ({Col(BilrostTables.StepExecutionId)}, {Col(BilrostTables.ShortContext)}) VALUES (@p0, @p1)";
 
     /// <inheritdoc/>
     public string UpdateStepContextSql => _updateStepContextSql ??=
-        $"UPDATE {Qualify(BifrostTables.StepExecutionContext)} SET {Col(BifrostTables.ShortContext)} = @p0 WHERE {Col(BifrostTables.StepExecutionId)} = @p1";
+        $"UPDATE {Qualify(BilrostTables.StepExecutionContext)} SET {Col(BilrostTables.ShortContext)} = @p0 WHERE {Col(BilrostTables.StepExecutionId)} = @p1";
 
     /// <inheritdoc/>
     public string SelectStepContextSql => _selectStepContextSql ??=
-        $"SELECT {Col(BifrostTables.ShortContext)} FROM {Qualify(BifrostTables.StepExecutionContext)} WHERE {Col(BifrostTables.StepExecutionId)} = @p0";
+        $"SELECT {Col(BilrostTables.ShortContext)} FROM {Qualify(BilrostTables.StepExecutionContext)} WHERE {Col(BilrostTables.StepExecutionId)} = @p0";
 
     /// <summary>Newest execution of an instance; drives restart and the job context lookup.</summary>
     public string SelectLatestJobExecutionForInstanceSql => _selectLatestJobExecutionForInstanceSql ??=
-        JobExecutionSelect + $" WHERE {Col(BifrostTables.JobInstanceId)} = @p0 ORDER BY {Col(BifrostTables.JobExecutionId)} DESC" + LimitOneClause;
+        JobExecutionSelect + $" WHERE {Col(BilrostTables.JobInstanceId)} = @p0 ORDER BY {Col(BilrostTables.JobExecutionId)} DESC" + LimitOneClause;
 
     /// <summary>Paginated job instance list for <c>IJobExplorer.GetJobInstances(jobName, offset, limit)</c>: @p0 name, @p1 limit, @p2 offset.</summary>
     public string SelectJobInstancesPageSql => _selectJobInstancesPageSql ??=
-        $"SELECT {Col(BifrostTables.JobInstanceId)}, {Col(BifrostTables.JobName)}, {Col(BifrostTables.JobKey)} FROM {Qualify(BifrostTables.JobInstance)} WHERE {Col(BifrostTables.JobName)} = @p0 ORDER BY {Col(BifrostTables.JobInstanceId)} DESC{PagingClause("@p1", "@p2")}";
+        $"SELECT {Col(BilrostTables.JobInstanceId)}, {Col(BilrostTables.JobName)}, {Col(BilrostTables.JobKey)} FROM {Qualify(BilrostTables.JobInstance)} WHERE {Col(BilrostTables.JobName)} = @p0 ORDER BY {Col(BilrostTables.JobInstanceId)} DESC{PagingClause("@p1", "@p2")}";
 
     /// <summary>Number of instances of a job.</summary>
     public string SelectJobInstanceCountSql => _selectJobInstanceCountSql ??=
-        $"SELECT COUNT(*) FROM {Qualify(BifrostTables.JobInstance)} WHERE {Col(BifrostTables.JobName)} = @p0";
+        $"SELECT COUNT(*) FROM {Qualify(BilrostTables.JobInstance)} WHERE {Col(BilrostTables.JobName)} = @p0";
 
     /// <summary>All executions of an instance, newest first.</summary>
     public string SelectJobExecutionsForInstanceSql => _selectJobExecutionsForInstanceSql ??=
-        JobExecutionSelect + $" WHERE {Col(BifrostTables.JobInstanceId)} = @p0 ORDER BY {Col(BifrostTables.JobExecutionId)} DESC";
+        JobExecutionSelect + $" WHERE {Col(BilrostTables.JobInstanceId)} = @p0 ORDER BY {Col(BilrostTables.JobExecutionId)} DESC";
 
     /// <summary>Last step execution of every job execution.</summary>
     public string SelectLastStepExecutionsSql => _selectLastStepExecutionsSql ??=
-        StepExecutionSelect + $" WHERE {Col(BifrostTables.StepExecutionId)} IN (SELECT MAX({Col(BifrostTables.StepExecutionId)}) FROM {Qualify(BifrostTables.StepExecution)} GROUP BY {Col(BifrostTables.JobExecutionId)}) ORDER BY {Col(BifrostTables.JobExecutionId)}";
+        StepExecutionSelect + $" WHERE {Col(BilrostTables.StepExecutionId)} IN (SELECT MAX({Col(BilrostTables.StepExecutionId)}) FROM {Qualify(BilrostTables.StepExecution)} GROUP BY {Col(BilrostTables.JobExecutionId)}) ORDER BY {Col(BilrostTables.JobExecutionId)}";
 
     /// <summary>Prior execution of the same step on the same job instance: @p0 job instance,
     /// @p1 step name, @p2 id upper bound. A re-run with the same parameters creates a new job
     /// execution, so the lookup must cross executions, exactly like the in-memory repository.</summary>
     public string SelectLastStepExecutionBeforeSql => _selectLastStepExecutionBeforeSql ??=
-        StepExecutionSelect + $" WHERE {Col(BifrostTables.StepName)} = @p1 AND {Col(BifrostTables.JobExecutionId)} IN (SELECT {Col(BifrostTables.JobExecutionId)} FROM {Qualify(BifrostTables.JobExecution)} WHERE {Col(BifrostTables.JobInstanceId)} = @p0) AND {Col(BifrostTables.StepExecutionId)} < @p2 ORDER BY {Col(BifrostTables.StepExecutionId)} DESC" + LimitOneClause;
+        StepExecutionSelect + $" WHERE {Col(BilrostTables.StepName)} = @p1 AND {Col(BilrostTables.JobExecutionId)} IN (SELECT {Col(BilrostTables.JobExecutionId)} FROM {Qualify(BilrostTables.JobExecution)} WHERE {Col(BilrostTables.JobInstanceId)} = @p0) AND {Col(BilrostTables.StepExecutionId)} < @p2 ORDER BY {Col(BilrostTables.StepExecutionId)} DESC" + LimitOneClause;
 
     /// <summary>True when the instance has an execution with the given status: @p0 instance, @p1 status.</summary>
     public string SelectJobCompleteSql => _selectJobCompleteSql ??=
-        $"SELECT COUNT(*) FROM {Qualify(BifrostTables.JobExecution)} WHERE {Col(BifrostTables.JobInstanceId)} = @p0 AND {Col(BifrostTables.Status)} = @p1";
+        $"SELECT COUNT(*) FROM {Qualify(BilrostTables.JobExecution)} WHERE {Col(BilrostTables.JobInstanceId)} = @p0 AND {Col(BilrostTables.Status)} = @p1";
 
     /// <summary>True when the instance has a running execution: @p0 instance, @p1 status.</summary>
     public string SelectJobRunningSql => _selectJobRunningSql ??=
-        $"SELECT COUNT(*) FROM {Qualify(BifrostTables.JobExecution)} WHERE {Col(BifrostTables.JobInstanceId)} = @p0 AND {Col(BifrostTables.Status)} = @p1";
+        $"SELECT COUNT(*) FROM {Qualify(BilrostTables.JobExecution)} WHERE {Col(BilrostTables.JobInstanceId)} = @p0 AND {Col(BilrostTables.Status)} = @p1";
 
     /// <summary>Status of one step execution.</summary>
     public string SelectStepCompleteSql => _selectStepCompleteSql ??=
-        $"SELECT {Col(BifrostTables.Status)} FROM {Qualify(BifrostTables.StepExecution)} WHERE {Col(BifrostTables.StepExecutionId)} = @p0";
+        $"SELECT {Col(BilrostTables.Status)} FROM {Qualify(BilrostTables.StepExecution)} WHERE {Col(BilrostTables.StepExecutionId)} = @p0";
 
     /// <summary>Idempotent DDL: schema, then tables in dependency order, then sequences.</summary>
     public IReadOnlyList<string> CreateSchemaSql => _createSchemaSql ??= BuildCreateSchemaSql();
@@ -245,10 +245,10 @@ public abstract class RelationalSqlDialect : ISqlDialect
     private string Col(string name) => QuoteIdentifier(name);
 
     private string JobExecutionSelect =>
-        $"SELECT {Col(BifrostTables.JobExecutionId)}, {Col(BifrostTables.Version)}, {Col(BifrostTables.JobInstanceId)}, {Col(BifrostTables.CreateTime)}, {Col(BifrostTables.StartTime)}, {Col(BifrostTables.EndTime)}, {Col(BifrostTables.Status)}, {Col(BifrostTables.ExitCode)}, {Col(BifrostTables.ExitMessage)}, {Col(BifrostTables.JobConfigurationLocation)} FROM {Qualify(BifrostTables.JobExecution)}";
+        $"SELECT {Col(BilrostTables.JobExecutionId)}, {Col(BilrostTables.Version)}, {Col(BilrostTables.JobInstanceId)}, {Col(BilrostTables.CreateTime)}, {Col(BilrostTables.StartTime)}, {Col(BilrostTables.EndTime)}, {Col(BilrostTables.Status)}, {Col(BilrostTables.ExitCode)}, {Col(BilrostTables.ExitMessage)}, {Col(BilrostTables.JobConfigurationLocation)} FROM {Qualify(BilrostTables.JobExecution)}";
 
     private string StepExecutionSelect =>
-        $"SELECT {Col(BifrostTables.StepExecutionId)}, {Col(BifrostTables.Version)}, {Col(BifrostTables.JobExecutionId)}, {Col(BifrostTables.StepName)}, {Col(BifrostTables.StartTime)}, {Col(BifrostTables.EndTime)}, {Col(BifrostTables.Status)}, {Col(BifrostTables.CommitCount)}, {Col(BifrostTables.ReadCount)}, {Col(BifrostTables.FilterCount)}, {Col(BifrostTables.WriteCount)}, {Col(BifrostTables.ExitCode)}, {Col(BifrostTables.ExitMessage)}, {Col(BifrostTables.ReadSkipCount)}, {Col(BifrostTables.WriteSkipCount)}, {Col(BifrostTables.ProcessSkipCount)}, {Col(BifrostTables.RollbackCount)}, {Col(BifrostTables.LastUpdated)} FROM {Qualify(BifrostTables.StepExecution)}";
+        $"SELECT {Col(BilrostTables.StepExecutionId)}, {Col(BilrostTables.Version)}, {Col(BilrostTables.JobExecutionId)}, {Col(BilrostTables.StepName)}, {Col(BilrostTables.StartTime)}, {Col(BilrostTables.EndTime)}, {Col(BilrostTables.Status)}, {Col(BilrostTables.CommitCount)}, {Col(BilrostTables.ReadCount)}, {Col(BilrostTables.FilterCount)}, {Col(BilrostTables.WriteCount)}, {Col(BilrostTables.ExitCode)}, {Col(BilrostTables.ExitMessage)}, {Col(BilrostTables.ReadSkipCount)}, {Col(BilrostTables.WriteSkipCount)}, {Col(BilrostTables.ProcessSkipCount)}, {Col(BilrostTables.RollbackCount)}, {Col(BilrostTables.LastUpdated)} FROM {Qualify(BilrostTables.StepExecution)}";
 
     private IReadOnlyList<string> BuildCreateSchemaSql()
     {
@@ -258,23 +258,23 @@ public abstract class RelationalSqlDialect : ISqlDialect
             statements.Add(CreateSchemaStatement);
         }
 
-        statements.Add(CreateTableSql(Qualify(BifrostTables.JobInstance),
-            $"{Col(BifrostTables.JobInstanceId)} {BigIntType} NOT NULL, {Col(BifrostTables.Version)} {BigIntType} NOT NULL, {Col(BifrostTables.JobName)} {VarcharType(100)} NOT NULL, {Col(BifrostTables.JobKey)} {VarcharType(256)} NOT NULL, PRIMARY KEY ({Col(BifrostTables.JobInstanceId)}), UNIQUE ({Col(BifrostTables.JobName)}, {Col(BifrostTables.JobKey)})"));
+        statements.Add(CreateTableSql(Qualify(BilrostTables.JobInstance),
+            $"{Col(BilrostTables.JobInstanceId)} {BigIntType} NOT NULL, {Col(BilrostTables.Version)} {BigIntType} NOT NULL, {Col(BilrostTables.JobName)} {VarcharType(100)} NOT NULL, {Col(BilrostTables.JobKey)} {VarcharType(256)} NOT NULL, PRIMARY KEY ({Col(BilrostTables.JobInstanceId)}), UNIQUE ({Col(BilrostTables.JobName)}, {Col(BilrostTables.JobKey)})"));
 
-        statements.Add(CreateTableSql(Qualify(BifrostTables.JobExecution),
-            $"{Col(BifrostTables.JobExecutionId)} {BigIntType} NOT NULL, {Col(BifrostTables.Version)} {BigIntType} NOT NULL, {Col(BifrostTables.JobInstanceId)} {BigIntType} NOT NULL, {Col(BifrostTables.CreateTime)} {TimestampType} NOT NULL, {Col(BifrostTables.StartTime)} {TimestampType}, {Col(BifrostTables.EndTime)} {TimestampType}, {Col(BifrostTables.Status)} {BigIntType} NOT NULL, {Col(BifrostTables.ExitCode)} {VarcharType(25)}, {Col(BifrostTables.ExitMessage)} {VarcharType(2500)}, {Col(BifrostTables.JobConfigurationLocation)} {VarcharType(2500)}, PRIMARY KEY ({Col(BifrostTables.JobExecutionId)}), FOREIGN KEY ({Col(BifrostTables.JobInstanceId)}) REFERENCES {Qualify(BifrostTables.JobInstance)} ({Col(BifrostTables.JobInstanceId)})"));
+        statements.Add(CreateTableSql(Qualify(BilrostTables.JobExecution),
+            $"{Col(BilrostTables.JobExecutionId)} {BigIntType} NOT NULL, {Col(BilrostTables.Version)} {BigIntType} NOT NULL, {Col(BilrostTables.JobInstanceId)} {BigIntType} NOT NULL, {Col(BilrostTables.CreateTime)} {TimestampType} NOT NULL, {Col(BilrostTables.StartTime)} {TimestampType}, {Col(BilrostTables.EndTime)} {TimestampType}, {Col(BilrostTables.Status)} {BigIntType} NOT NULL, {Col(BilrostTables.ExitCode)} {VarcharType(25)}, {Col(BilrostTables.ExitMessage)} {VarcharType(2500)}, {Col(BilrostTables.JobConfigurationLocation)} {VarcharType(2500)}, PRIMARY KEY ({Col(BilrostTables.JobExecutionId)}), FOREIGN KEY ({Col(BilrostTables.JobInstanceId)}) REFERENCES {Qualify(BilrostTables.JobInstance)} ({Col(BilrostTables.JobInstanceId)})"));
 
-        statements.Add(CreateTableSql(Qualify(BifrostTables.JobExecutionParams),
-            $"{Col(BifrostTables.JobExecutionId)} {BigIntType} NOT NULL, {Col(BifrostTables.KeyName)} {VarcharType(100)} NOT NULL, {Col(BifrostTables.TypeCode)} {VarcharType(6)} NOT NULL, {Col(BifrostTables.Value)} {VarcharType(250)}, {Col(BifrostTables.Identifying)} {CharType} NOT NULL, FOREIGN KEY ({Col(BifrostTables.JobExecutionId)}) REFERENCES {Qualify(BifrostTables.JobExecution)} ({Col(BifrostTables.JobExecutionId)})"));
+        statements.Add(CreateTableSql(Qualify(BilrostTables.JobExecutionParams),
+            $"{Col(BilrostTables.JobExecutionId)} {BigIntType} NOT NULL, {Col(BilrostTables.KeyName)} {VarcharType(100)} NOT NULL, {Col(BilrostTables.TypeCode)} {VarcharType(6)} NOT NULL, {Col(BilrostTables.Value)} {VarcharType(250)}, {Col(BilrostTables.Identifying)} {CharType} NOT NULL, FOREIGN KEY ({Col(BilrostTables.JobExecutionId)}) REFERENCES {Qualify(BilrostTables.JobExecution)} ({Col(BilrostTables.JobExecutionId)})"));
 
-        statements.Add(CreateTableSql(Qualify(BifrostTables.JobExecutionContext),
-            $"{Col(BifrostTables.JobExecutionId)} {BigIntType} NOT NULL, {Col(BifrostTables.ShortContext)} {TextType}, PRIMARY KEY ({Col(BifrostTables.JobExecutionId)}), FOREIGN KEY ({Col(BifrostTables.JobExecutionId)}) REFERENCES {Qualify(BifrostTables.JobExecution)} ({Col(BifrostTables.JobExecutionId)})"));
+        statements.Add(CreateTableSql(Qualify(BilrostTables.JobExecutionContext),
+            $"{Col(BilrostTables.JobExecutionId)} {BigIntType} NOT NULL, {Col(BilrostTables.ShortContext)} {TextType}, PRIMARY KEY ({Col(BilrostTables.JobExecutionId)}), FOREIGN KEY ({Col(BilrostTables.JobExecutionId)}) REFERENCES {Qualify(BilrostTables.JobExecution)} ({Col(BilrostTables.JobExecutionId)})"));
 
-        statements.Add(CreateTableSql(Qualify(BifrostTables.StepExecution),
-            $"{Col(BifrostTables.StepExecutionId)} {BigIntType} NOT NULL, {Col(BifrostTables.Version)} {BigIntType} NOT NULL, {Col(BifrostTables.JobExecutionId)} {BigIntType} NOT NULL, {Col(BifrostTables.StepName)} {VarcharType(100)} NOT NULL, {Col(BifrostTables.StartTime)} {TimestampType}, {Col(BifrostTables.EndTime)} {TimestampType}, {Col(BifrostTables.Status)} {BigIntType} NOT NULL, {Col(BifrostTables.CommitCount)} {BigIntType} NOT NULL, {Col(BifrostTables.ReadCount)} {BigIntType} NOT NULL, {Col(BifrostTables.FilterCount)} {BigIntType} NOT NULL, {Col(BifrostTables.WriteCount)} {BigIntType} NOT NULL, {Col(BifrostTables.ExitCode)} {VarcharType(25)}, {Col(BifrostTables.ExitMessage)} {VarcharType(2500)}, {Col(BifrostTables.ReadSkipCount)} {BigIntType} NOT NULL, {Col(BifrostTables.WriteSkipCount)} {BigIntType} NOT NULL, {Col(BifrostTables.ProcessSkipCount)} {BigIntType} NOT NULL, {Col(BifrostTables.RollbackCount)} {BigIntType} NOT NULL, {Col(BifrostTables.LastUpdated)} {TimestampType}, PRIMARY KEY ({Col(BifrostTables.StepExecutionId)}), FOREIGN KEY ({Col(BifrostTables.JobExecutionId)}) REFERENCES {Qualify(BifrostTables.JobExecution)} ({Col(BifrostTables.JobExecutionId)})"));
+        statements.Add(CreateTableSql(Qualify(BilrostTables.StepExecution),
+            $"{Col(BilrostTables.StepExecutionId)} {BigIntType} NOT NULL, {Col(BilrostTables.Version)} {BigIntType} NOT NULL, {Col(BilrostTables.JobExecutionId)} {BigIntType} NOT NULL, {Col(BilrostTables.StepName)} {VarcharType(100)} NOT NULL, {Col(BilrostTables.StartTime)} {TimestampType}, {Col(BilrostTables.EndTime)} {TimestampType}, {Col(BilrostTables.Status)} {BigIntType} NOT NULL, {Col(BilrostTables.CommitCount)} {BigIntType} NOT NULL, {Col(BilrostTables.ReadCount)} {BigIntType} NOT NULL, {Col(BilrostTables.FilterCount)} {BigIntType} NOT NULL, {Col(BilrostTables.WriteCount)} {BigIntType} NOT NULL, {Col(BilrostTables.ExitCode)} {VarcharType(25)}, {Col(BilrostTables.ExitMessage)} {VarcharType(2500)}, {Col(BilrostTables.ReadSkipCount)} {BigIntType} NOT NULL, {Col(BilrostTables.WriteSkipCount)} {BigIntType} NOT NULL, {Col(BilrostTables.ProcessSkipCount)} {BigIntType} NOT NULL, {Col(BilrostTables.RollbackCount)} {BigIntType} NOT NULL, {Col(BilrostTables.LastUpdated)} {TimestampType}, PRIMARY KEY ({Col(BilrostTables.StepExecutionId)}), FOREIGN KEY ({Col(BilrostTables.JobExecutionId)}) REFERENCES {Qualify(BilrostTables.JobExecution)} ({Col(BilrostTables.JobExecutionId)})"));
 
-        statements.Add(CreateTableSql(Qualify(BifrostTables.StepExecutionContext),
-            $"{Col(BifrostTables.StepExecutionId)} {BigIntType} NOT NULL, {Col(BifrostTables.ShortContext)} {TextType}, PRIMARY KEY ({Col(BifrostTables.StepExecutionId)}), FOREIGN KEY ({Col(BifrostTables.StepExecutionId)}) REFERENCES {Qualify(BifrostTables.StepExecution)} ({Col(BifrostTables.StepExecutionId)})"));
+        statements.Add(CreateTableSql(Qualify(BilrostTables.StepExecutionContext),
+            $"{Col(BilrostTables.StepExecutionId)} {BigIntType} NOT NULL, {Col(BilrostTables.ShortContext)} {TextType}, PRIMARY KEY ({Col(BilrostTables.StepExecutionId)}), FOREIGN KEY ({Col(BilrostTables.StepExecutionId)}) REFERENCES {Qualify(BilrostTables.StepExecution)} ({Col(BilrostTables.StepExecutionId)})"));
 
         foreach (var sequence in CreateSequenceSql)
         {
@@ -292,12 +292,12 @@ public abstract class RelationalSqlDialect : ISqlDialect
             statements.Add(sequence);
         }
 
-        statements.Add(DropTableSql(Qualify(BifrostTables.StepExecutionContext)));
-        statements.Add(DropTableSql(Qualify(BifrostTables.StepExecution)));
-        statements.Add(DropTableSql(Qualify(BifrostTables.JobExecutionContext)));
-        statements.Add(DropTableSql(Qualify(BifrostTables.JobExecutionParams)));
-        statements.Add(DropTableSql(Qualify(BifrostTables.JobExecution)));
-        statements.Add(DropTableSql(Qualify(BifrostTables.JobInstance)));
+        statements.Add(DropTableSql(Qualify(BilrostTables.StepExecutionContext)));
+        statements.Add(DropTableSql(Qualify(BilrostTables.StepExecution)));
+        statements.Add(DropTableSql(Qualify(BilrostTables.JobExecutionContext)));
+        statements.Add(DropTableSql(Qualify(BilrostTables.JobExecutionParams)));
+        statements.Add(DropTableSql(Qualify(BilrostTables.JobExecution)));
+        statements.Add(DropTableSql(Qualify(BilrostTables.JobInstance)));
 
         if (DropSchemaStatement is not null)
         {

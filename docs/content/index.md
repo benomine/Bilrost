@@ -1,12 +1,12 @@
-# Bifrost
+# Bilrost
 
 **Restartable, chunk-oriented batch processing for .NET.**
 
-Bifrost brings the job, step, checkpoint, and execution-metadata model of Spring Batch to .NET. It is
+Bilrost brings the job, step, checkpoint, and execution-metadata model of Spring Batch to .NET. It is
 designed for long-running data workloads that need bounded-memory processing, restartability, and
 observable execution.
 
-## What Bifrost provides
+## What Bilrost provides
 
 - Jobs composed from sequential steps or controlled flows.
 - Chunk-oriented readers, processors, and writers.
@@ -20,7 +20,7 @@ observable execution.
 
 ## Get started
 
-1. [Install the Bifrost packages](getting-started/installation.md).
+1. [Install the Bilrost packages](getting-started/installation.md).
 2. [Configure a host and register a job](getting-started/first-job.md).
 3. Learn how [jobs and steps](concepts/jobs-and-steps.md), [chunks](concepts/chunk-processing.md), and
    [restartability](concepts/restartability.md) work.
@@ -35,9 +35,9 @@ observable execution.
 | Export traces and metrics | [Telemetry](guides/telemetry.md) |
 | View persisted job executions in a Blazor app | [Dashboard](guides/dashboard.md) |
 | Run a complete example application | [Samples](guides/samples.md) |
-| Run Bifrost in an Aspire application | [Aspire](guides/aspire.md) |
+| Run Bilrost in an Aspire application | [Aspire](guides/aspire.md) |
 | Read and write common file formats | [File formats](guides/file-formats.md) |
-| Write Bifrost tests | [Testing](guides/testing.md) |
+| Write Bilrost tests | [Testing](guides/testing.md) |
 
 ## Compatibility
 

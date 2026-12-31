@@ -1,6 +1,6 @@
-using Bifrost.Engine;
+using Bilrost.Engine;
 
-namespace Bifrost.Samples.Aspire.Service;
+namespace Bilrost.Samples.Aspire.Service;
 
 public sealed class AspireDemoJob : IJob
 {

@@ -1,30 +1,30 @@
 using System.Security.Claims;
 
-using Bifrost;
-using Bifrost.Dashboard;
-using Bifrost.Data;
-using Bifrost.Data.Sqlite;
-using Bifrost.Extensions.DependencyInjection;
-using Bifrost.Sample.AspNetCore;
-using Bifrost.Sample.AspNetCore.Components;
+using Bilrost;
+using Bilrost.Dashboard;
+using Bilrost.Data;
+using Bilrost.Data.Sqlite;
+using Bilrost.Extensions.DependencyInjection;
+using Bilrost.Sample.AspNetCore;
+using Bilrost.Sample.AspNetCore.Components;
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
-string dataDirectory = builder.Configuration["BIFROST_SAMPLE_DATA_DIRECTORY"]
+string dataDirectory = builder.Configuration["BILROST_SAMPLE_DATA_DIRECTORY"]
     ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data");
 Directory.CreateDirectory(dataDirectory);
-string connectionString = $"Data Source={Path.Combine(dataDirectory, "bifrost.db")}";
+string connectionString = $"Data Source={Path.Combine(dataDirectory, "bilrost.db")}";
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddHttpClient();
-builder.Services.AddBifrostDashboard();
+builder.Services.AddBilrostDashboard();
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options => options.LoginPath = "/dev-login");
-builder.Services.AddBifrost(options => options
-    .UseRelational(new SqliteRelationalRegistrar(), connectionString, schemaName: "bifrost")
+builder.Services.AddBilrost(options => options
+    .UseRelational(new SqliteRelationalRegistrar(), connectionString, schemaName: "bilrost")
     .AddJob<DashboardDemoJob>()
     .AddJob<DashboardFailingJob>()
     .AddJob<DashboardRunningJob>());
@@ -42,12 +42,12 @@ if (app.Environment.IsDevelopment())
         await context.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity));
-        return Results.Redirect("/bifrost");
+        return Results.Redirect("/bilrost");
     }).AllowAnonymous();
 }
 
 await app.Services
-    .GetRequiredService<BifrostSchemaInitializer>()
+    .GetRequiredService<BilrostSchemaInitializer>()
     .EnsureSchemaAsync(CancellationToken.None);
 
 long demoRunId = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -80,6 +80,6 @@ app.UseAntiforgery();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
-    .AddAdditionalAssemblies(typeof(BifrostDashboard).Assembly);
+    .AddAdditionalAssemblies(typeof(BilrostDashboard).Assembly);
 
 app.Run();

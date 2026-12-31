@@ -1,4 +1,4 @@
-namespace Bifrost.Data;
+namespace Bilrost.Data;
 
 /// <summary>
 /// Dialect contract for the relational job repository: identifier quoting, schema qualification,

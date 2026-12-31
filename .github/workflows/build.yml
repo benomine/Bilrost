@@ -21,8 +21,8 @@ jobs:
             10.0.x
             11.0.x
       - name: Restore
-        run: dotnet restore Bifrost.slnx
+        run: dotnet restore Bilrost.slnx
       - name: Build
-        run: dotnet build Bifrost.slnx -c Release --no-restore
+        run: dotnet build Bilrost.slnx -c Release --no-restore
       - name: Pack libraries
-        run: dotnet pack Bifrost.slnx -c Release --no-restore -o artifacts/nupkg
+        run: dotnet pack Bilrost.slnx -c Release --no-restore -o artifacts/nupkg

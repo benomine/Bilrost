@@ -1,4 +1,4 @@
-namespace Bifrost.Data;
+namespace Bilrost.Data;
 
 /// <summary>Tuning knobs of <see cref="RelationalJobRepository"/>.</summary>
 public sealed class RelationalJobRepositoryOptions
@@ -17,7 +17,7 @@ public sealed class RelationalJobRepositoryOptions
 public sealed class BatchOptions
 {
     /// <summary>Schema owning the batch tables.</summary>
-    public string SchemaName { get; set; } = "bifrost";
+    public string SchemaName { get; set; } = "bilrost";
 
     /// <summary>Items committed per transaction when a step does not specify its own chunk size.</summary>
     public int DefaultChunkSize { get; set; } = 100;

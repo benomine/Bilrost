@@ -1,6 +1,6 @@
-using Bifrost.Excel;
+using Bilrost.Excel;
 
-namespace Bifrost.Excel.Tests;
+namespace Bilrost.Excel.Tests;
 
 /// <summary>
 /// Excel module tests: writing a sheet (one header, appended chunks), streaming rows as
@@ -26,7 +26,7 @@ public class ExcelTests
     static async Task<byte[]> WriteBytes(params Row[][] chunks)
     {
         MemoryStream output = new();
-        await using (var writer = new MiniExcelItemWriter<Row>(output, "Bifrost", new MiniExcelWriterOptions { Overwrite = true }))
+        await using (var writer = new MiniExcelItemWriter<Row>(output, "Bilrost", new MiniExcelWriterOptions { Overwrite = true }))
         {
             foreach (Row[] chunk in chunks)
             {
@@ -48,7 +48,7 @@ public class ExcelTests
 
         await using var reader = new MiniExcelItemReader<Row>(
             new MemoryStream(bytes),
-            "Bifrost",
+            "Bilrost",
             new Func<IDictionary<string, object?>, Row>(ToRow));
 
         Row? first = await reader.ReadAsync(CancellationToken.None);
@@ -72,7 +72,7 @@ public class ExcelTests
 
         await using var reader = new MiniExcelItemReader<Row>(
             new MemoryStream(bytes),
-            "Bifrost",
+            "Bilrost",
             new Func<IDictionary<string, object?>, Row>(ToRow),
             new MiniExcelReaderOptions { SkipRows = 1 });
 
@@ -87,14 +87,14 @@ public class ExcelTests
     {
         MemoryStream output = new();
 
-        await using (var writer = new MiniExcelItemWriter<Row>(output, "Bifrost", new MiniExcelWriterOptions { WriteHeader = false }))
+        await using (var writer = new MiniExcelItemWriter<Row>(output, "Bilrost", new MiniExcelWriterOptions { WriteHeader = false }))
         {
             await writer.WriteAsync(new Row[] { new(1, "alice") }.AsMemory(), CancellationToken.None);
             byte[] bytes = output.ToArray();
 
             await using var reader = new MiniExcelItemReader<Row>(
                 new MemoryStream(bytes),
-                "Bifrost",
+                "Bilrost",
                 new Func<IDictionary<string, object?>, Row>(ToColumnRow),
                 new MiniExcelReaderOptions { HasTitle = false });
 
@@ -113,7 +113,7 @@ public class ExcelTests
 
         await using (var reader = new MiniExcelItemReader<Row>(
             new MemoryStream(bytes),
-            "Bifrost",
+            "Bilrost",
             new Func<IDictionary<string, object?>, Row>(ToRow)))
         {
             Row? first = await reader.ReadAsync(CancellationToken.None);
@@ -125,7 +125,7 @@ public class ExcelTests
 
         await using var resumed = new MiniExcelItemReader<Row>(
             new MemoryStream(bytes),
-            "Bifrost",
+            "Bilrost",
             new Func<IDictionary<string, object?>, Row>(ToRow));
         resumed.Restore(context);
 
@@ -144,7 +144,7 @@ public class ExcelTests
 
         await using var reader = new MiniExcelItemReader<Row>(
             new MemoryStream(bytes),
-            "Bifrost",
+            "Bilrost",
             new Func<IDictionary<string, object?>, Row>(ToRow));
 
         Row? first = await reader.ReadAsync(CancellationToken.None);
@@ -160,7 +160,7 @@ public class ExcelTests
     public async Task Writer_Empty_Chunk_Writes_Nothing()
     {
         MemoryStream output = new();
-        await using var writer = new MiniExcelItemWriter<Row>(output, "Bifrost");
+        await using var writer = new MiniExcelItemWriter<Row>(output, "Bilrost");
 
         await writer.WriteAsync(ReadOnlyMemory<Row>.Empty, CancellationToken.None);
 
@@ -172,8 +172,8 @@ public class ExcelTests
     {
         Func<IDictionary<string, object?>, Row> map = new Func<IDictionary<string, object?>, Row>(ToRow);
 
-        AssertThrows<ArgumentNullException>(() => new MiniExcelItemReader<Row>(null!, "Bifrost", map));
-        AssertThrows<ArgumentNullException>(() => new MiniExcelItemReader<Row>(new MemoryStream(), "Bifrost", null!));
+        AssertThrows<ArgumentNullException>(() => new MiniExcelItemReader<Row>(null!, "Bilrost", map));
+        AssertThrows<ArgumentNullException>(() => new MiniExcelItemReader<Row>(new MemoryStream(), "Bilrost", null!));
         // The sheet name is not validated at construction: null and "" both select the first sheet.
         _ = new MiniExcelItemReader<Row>(new MemoryStream(), null!, map);
         return Task.CompletedTask;
@@ -191,7 +191,7 @@ public class ExcelTests
     [Test]
     public Task Writer_Requires_A_Stream()
     {
-        AssertThrows<ArgumentNullException>(() => new MiniExcelItemWriter<Row>(null!, "Bifrost"));
+        AssertThrows<ArgumentNullException>(() => new MiniExcelItemWriter<Row>(null!, "Bilrost"));
         return Task.CompletedTask;
     }
 
@@ -200,7 +200,7 @@ public class ExcelTests
     {
         byte[] bytes = await WriteBytes(new Row[] { new(1, "alice"), new(2, "bob") });
         MemoryStream source = new(bytes);
-        var reader = new MiniExcelItemReader<Row>(source, "Bifrost", new Func<IDictionary<string, object?>, Row>(ToRow));
+        var reader = new MiniExcelItemReader<Row>(source, "Bilrost", new Func<IDictionary<string, object?>, Row>(ToRow));
 
         Row? first = await reader.ReadAsync(CancellationToken.None);
         await Assert.That(first!.Id).IsEqualTo(1);
@@ -223,7 +223,7 @@ public class ExcelTests
 
         await using var reader = new MiniExcelItemReader<Row>(
             new MemoryStream(bytes),
-            "Bifrost",
+            "Bilrost",
             new Func<IDictionary<string, object?>, Row>(ToRow));
 
         Row? first = await reader.ReadAsync(CancellationToken.None);
@@ -243,7 +243,7 @@ public class ExcelTests
     public async Task Writer_Sync_Dispose_Writes_The_Sheet_And_Is_Idempotent()
     {
         OpenStream target = new();
-        var writer = new MiniExcelItemWriter<Row>(target, "Bifrost", new MiniExcelWriterOptions { Overwrite = true });
+        var writer = new MiniExcelItemWriter<Row>(target, "Bilrost", new MiniExcelWriterOptions { Overwrite = true });
 
         await writer.WriteAsync(new Row[] { new(1, "alice"), new(2, "bob") }.AsMemory(), CancellationToken.None);
         writer.Dispose();
@@ -258,7 +258,7 @@ public class ExcelTests
 
         await using var reader = new MiniExcelItemReader<Row>(
             new MemoryStream(bytes),
-            "Bifrost",
+            "Bilrost",
             new Func<IDictionary<string, object?>, Row>(ToRow));
 
         Row? first = await reader.ReadAsync(CancellationToken.None);

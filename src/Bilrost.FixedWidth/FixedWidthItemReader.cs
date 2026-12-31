@@ -1,7 +1,7 @@
 using System.Buffers;
 using System.Text;
 
-namespace Bifrost.FixedWidth;
+namespace Bilrost.FixedWidth;
 
 /// <summary>
 /// Fixed-width flat file reader. Reads records by slicing a pooled character buffer at the

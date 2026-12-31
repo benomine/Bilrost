@@ -1,4 +1,4 @@
-namespace Bifrost;
+namespace Bilrost;
 
 /// <summary>Context handed to chunk listeners.</summary>
 public interface IChunkContext

@@ -1,31 +1,31 @@
 # Relational persistence
 
-Bifrost's relational repository stores job instances, job executions, parameters, execution contexts,
+Bilrost's relational repository stores job instances, job executions, parameters, execution contexts,
 step executions, and step contexts. The schema follows the `BATCH_*` table naming convention and is
 created by the provider's schema initializer.
 
 ## Configure a provider
 
-Select one provider package and configure it through the Bifrost builder:
+Select one provider package and configure it through the Bilrost builder:
 
 ```csharp
-builder.Services.AddBifrost(options => options
+builder.Services.AddBilrost(options => options
     .UsePostgres(
         builder.Configuration.GetConnectionString("batch"),
-        schemaName: "bifrost")
+        schemaName: "bilrost")
     .EnsureSchemaOnStartup()
     .AddJob<ImportJob>());
 ```
 
-`EnsureSchemaOnStartup()` asks Bifrost to create the metadata schema during host startup. In
+`EnsureSchemaOnStartup()` asks Bilrost to create the metadata schema during host startup. In
 production, ensure the application's database identity has the permissions required by your chosen
 schema-management strategy.
 
-The schema name is `bifrost` by default. SQL Server and PostgreSQL use a database schema; MySQL,
+The schema name is `bilrost` by default. SQL Server and PostgreSQL use a database schema; MySQL,
 MariaDB, and SQLite use a table-name prefix. See
 [providers](../reference/packages.md#database-providers) for details.
 
-If deployments create database objects through migrations instead of Bifrost's startup initializer,
+If deployments create database objects through migrations instead of Bilrost's startup initializer,
 use the complete provider-specific DDL in
 [Manual schema migrations](./manual-schema-migrations.md).
 

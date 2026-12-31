@@ -1,7 +1,7 @@
-namespace Bifrost.Testing;
+namespace Bilrost.Testing;
 
 /// <summary>
-/// Contract every Bifrost test fixture exposes: a harness plus availability, so that
+/// Contract every Bilrost test fixture exposes: a harness plus availability, so that
 /// container-backed fixtures can report "no engine on this machine" and tests skip cleanly.
 /// </summary>
 public interface IBatchFixture

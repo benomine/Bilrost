@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
 
-using Bifrost.Engine;
-using Bifrost.Testing;
+using Bilrost.Engine;
+using Bilrost.Testing;
 
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Bifrost.Core.Tests;
+namespace Bilrost.Core.Tests;
 
 /// <summary>
 /// Fluent API tests: FlowBuilder (Next sequence, parallel Split with maxSize, state-based

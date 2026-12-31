@@ -1,6 +1,6 @@
-using Bifrost.Aspire.Hosting;
+using Bilrost.Aspire.Hosting;
 
-namespace Bifrost.Aspire.Hosting.Tests;
+namespace Bilrost.Aspire.Hosting.Tests;
 
 /// <summary>
 /// Tests for the AppHost SQLite resource: database path, connection-string expression,
@@ -11,22 +11,22 @@ namespace Bifrost.Aspire.Hosting.Tests;
 [NotInParallel]
 public class AspireHostingTests
 {
-    const string DatabasePath = @"C:\apphost\bifrost-data\bifrost.db";
+    const string DatabasePath = @"C:\apphost\bilrost-data\bilrost.db";
 
     [Test]
-    public async Task BifrostSqliteResource_Exposes_The_Database_Path()
+    public async Task BilrostSqliteResource_Exposes_The_Database_Path()
     {
-        var resource = new BifrostSqliteResource("bifrost", DatabasePath);
+        var resource = new BilrostSqliteResource("bilrost", DatabasePath);
 
-        await Assert.That(resource.Name).IsEqualTo("bifrost");
+        await Assert.That(resource.Name).IsEqualTo("bilrost");
         await Assert.That(resource.DatabasePath).IsEqualTo(DatabasePath);
-        await Assert.That(resource.ResourceTypeDisplayName).IsEqualTo("Bifrost SQLite");
+        await Assert.That(resource.ResourceTypeDisplayName).IsEqualTo("Bilrost SQLite");
     }
 
     [Test]
-    public async Task BifrostSqliteResource_Builds_A_Data_Source_Connection_String()
+    public async Task BilrostSqliteResource_Builds_A_Data_Source_Connection_String()
     {
-        var resource = new BifrostSqliteResource("bifrost", DatabasePath);
+        var resource = new BilrostSqliteResource("bilrost", DatabasePath);
 
         var connectionString = await resource.GetConnectionStringAsync(CancellationToken.None);
 
@@ -34,18 +34,18 @@ public class AspireHostingTests
     }
 
     [Test]
-    public async Task BifrostSqliteResource_Uses_The_ConnectionStrings_Environment_Variable()
+    public async Task BilrostSqliteResource_Uses_The_ConnectionStrings_Environment_Variable()
     {
-        var resource = new BifrostSqliteResource("bifrost", DatabasePath);
+        var resource = new BilrostSqliteResource("bilrost", DatabasePath);
 
         await Assert.That(resource.ConnectionStringEnvironmentVariable)
-            .IsEqualTo("ConnectionStrings__bifrost");
+            .IsEqualTo("ConnectionStrings__bilrost");
     }
 
     [Test]
-    public async Task BifrostSqliteResource_Publishes_The_Manifest_Properties()
+    public async Task BilrostSqliteResource_Publishes_The_Manifest_Properties()
     {
-        var resource = new BifrostSqliteResource("bifrost", DatabasePath);
+        var resource = new BilrostSqliteResource("bilrost", DatabasePath);
 
         var properties = resource.GetConnectionProperties().ToList();
 
@@ -58,13 +58,13 @@ public class AspireHostingTests
     }
 
     [Test]
-    public void BifrostSqliteResource_Guards_Reject_Null_And_Empty_Arguments()
+    public void BilrostSqliteResource_Guards_Reject_Null_And_Empty_Arguments()
     {
         // The Resource base class validates the name (ThrowIfNullOrWhiteSpace).
-        AssertThrows<ArgumentException>(() => new BifrostSqliteResource(null!, DatabasePath));
-        AssertThrows<ArgumentException>(() => new BifrostSqliteResource("", DatabasePath));
-        AssertThrows<ArgumentNullException>(() => new BifrostSqliteResource("bifrost", null!));
-        AssertThrows<ArgumentException>(() => new BifrostSqliteResource("bifrost", ""));
+        AssertThrows<ArgumentException>(() => new BilrostSqliteResource(null!, DatabasePath));
+        AssertThrows<ArgumentException>(() => new BilrostSqliteResource("", DatabasePath));
+        AssertThrows<ArgumentNullException>(() => new BilrostSqliteResource("bilrost", null!));
+        AssertThrows<ArgumentException>(() => new BilrostSqliteResource("bilrost", ""));
     }
 
     /// <summary>Guard helper: this test suite does not use TUnit's Throws API.</summary>

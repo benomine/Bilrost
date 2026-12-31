@@ -1,4 +1,4 @@
-namespace Bifrost.Sample.AspNetCore;
+namespace Bilrost.Sample.AspNetCore;
 
 public sealed class DashboardRunningJob(IJobRepository repository) : IJob
 {
