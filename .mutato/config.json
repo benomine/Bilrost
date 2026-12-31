@@ -4,6 +4,7 @@
     "src/Bifrost/Bifrost.csproj",
     "src/Bifrost.Csv/Bifrost.Csv.csproj",
     "src/Bifrost.Data/Bifrost.Data.csproj",
+    "src/Bifrost.Data.MariaDb/Bifrost.Data.MariaDb.csproj",
     "src/Bifrost.Data.MySql/Bifrost.Data.MySql.csproj",
     "src/Bifrost.Data.Postgres/Bifrost.Data.Postgres.csproj",
     "src/Bifrost.Data.Sqlite/Bifrost.Data.Sqlite.csproj",
@@ -27,7 +28,6 @@
     "tests/Bifrost.Core.Tests/Bifrost.Core.Tests.csproj",
     "tests/Bifrost.Dashboard.Tests/Bifrost.Dashboard.Tests.csproj"
   ],
-
   "configuration": "Release",
   "target-framework": "net11.0",
   // Common settings (uncomment to use). Keys share the CLI flag names; any flag
