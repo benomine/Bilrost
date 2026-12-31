@@ -6,24 +6,41 @@ using MySqlConnector;
 namespace Bilrost.Data.MariaDb;
 
 /// <summary>
-/// MariaDB connection factory built from a connection string. Each call returns a fresh, opened
-/// <see cref="MySqlConnection"/>; the caller owns and disposes it. The schema initializer and the job
-/// repository open one connection per operation, so pooling settings in the connection string
-/// (<c>Pooling=True</c>) govern connection reuse; no session commands are applied on open.
+/// MariaDB connection factory built from a connection string or from a caller-owned
+/// <see cref="MySqlDataSource"/>. Each call returns a fresh, opened <see cref="MySqlConnection"/>; the
+/// caller owns and disposes it. The schema initializer and the job repository open one connection per
+/// operation, so the pool behind the data source governs connection reuse; no session commands are
+/// applied on open. MariaDB speaks the MySQL protocol, so the same <c>MySqlConnector</c> source serves
+/// both engines.
 /// </summary>
 public sealed class MariaDbConnectionFactory : IConnectionFactory
 {
-    private readonly string _connectionString;
+    private readonly MySqlDataSource _dataSource;
 
-    /// <summary>Creates a factory for the given MySQL connection string
-    /// (e.g. <c>Server=localhost;Port=3306;Database=bilrost;User Id=bilrost;Password=bilrost</c>).</summary>
+    /// <summary>Creates a factory for the given MariaDB connection string
+    /// (e.g. <c>Server=localhost;Port=3306;Database=bilrost;User Id=bilrost;Password=bilrost</c>),
+    /// and builds the pool from it.</summary>
     public MariaDbConnectionFactory(string connectionString)
-        => _connectionString = ValidateConnectionString(connectionString);
+    {
+        ArgumentException.ThrowIfNullOrEmpty(connectionString);
+        _dataSource = new MySqlDataSource(connectionString);
+    }
+
+    /// <summary>Creates a factory for the given MySqlConnector data source.</summary>
+    public MariaDbConnectionFactory(MySqlDataSource dataSource)
+    {
+        ArgumentNullException.ThrowIfNull(dataSource);
+        _dataSource = dataSource;
+    }
+
+    /// <summary>The connection source the factory opens connections from: the instance passed in,
+    /// or the one built from the connection string. Sharing it with application code means one pool.</summary>
+    public MySqlDataSource DataSource => _dataSource;
 
     /// <inheritdoc/>
     public DbConnection GetConnection()
     {
-        var connection = new MySqlConnection(_connectionString);
+        var connection = _dataSource.CreateConnection();
         if (connection.State != ConnectionState.Open)
         {
             connection.Open();
@@ -35,18 +52,12 @@ public sealed class MariaDbConnectionFactory : IConnectionFactory
     /// <inheritdoc/>
     public async ValueTask<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken)
     {
-        var connection = new MySqlConnection(_connectionString);
+        var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         if (connection.State != ConnectionState.Open)
         {
             await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
         }
 
         return connection;
-    }
-
-    private static string ValidateConnectionString(string connectionString)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(connectionString);
-        return connectionString;
     }
 }

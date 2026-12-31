@@ -1,5 +1,7 @@
 using Bilrost.Extensions.DependencyInjection;
 
+using MySqlConnector;
+
 namespace Bilrost.Data.MariaDb;
 
 /// <summary>
@@ -24,4 +26,46 @@ public static class BilrostMariaDbBuilderExtensions
         string connectionString,
         string schemaName = "bilrost")
         => builder.UseRelational(new MariaDbRelationalRegistrar(), connectionString, schemaName);
+
+    /// <summary>
+    /// Registers the MariaDB provider from a <see cref="MySqlDataSource"/> built by the caller, so the
+    /// batch tables and the application share one MySqlConnector pool: the factory opens connections on
+    /// that source and <c>GetRequiredService&lt;MySqlDataSource&gt;()</c> returns the same instance. The
+    /// provider disposes the source at shutdown.
+    /// </summary>
+    /// <param name="builder">The builder to configure.</param>
+    /// <param name="dataSource">The MySqlConnector data source to use for all batch connections.</param>
+    /// <param name="schemaName">Prefix glued to the batch table names; defaults to <c>bilrost</c>.</param>
+    /// <returns>The same builder, for chaining.</returns>
+    public static BilrostBuilder UseMariaDb(
+        this BilrostBuilder builder,
+        MySqlDataSource dataSource,
+        string schemaName = "bilrost")
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(dataSource);
+        ArgumentException.ThrowIfNullOrEmpty(schemaName);
+        return builder.UseRelational(new MariaDbRelationalRegistrar(), dataSource, schemaName);
+    }
+
+    /// <summary>
+    /// Registers the MariaDB provider from a <see cref="MySqlDataSource"/> resolved when the service
+    /// provider is built, for example a source registered by the application:
+    /// <c>x.UseMariaDb(sp =&gt; sp.GetRequiredService&lt;MySqlDataSource&gt;())</c>. The batch tables and
+    /// the application queries then share one pool. The application registers and owns the source.
+    /// </summary>
+    /// <param name="builder">The builder to configure.</param>
+    /// <param name="dataSourceFactory">Resolves the data source from the built service provider.</param>
+    /// <param name="schemaName">Prefix glued to the batch table names; defaults to <c>bilrost</c>.</param>
+    /// <returns>The same builder, for chaining.</returns>
+    public static BilrostBuilder UseMariaDb(
+        this BilrostBuilder builder,
+        Func<IServiceProvider, MySqlDataSource> dataSourceFactory,
+        string schemaName = "bilrost")
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(dataSourceFactory);
+        ArgumentException.ThrowIfNullOrEmpty(schemaName);
+        return builder.UseRelational(new MariaDbRelationalRegistrar(), sp => dataSourceFactory(sp), schemaName);
+    }
 }

@@ -269,6 +269,98 @@ public sealed class ProviderRegistrationTests
     }
 
     [Test]
+    public async Task MySqlConnectionFactory_Accepts_A_Data_Source()
+    {
+        using MySqlDataSource dataSource = new MySqlDataSourceBuilder(MySql).Build();
+        var factory = new MySqlConnectionFactory(dataSource);
+        await Assert.That(ReferenceEquals(factory.DataSource, dataSource)).IsTrue();
+        ExpectThrow<ArgumentNullException>(() => new MySqlConnectionFactory((string)null!));
+        ExpectThrow<ArgumentNullException>(() => new MySqlConnectionFactory((MySqlDataSource)null!));
+    }
+
+    [Test]
+    public async Task UseMySql_Injects_A_Data_Source_Built_By_The_Caller()
+    {
+        using MySqlDataSource dataSource = new MySqlDataSourceBuilder(MySql).Build();
+        using ServiceProvider provider = Build(x => x.UseMySql(dataSource, "batch"));
+
+        // One pool: the injected source is the instance handed in, and the factory uses it.
+        await Assert.That(ReferenceEquals(provider.GetRequiredService<MySqlDataSource>(), dataSource)).IsTrue();
+        await Assert.That(ReferenceEquals(provider.GetRequiredService<DbDataSource>(), dataSource)).IsTrue();
+        await Assert.That(provider.GetRequiredService<IConnectionFactory>().GetType().Name)
+            .IsEqualTo(nameof(MySqlConnectionFactory));
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("batch");
+        await Assert.That(ReferenceEquals(
+            provider.GetRequiredService<IJobExplorer>(),
+            provider.GetRequiredService<IJobRepository>())).IsTrue();
+    }
+
+    [Test]
+    public async Task UseMySql_Resolves_A_Data_Source_When_The_Provider_Is_Built()
+    {
+        using MySqlDataSource mysql = new MySqlDataSourceBuilder(MySql).Build();
+        var services = new ServiceCollection();
+        services.AddSingleton<MySqlDataSource>(mysql);
+        var builder = new BilrostBuilder(services);
+
+        // The source is registered by the application, not by Bilrost: the factory pulls it at build time.
+        builder.UseMySql(sp => sp.GetRequiredService<MySqlDataSource>(), "batch");
+
+        using ServiceProvider provider = services.BuildServiceProvider();
+        var factory = (MySqlConnectionFactory)provider.GetRequiredService<IConnectionFactory>();
+        await Assert.That(ReferenceEquals(factory.DataSource, mysql)).IsTrue();
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("batch");
+    }
+
+    [Test]
+    public async Task UseMariaDb_Shares_A_Data_Source_With_The_Application()
+    {
+        // MariaDB speaks the MySQL protocol, so the registrar is picked through the generic hook.
+        using MySqlDataSource dataSource = new MySqlDataSourceBuilder(MySql).Build();
+        using ServiceProvider provider = Build(
+            x => x.UseRelational(new Bilrost.Data.MariaDb.MariaDbRelationalRegistrar(), dataSource, "batch"));
+
+        await Assert.That(ReferenceEquals(provider.GetRequiredService<MySqlDataSource>(), dataSource)).IsTrue();
+        await Assert.That(provider.GetRequiredService<IConnectionFactory>().GetType().Name)
+            .IsEqualTo("MariaDbConnectionFactory");
+        await Assert.That(provider.GetRequiredService<ISqlDialect>().SchemaName).IsEqualTo("batch");
+    }
+
+    [Test]
+    public async Task MySql_Data_Source_Registration_Rejects_Missing_Arguments()
+    {
+        using MySqlDataSource mysql = new MySqlDataSourceBuilder(MySql).Build();
+        using NpgsqlDataSource postgres = NpgsqlDataSource.Create(Postgres);
+        var builder = new BilrostBuilder(new ServiceCollection());
+
+        ExpectThrow<ArgumentNullException>(() => builder.UseMySql((MySqlDataSource)null!));
+        ExpectThrow<ArgumentNullException>(() => builder.UseMySql((Func<IServiceProvider, MySqlDataSource>)null!));
+        ExpectThrow<ArgumentException>(() => builder.UseMySql(mysql, string.Empty));
+        ExpectThrow<ArgumentException>(() => builder.UseMariaDb((MySqlDataSource)null!));
+        ExpectThrow<ArgumentException>(() => builder.UseMariaDb(mysql, string.Empty));
+        // The deferred factory is checked when the provider is built, and a Postgres source is not a MySQL one.
+        ExpectThrow<ArgumentException>(
+            () => new BilrostBuilder(new ServiceCollection())
+                .UseRelational(new MySqlRelationalRegistrar(), _ => postgres)
+                .Services.BuildServiceProvider()
+                .GetRequiredService<IConnectionFactory>());
+        ExpectThrow<NotSupportedException>(
+            () => ((IBilrostRelationalRegistrar)new SqliteRelationalRegistrar())
+                .Register(new ServiceCollection(), mysql, "bilrost"));
+    }
+
+    [Test]
+    public async Task UseMySql_Registers_A_Data_Source_For_The_Application_Too()
+    {
+        using ServiceProvider provider = Build(x => x.UseMySql(MySql));
+
+        // The connection string path builds a pool and exposes it, so application code can share it.
+        await Assert.That(provider.GetRequiredService<MySqlDataSource>()).IsNotNull();
+        await Assert.That(((MySqlConnectionFactory)provider.GetRequiredService<IConnectionFactory>()).DataSource)
+            .IsNotNull();
+    }
+
+    [Test]
     public async Task GetBatchConnectionString_Reads_The_Named_Connection_String()
     {
         IConfiguration configuration = new ConfigurationBuilder()

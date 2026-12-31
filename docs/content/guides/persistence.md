@@ -27,9 +27,9 @@ If deployments create database objects through migrations instead of Bilrost's s
 use the complete provider-specific DDL in
 [Manual schema migrations](./manual-schema-migrations.md).
 
-The non-PostgreSQL providers register from a connection string; their data source is registered by
-their own driver package (for example `services.AddMySqlDataSource(...)`). PostgreSQL is the provider
-that accepts a data source, and its shapes are listed below.
+PostgreSQL, MySQL, and MariaDB accept a data source; their shapes are listed below. SQL Server and
+SQLite register from a connection string, and their pooling is governed by the connection string
+options of their driver.
 
 ## Registering PostgreSQL
 
@@ -118,7 +118,7 @@ x.UseRelational(new PostgresRelationalRegistrar(), sp => sp.GetRequiredService<N
 `PostgresRelationalRegistrar.ProviderName` is `"postgres"`. The data source overloads on
 `IBilrostRelationalRegistrar` are default interface members that say the provider registers from a
 connection string only, so a provider that does not accept a data source fails with a message naming the
-provider. Only PostgreSQL implements the data source path.
+provider. PostgreSQL, MySQL, and MariaDB implement the data source path; SQL Server and SQLite do not.
 
 ### Aspire
 
@@ -154,6 +154,95 @@ See [Aspire](./aspire.md) for the AppHost side.
 
 All shapes take `schemaName`, which is `bilrost` by default. `EnsureSchemaOnStartup()`, `AddTelemetry()`,
 and `AddHealthCheck()` are independent of the shape you pick.
+
+## Registering MySQL and MariaDB
+
+MySQL and MariaDB share the `MySqlConnector` driver, so both take the same `MySqlDataSource` and the
+same three shapes. `UseMariaDb` is the named alias of `UseMySql`; the dialect picked by
+`MariaDbRelationalRegistrar` is the MariaDB flavour.
+
+### Connection string
+
+Bilrost builds the pool from the string and registers the `MySqlDataSource` for injection.
+
+```csharp
+builder.Services.AddBilrost(x => x
+    .UseMySql("Server=db;Port=3306;Database=batch;User Id=batch;Password=batch", schemaName: "bilrost")
+    .EnsureSchemaOnStartup()
+    .AddJob<ImportJob>());
+
+// MariaDB-flavoured configuration: same behaviour.
+x.UseMariaDb(connectionString, "bilrost");
+```
+
+### MySqlDataSource you built
+
+Use this when the pool needs your credentials, your pooling settings, your tracing. The batch tables and
+your application queries share that one pool, and `GetRequiredService<MySqlDataSource>()` returns the
+same instance the batch uses. The provider disposes the source at shutdown.
+
+```csharp
+var dataSource = new MySqlDataSourceBuilder(connectionString)
+    .UseName("batch")
+    .Build();
+
+builder.Services.AddBilrost(x => x
+    .UseMySql(dataSource, schemaName: "bilrost")
+    .EnsureSchemaOnStartup()
+    .AddJob<ImportJob>());
+```
+
+### MySqlDataSource resolved at build time
+
+Use this when someone else registers the source: `AddMySqlDataSource`, `AddKeyedMySqlDataSource`, a module
+your application already owns, a test fixture. Bilrost does not register the source in this shape; the
+application keeps registering it as it likes, and owns its lifetime.
+
+```csharp
+builder.Services.AddBilrost(x => x
+    .UseMySql(sp => sp.GetRequiredService<MySqlDataSource>(), schemaName: "bilrost"));
+
+// Keyed source.
+builder.Services.AddBilrost(x => x
+    .UseMySql(sp => sp.GetRequiredKeyedService<MySqlDataSource>("batch"), "bilrost"));
+```
+
+### Generic registrar
+
+`MySqlRelationalRegistrar` and `MariaDbRelationalRegistrar` both report `ProviderName` `"mysql"`. Pick the
+registrar whose dialect matches the engine.
+
+```csharp
+builder.Services.AddBilrost(x => x
+    .UseRegistrar<MySqlRelationalRegistrar>(connectionString, "bilrost"));
+
+x.UseRelational(new MariaDbRelationalRegistrar(), dataSource, "bilrost");
+x.UseRelational(new MySqlRelationalRegistrar(), sp => sp.GetRequiredService<MySqlDataSource>(), "bilrost");
+```
+
+### Aspire
+
+There is no Aspire client component for MySQL, so `AddBilrostMySql` reads the connection string that the
+AppHost injects through `WithReference` and registers the relational set; the pool stays the driver's.
+
+```csharp
+builder.AddBilrostMySql("mysql", schemaName: "bilrost", configure: x => x.AddJob<ImportJob>());
+
+// MariaDB flavour of the same call.
+builder.AddBilrostMariaDb("mariadb", "bilrost", x => x.AddJobWorker<ImportJob>());
+```
+
+See [Aspire](./aspire.md) for the AppHost side.
+
+### Summary
+
+| Shape | Who owns the pool | When it applies |
+|---|---|---|
+| `UseMySql(connectionString, schema)` / `UseMariaDb(...)` | Bilrost | Simple hosts, one connection string |
+| `UseMySql(dataSource, schema)` | Bilrost disposes it | You built the source; shared pool |
+| `UseMySql(sp => source, schema)` | The application | `AddMySqlDataSource`, keyed services, fixture |
+| `UseRegistrar<TRegistrar>(...)` / `UseRelational(...)` | As above | Your own provider, shared composition root |
+| `AddBilrostMySql(connectionName, ...)` | The driver, from configuration | Aspire service, one call |
 
 ## Metadata tables
 
