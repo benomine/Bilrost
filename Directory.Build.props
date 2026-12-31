@@ -17,7 +17,7 @@
     <Authors>Bifrost</Authors>
     <Product>Bifrost</Product>
     <PackageIcon>bifrost-icon.png</PackageIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <RepositoryType>git</RepositoryType>
     <DebugType>portable</DebugType>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -26,7 +26,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)assets/bifrost-icon.png" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)assets/bifrost-icon.png" Pack="true" PackagePath="\"/>
   </ItemGroup>
 
   <!-- Performance baseline: batch jobs are throughput-bound, so the release

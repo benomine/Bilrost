@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/benomine/Bifrost/compare/v1.0.0...v1.1.0) (2026-12-31)
+
+
+### Features
+
+* remove sha to enable release please ([3d3f439](https://github.com/benomine/Bifrost/commit/3d3f4392ec48c248e3b29063175bf21063845de54e5cc8769e34e2cb0aa6145f))
+
 ## 1.0.0 (2026-12-31)
 
 
