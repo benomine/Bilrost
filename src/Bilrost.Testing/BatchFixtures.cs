@@ -1,8 +1,8 @@
-using Bifrost.Data.MariaDb;
-using Bifrost.Data.MySql;
-using Bifrost.Data.Postgres;
-using Bifrost.Data.Sqlite;
-using Bifrost.Data.SqlServer;
+using Bilrost.Data.MariaDb;
+using Bilrost.Data.MySql;
+using Bilrost.Data.Postgres;
+using Bilrost.Data.Sqlite;
+using Bilrost.Data.SqlServer;
 
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Configurations;
@@ -16,13 +16,13 @@ using Testcontainers.PostgreSql;
 
 using TUnit.Core.Interfaces;
 
-namespace Bifrost.Testing;
+namespace Bilrost.Testing;
 
 /// <summary>Shared schema name for every relational test fixture.</summary>
 public static class BatchTestSchema
 {
     /// <summary>Isolated schema so tests never touch a production batch schema.</summary>
-    public const string Name = "bifrost_test";
+    public const string Name = "bilrost_test";
 }
 
 /// <summary>
@@ -30,19 +30,19 @@ public static class BatchTestSchema
 /// (a podman/docker container, a CI service container, or a local server). When set, fixtures
 /// use that connection instead of starting a Testcontainers container.
 /// </summary>
-public static class BifrostTestConnections
+public static class BilrostTestConnections
 {
     /// <summary>Variable name for PostgreSQL (<c>Server=...;Database=...;User Id=...;Password=...</c>).</summary>
-    public const string Postgres = "BIFROST_TEST_POSTGRES";
+    public const string Postgres = "BILROST_TEST_POSTGRES";
 
     /// <summary>Variable name for SQL Server (<c>Server=...,port;Database=...;User Id=...;Password=...</c>).</summary>
-    public const string Mssql = "BIFROST_TEST_MSSQL";
+    public const string Mssql = "BILROST_TEST_MSSQL";
 
     /// <summary>Variable name for MySQL (<c>Server=...;Port=...;Database=...;User ID=...;Password=...</c>).</summary>
-    public const string MySql = "BIFROST_TEST_MYSQL";
+    public const string MySql = "BILROST_TEST_MYSQL";
 
     /// <summary>Variable name for MariaDB, same shape as MySQL.</summary>
-    public const string MariaDb = "BIFROST_TEST_MARIADB";
+    public const string MariaDb = "BILROST_TEST_MARIADB";
 
     /// <summary>Returns the trimmed connection string, or null when the variable is unset.</summary>
     public static string? Lookup(string name)
@@ -87,7 +87,7 @@ public sealed class InMemoryFixture : IBatchFixture, IAsyncInitializer, IAsyncDi
 /// <summary>SQLite file fixture: one database file per fixture instance, schema prefix convention.</summary>
 public sealed class SqliteFileFixture : IBatchFixture, IAsyncInitializer, IAsyncDisposable
 {
-    private readonly string _path = Path.Combine(Path.GetTempPath(), "bifrost-testing", Guid.NewGuid().ToString("N") + ".db");
+    private readonly string _path = Path.Combine(Path.GetTempPath(), "bilrost-testing", Guid.NewGuid().ToString("N") + ".db");
 
     /// <inheritdoc/>
     public bool Available => true;
@@ -127,11 +127,11 @@ public sealed class SqliteFileFixture : IBatchFixture, IAsyncInitializer, IAsync
     }
 }
 
-/// <summary>PostgreSQL fixture: Testcontainers container, or the connection from BIFROST_TEST_POSTGRES.</summary>
+/// <summary>PostgreSQL fixture: Testcontainers container, or the connection from BILROST_TEST_POSTGRES.</summary>
 public sealed class PostgresFixture : IBatchFixture, IAsyncInitializer, IAsyncDisposable
 {
     private PostgreSqlContainer? _container;
-    private readonly string? _external = BifrostTestConnections.Lookup(BifrostTestConnections.Postgres);
+    private readonly string? _external = BilrostTestConnections.Lookup(BilrostTestConnections.Postgres);
 
     /// <inheritdoc/>
     public bool Available { get; private set; }
@@ -162,9 +162,9 @@ public sealed class PostgresFixture : IBatchFixture, IAsyncInitializer, IAsyncDi
 
         try
         {
-            BifrostTestConnections.ApplySlowMachineDefaults();
+            BilrostTestConnections.ApplySlowMachineDefaults();
             _container = new PostgreSqlBuilder("postgres:18-alpine")
-                .WithDatabase("bifrost")
+                .WithDatabase("bilrost")
                 .WithUsername("postgres")
                 .WithPassword("postgres")
                 .Build();
@@ -198,11 +198,11 @@ public sealed class PostgresFixture : IBatchFixture, IAsyncInitializer, IAsyncDi
     }
 }
 
-/// <summary>SQL Server fixture: Testcontainers container, or the connection from BIFROST_TEST_MSSQL.</summary>
+/// <summary>SQL Server fixture: Testcontainers container, or the connection from BILROST_TEST_MSSQL.</summary>
 public sealed class MssqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDisposable
 {
     private MsSqlContainer? _container;
-    private readonly string? _external = BifrostTestConnections.Lookup(BifrostTestConnections.Mssql);
+    private readonly string? _external = BilrostTestConnections.Lookup(BilrostTestConnections.Mssql);
 
     /// <inheritdoc/>
     public bool Available { get; private set; }
@@ -233,11 +233,11 @@ public sealed class MssqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDispo
 
         try
         {
-            BifrostTestConnections.ApplySlowMachineDefaults();
+            BilrostTestConnections.ApplySlowMachineDefaults();
             _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
                 .WithEnvironment("ACCEPT_EULA", "Y")
-                .WithDatabase("bifrost")
-                .WithPassword("Bifrost!Test1")
+                .WithDatabase("bilrost")
+                .WithPassword("Bilrost!Test1")
                 .Build();
             await _container.StartAsync();
         }
@@ -268,11 +268,11 @@ public sealed class MssqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDispo
     }
 }
 
-/// <summary>MySQL fixture (mysql image, BIFROST_TEST_MYSQL).</summary>
+/// <summary>MySQL fixture (mysql image, BILROST_TEST_MYSQL).</summary>
 public sealed class MySqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDisposable
 {
     private MySqlContainer? _container;
-    private readonly string? _external = BifrostTestConnections.Lookup(BifrostTestConnections.MySql);
+    private readonly string? _external = BilrostTestConnections.Lookup(BilrostTestConnections.MySql);
 
     /// <inheritdoc/>
     public bool Available { get; private set; }
@@ -303,11 +303,11 @@ public sealed class MySqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDispo
 
         try
         {
-            BifrostTestConnections.ApplySlowMachineDefaults();
+            BilrostTestConnections.ApplySlowMachineDefaults();
             _container = new MySqlBuilder("mysql:8.4")
-                .WithEnvironment("MYSQL_DATABASE", "bifrost")
-                .WithEnvironment("MYSQL_USER", "bifrost")
-                .WithEnvironment("MYSQL_PASSWORD", "Bifrost!Test1")
+                .WithEnvironment("MYSQL_DATABASE", "bilrost")
+                .WithEnvironment("MYSQL_USER", "bilrost")
+                .WithEnvironment("MYSQL_PASSWORD", "Bilrost!Test1")
                 .WithEnvironment("MYSQL_ROOT_PASSWORD", "root")
                 .Build();
             await _container.StartAsync();
@@ -339,11 +339,11 @@ public sealed class MySqlFixture : IBatchFixture, IAsyncInitializer, IAsyncDispo
     }
 }
 
-/// <summary>MariaDB fixture (mariadb image, BIFROST_TEST_MARIADB).</summary>
+/// <summary>MariaDB fixture (mariadb image, BILROST_TEST_MARIADB).</summary>
 public sealed class MariaDbFixture : IBatchFixture, IAsyncInitializer, IAsyncDisposable
 {
     private MariaDbContainer? _container;
-    private readonly string? _external = BifrostTestConnections.Lookup(BifrostTestConnections.MariaDb);
+    private readonly string? _external = BilrostTestConnections.Lookup(BilrostTestConnections.MariaDb);
 
     /// <inheritdoc/>
     public bool Available { get; private set; }
@@ -374,11 +374,11 @@ public sealed class MariaDbFixture : IBatchFixture, IAsyncInitializer, IAsyncDis
 
         try
         {
-            BifrostTestConnections.ApplySlowMachineDefaults();
+            BilrostTestConnections.ApplySlowMachineDefaults();
             _container = new MariaDbBuilder("mariadb:11.4")
-                .WithEnvironment("MARIADB_DATABASE", "bifrost")
-                .WithEnvironment("MARIADB_USER", "bifrost")
-                .WithEnvironment("MARIADB_PASSWORD", "Bifrost!Test1")
+                .WithEnvironment("MARIADB_DATABASE", "bilrost")
+                .WithEnvironment("MARIADB_USER", "bilrost")
+                .WithEnvironment("MARIADB_PASSWORD", "Bilrost!Test1")
                 .WithEnvironment("MARIADB_ROOT_PASSWORD", "root")
                 .Build();
             await _container.StartAsync();

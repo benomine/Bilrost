@@ -25,14 +25,14 @@ jobs:
       - name: Build unit test projects
         run: |
           set -euo pipefail
-          mapfile -t projects < <(find tests -mindepth 2 -maxdepth 2 -type f -name '*.Tests.csproj' ! -path 'tests/Bifrost.Integration.Tests/*' | sort)
+          mapfile -t projects < <(find tests -mindepth 2 -maxdepth 2 -type f -name '*.Tests.csproj' ! -path 'tests/Bilrost.Integration.Tests/*' | sort)
           for project in "${projects[@]}"; do
             dotnet build "$project" -c Release -f ${{ matrix.tfm }}
           done
       - name: Run unit tests (MTP)
         run: |
           set -euo pipefail
-          mapfile -t projects < <(find tests -mindepth 2 -maxdepth 2 -type f -name '*.Tests.csproj' ! -path 'tests/Bifrost.Integration.Tests/*' | sort)
+          mapfile -t projects < <(find tests -mindepth 2 -maxdepth 2 -type f -name '*.Tests.csproj' ! -path 'tests/Bilrost.Integration.Tests/*' | sort)
           for project in "${projects[@]}"; do
             dotnet test "$project" -c Release -f ${{ matrix.tfm }} --no-build
           done
@@ -48,8 +48,8 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_PASSWORD: "Bifrost!Test1"
-          POSTGRES_USER: "bifrost"
+          POSTGRES_PASSWORD: "Bilrost!Test1"
+          POSTGRES_USER: "bilrost"
         options: >-
           --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
         ports: ["5432:5432"]
@@ -57,16 +57,16 @@ jobs:
         image: mcr.microsoft.com/mssql/server:2022-latest
         env:
           ACCEPT_EULA: "Y"
-          MSSQL_SA_PASSWORD: "Bifrost!Test1"
+          MSSQL_SA_PASSWORD: "Bilrost!Test1"
         options: >-
           --health-cmd "echo 'health' && exit 0" --health-interval 10s --health-timeout 5s --health-retries 5
         ports: ["1433:1433"]
       mariadb:
         image: mariadb:11.4
         env:
-          MARIADB_DATABASE: "bifrost_tests"
-          MARIADB_USER: "bifrost"
-          MARIADB_PASSWORD: "Bifrost!Test1"
+          MARIADB_DATABASE: "bilrost_tests"
+          MARIADB_USER: "bilrost"
+          MARIADB_PASSWORD: "Bilrost!Test1"
           MARIADB_ROOT_PASSWORD: "root"
         ports: ["3306:3306"]
         options: >-
@@ -74,18 +74,18 @@ jobs:
       mysql:
         image: mysql:8.4
         env:
-          MYSQL_DATABASE: "bifrost_tests"
-          MYSQL_USER: "bifrost"
-          MYSQL_PASSWORD: "Bifrost!Test1"
+          MYSQL_DATABASE: "bilrost_tests"
+          MYSQL_USER: "bilrost"
+          MYSQL_PASSWORD: "Bilrost!Test1"
           MYSQL_ROOT_PASSWORD: "root"
         ports: ["3307:3306"]
         options: >-
           --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD}" --health-interval 10s --health-timeout 5s --health-retries 10
     env:
-      BIFROST_TEST_POSTGRES: "Host=localhost;Port=5432;Username=bifrost;Password=Bifrost!Test1"
-      BIFROST_TEST_MSSQL: "Server=localhost,1433;Database=master;User Id=sa;Password=Bifrost!Test1;TrustServerCertificate=True"
-      BIFROST_TEST_MYSQL: "Server=localhost;Port=3307;Database=bifrost_tests;User=bifrost;Password=Bifrost!Test1;"
-      BIFROST_TEST_MARIADB: "Server=localhost;Port=3306;Database=bifrost_tests;User=bifrost;Password=Bifrost!Test1;"
+      BILROST_TEST_POSTGRES: "Host=localhost;Port=5432;Username=bilrost;Password=Bilrost!Test1"
+      BILROST_TEST_MSSQL: "Server=localhost,1433;Database=master;User Id=sa;Password=Bilrost!Test1;TrustServerCertificate=True"
+      BILROST_TEST_MYSQL: "Server=localhost;Port=3307;Database=bilrost_tests;User=bilrost;Password=Bilrost!Test1;"
+      BILROST_TEST_MARIADB: "Server=localhost;Port=3306;Database=bilrost_tests;User=bilrost;Password=Bilrost!Test1;"
     steps:
       - uses: actions/checkout@v7
 
@@ -95,7 +95,7 @@ jobs:
             10.0.x
             11.0.x
       - name: Run integration tests against live engines
-        run: dotnet test tests/Bifrost.Integration.Tests/Bifrost.Integration.Tests.csproj -c Release -f ${{ matrix.tfm }}
+        run: dotnet test tests/Bilrost.Integration.Tests/Bilrost.Integration.Tests.csproj -c Release -f ${{ matrix.tfm }}
 
   dashboard-e2e:
     name: Dashboard browser tests (${{ matrix.tfm }})
@@ -105,7 +105,7 @@ jobs:
       matrix:
         tfm: [net10.0, net11.0]
     env:
-      BIFROST_SAMPLE_TFM: ${{ matrix.tfm }}
+      BILROST_SAMPLE_TFM: ${{ matrix.tfm }}
     steps:
       - uses: actions/checkout@v7
 
@@ -118,13 +118,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: tests/Bifrost.Dashboard.Playwright/package-lock.json
+          cache-dependency-path: tests/Bilrost.Dashboard.Playwright/package-lock.json
       - name: Install Playwright test dependencies
         run: npm ci
-        working-directory: tests/Bifrost.Dashboard.Playwright
+        working-directory: tests/Bilrost.Dashboard.Playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-        working-directory: tests/Bifrost.Dashboard.Playwright
+        working-directory: tests/Bilrost.Dashboard.Playwright
       - name: Run dashboard browser tests
         run: npm test
-        working-directory: tests/Bifrost.Dashboard.Playwright
+        working-directory: tests/Bilrost.Dashboard.Playwright

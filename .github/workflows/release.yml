@@ -26,10 +26,10 @@ jobs:
             11.0.x
 
       - name: Build Release
-        run: dotnet build Bifrost.slnx -c Release
+        run: dotnet build Bilrost.slnx -c Release
 
       - name: Pack
-        run: dotnet pack Bifrost.slnx -c Release --no-build -o artifacts/nupkg
+        run: dotnet pack Bilrost.slnx -c Release --no-build -o artifacts/nupkg
 
       - name: NuGet login (OIDC)
         uses: NuGet/login@v1
@@ -39,10 +39,11 @@ jobs:
 
       - name: Publish to NuGet
         run: |
+          # No --skip-duplicate: a rejected upload must fail the job, not be
+          # silently reported as a success.
           dotnet nuget push "artifacts/nupkg/*.nupkg" \
             --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
-            --source https://api.nuget.org/v3/index.json \
-            --skip-duplicate
+            --source https://api.nuget.org/v3/index.json
 
       - name: Upload packages to GitHub Release
         env:
