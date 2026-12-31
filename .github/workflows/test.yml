@@ -15,7 +15,8 @@ jobs:
       matrix:
         tfm: [net10.0, net11.0]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
@@ -61,7 +62,8 @@ jobs:
       BIFROST_TEST_POSTGRES: "Host=localhost;Port=5432;Username=postgres;Password=postgres"
       BIFROST_TEST_MSSQL: "Server=localhost,1433;Database=master;User Id=sa;Password=Bifrost!Test1;TrustServerCertificate=True"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
@@ -80,7 +82,8 @@ jobs:
     env:
       BIFROST_SAMPLE_TFM: ${{ matrix.tfm }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
