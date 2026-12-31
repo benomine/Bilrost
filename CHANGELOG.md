@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/benomine/Bilrost/compare/v1.2.0...v1.3.0) (2026-12-31)
+
+
+### Features
+
+* **postgres:** injecter un NpgsqlDataSource partagé avec l'application ([304c75a](https://github.com/benomine/Bilrost/commit/304c75a701871e7cb27fd301bd7a009a50480d94957534b697e016209b555112))
+
 ## [1.2.0](https://github.com/benomine/Bilrost/compare/v1.1.0...v1.2.0) (2026-12-31)
 
 
