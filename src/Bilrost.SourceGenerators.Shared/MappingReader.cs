@@ -53,7 +53,6 @@ internal sealed class TypeModel
     public List<FieldModel> Ordered()
     {
         var copy = new List<FieldModel>(Fields);
-        var seen = 0;
         copy.Sort((a, b) =>
         {
             int byIndex = a.Index.CompareTo(b.Index);

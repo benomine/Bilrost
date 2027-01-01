@@ -12,6 +12,8 @@
     <Project Path="src/Bilrost.Csv/Bilrost.Csv.csproj" />
     <Project Path="src/Bilrost.Csv.SourceGenerators/Bilrost.Csv.SourceGenerators.csproj" />
     <Project Path="src/Bilrost.Data.SourceGenerators/Bilrost.Data.SourceGenerators.csproj" />
+    <Project Path="src/Bilrost.FixedWidth.SourceGenerators/Bilrost.FixedWidth.SourceGenerators.csproj" />
+    <Project Path="src/Bilrost.Excel.SourceGenerators/Bilrost.Excel.SourceGenerators.csproj" />
     <Project Path="src/Bilrost.Excel/Bilrost.Excel.csproj" />
     <Project Path="src/Bilrost.FixedWidth/Bilrost.FixedWidth.csproj" />
     <Project Path="src/Bilrost.Telemetry/Bilrost.Telemetry.csproj" />
