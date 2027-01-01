@@ -18,7 +18,7 @@
     <Product>Bilrost</Product>
     <PackageIcon>bilrost-icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <RepositoryType>git</RepositoryType>
     <DebugType>portable</DebugType>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
