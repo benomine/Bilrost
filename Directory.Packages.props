@@ -16,6 +16,8 @@
     <OpenTelemetryVersion>1.22.0</OpenTelemetryVersion>
     <YamlDotNetVersion>18.1.2</YamlDotNetVersion>
     <FluentUiBlazorVersion>5.2.0</FluentUiBlazorVersion>
+    <RoslynVersion>4.14.0</RoslynVersion>
+    <RoslynAnalyzersVersion>3.11.0</RoslynAnalyzersVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -75,5 +77,8 @@
     <PackageVersion Include="Microsoft.FluentUI.AspNetCore.Components" Version="$(FluentUiBlazorVersion)" />
     <PackageVersion Include="Microsoft.FluentUI.AspNetCore.Components.Charts" Version="$(FluentUiBlazorVersion)" />
     <PackageVersion Include="Microsoft.FluentUI.AspNetCore.Components.Icons" Version="$(FluentUiBlazorVersion)" />
+
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="$(RoslynAnalyzersVersion)" />
   </ItemGroup>
 </Project>

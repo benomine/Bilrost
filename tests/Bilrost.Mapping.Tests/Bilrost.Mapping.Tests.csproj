@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Bilrost.Mapping.Tests</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TestingPlatformReportFormat>junit</TestingPlatformReportFormat>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bilrost.Mapping\Bilrost.Mapping.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Csv\Bilrost.Csv.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Data.Sqlite\Bilrost.Data.Sqlite.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Testing\Bilrost.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Bilrost.Csv.SourceGenerators\Bilrost.Csv.SourceGenerators.csproj"
+      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Bilrost.Data.SourceGenerators\Bilrost.Data.SourceGenerators.csproj"
+      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Platform.MSBuild" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
+
+</Project>

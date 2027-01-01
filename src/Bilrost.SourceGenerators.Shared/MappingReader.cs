@@ -1,0 +1,360 @@
+namespace Bilrost.SourceGenerators.Shared;
+
+using System.Collections.Generic;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+/// <summary>One [Field]-annotated member of a mapped record.</summary>
+internal sealed class FieldModel
+{
+    public string MemberName;
+    public string Name;
+    public int Index = -1;
+    public string Column;
+    public string DbTypeDisplay;
+    public string Format;
+    public int Width;
+    public bool WriteOnly;
+    public bool ReadOnly;
+    public bool Assignable;
+    public ITypeSymbol MemberType;
+    public string MemberTypeDisplay;
+}
+
+/// <summary>A mapped record and one of its annotated members, read from the pipeline.</summary>
+internal sealed class MemberModel
+{
+    public INamedTypeSymbol Type;
+    public string Keyword;
+    public bool IsPartial;
+    public bool IsNested;
+    public FieldModel Field;
+}
+
+/// <summary>All annotated members of one mapped record.</summary>
+internal sealed class TypeModel
+{
+    public INamedTypeSymbol Type;
+    public string Keyword;
+    public bool IsPartial;
+    public bool IsNested;
+    public readonly List<FieldModel> Fields = new List<FieldModel>();
+
+    public string FullDisplayName => Type.ToDisplayString(MappingReader.Display);
+    public string Accessibility => AccessibilityOf(Type);
+    public string Namespace => Type.ContainingNamespace is INamespaceSymbol ns && !ns.IsGlobalNamespace
+        ? ns.ToDisplayString()
+        : null;
+    public string SimpleName => Type.Name;
+
+    /// <summary>Annotated members ordered by their declared position, stable within a position.</summary>
+    public List<FieldModel> Ordered()
+    {
+        var copy = new List<FieldModel>(Fields);
+        var seen = 0;
+        copy.Sort((a, b) =>
+        {
+            int byIndex = a.Index.CompareTo(b.Index);
+            return byIndex != 0 ? byIndex : 0;
+        });
+        return copy;
+    }
+
+    private static string AccessibilityOf(INamedTypeSymbol type)
+    {
+        return type.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Public ? "public" : "internal";
+    }
+}
+
+/// <summary>
+/// Reads the [Field] attributes from the Roslyn pipeline: the attribute arguments are compile-time
+/// constants, so the whole mapping (position, column, database type, format, width) is known before
+/// the generated code is emitted.
+/// </summary>
+internal static class MappingReader
+{
+    public const string FieldAttributeName = "Bilrost.Mapping.FieldAttribute";
+
+    public static readonly SymbolDisplayFormat Display = new SymbolDisplayFormat(
+        globalNamespaceStyle: SymbolDisplayGlobalNamespaceStyle.Omitted,
+        typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
+        genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
+        miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes);
+
+    /// <summary>Reads one annotated member; returns null when it cannot be mapped.</summary>
+    public static MemberModel Read(GeneratorAttributeSyntaxContext context)
+    {
+        var member = context.TargetSymbol;
+        ITypeSymbol memberType;
+        if (member is IFieldSymbol field)
+        {
+            memberType = field.Type;
+        }
+        else if (member is IPropertySymbol property)
+        {
+            memberType = property.Type;
+        }
+        else
+        {
+            return null;
+        }
+
+        var data = FindFieldAttribute(member);
+        if (data is null)
+        {
+            return null;
+        }
+
+        var type = member.ContainingType;
+        if (type is null)
+        {
+            return null;
+        }
+
+        var keyword = KeywordOf(type);
+        if (keyword is null)
+        {
+            return null;
+        }
+
+        var model = new FieldModel();
+        model.MemberName = member.Name;
+        model.MemberType = memberType;
+        model.MemberTypeDisplay = memberType.ToDisplayString(Display);
+        model.Assignable = IsAssignable(member);
+        foreach (var argument in data.ConstructorArguments)
+        {
+            model.Name = argument.Value as string;
+            break;
+        }
+
+        foreach (var named in data.NamedArguments)
+        {
+            switch (named.Key)
+            {
+                case "Index":
+                    model.Index = (int)named.Value.Value;
+                    break;
+                case "Column":
+                    model.Column = named.Value.Value as string;
+                    break;
+                case "DbType":
+                    model.DbTypeDisplay = EnumMemberOf(named.Value.Type, (int)named.Value.Value);
+                    break;
+                case "Format":
+                    model.Format = named.Value.Value as string;
+                    break;
+                case "Width":
+                    model.Width = (int)named.Value.Value;
+                    break;
+                case "WriteOnly":
+                    model.WriteOnly = (bool)named.Value.Value;
+                    break;
+                case "ReadOnly":
+                    model.ReadOnly = (bool)named.Value.Value;
+                    break;
+            }
+        }
+
+        return new MemberModel
+        {
+            Type = type,
+            Keyword = keyword,
+            IsPartial = IsPartial(type),
+            IsNested = type.ContainingType is not null,
+            Field = model,
+        };
+    }
+
+    /// <summary>Groups members by record, keeping the declaration order of the records.</summary>
+    public static List<TypeModel> Group(IEnumerable<MemberModel> members)
+    {
+        var map = new Dictionary<INamedTypeSymbol, TypeModel>(SymbolEqualityComparer.Default);
+        var order = new List<TypeModel>();
+        foreach (var member in members)
+        {
+            if (member is null)
+            {
+                continue;
+            }
+
+            if (!map.TryGetValue(member.Type, out var type))
+            {
+                type = new TypeModel
+                {
+                    Type = member.Type,
+                    Keyword = member.Keyword,
+                    IsPartial = member.IsPartial,
+                    IsNested = member.IsNested,
+                };
+                map[member.Type] = type;
+                order.Add(type);
+            }
+
+            type.Fields.Add(member.Field);
+        }
+
+        return order;
+    }
+
+    /// <summary>True when the type implements <c>ISpanParsable&lt;itself&gt;</c>, so a span parse is emitted.</summary>
+    public static bool IsSpanParsable(ITypeSymbol type)
+    {
+        foreach (var iface in type.AllInterfaces)
+        {
+            if (iface.ToDisplayString(Display) == "System.ISpanParsable<" + type.ToDisplayString(Display) + ">")
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The database type of a member when the attribute does not set one.</summary>
+    public static string DefaultDbType(string display)
+    {
+        return display switch
+        {
+            "byte" => "System.Data.DbType.Byte",
+            "sbyte" => "System.Data.DbType.SByte",
+            "short" => "System.Data.DbType.Int16",
+            "ushort" => "System.Data.DbType.UInt16",
+            "int" => "System.Data.DbType.Int32",
+            "uint" => "System.Data.DbType.UInt32",
+            "long" => "System.Data.DbType.Int64",
+            "ulong" => "System.Data.DbType.UInt64",
+            "float" => "System.Data.DbType.Single",
+            "double" => "System.Data.DbType.Double",
+            "decimal" => "System.Data.DbType.Decimal",
+            "bool" => "System.Data.DbType.Boolean",
+            "char" => "System.Data.DbType.String",
+            "string" => "System.Data.DbType.String",
+            "System.Guid" => "System.Data.DbType.Guid",
+            "System.DateTime" => "System.Data.DbType.DateTime",
+            "System.DateTimeOffset" => "System.Data.DbType.DateTimeOffset",
+            "System.TimeSpan" => "System.Data.DbType.Time",
+            "System.DateOnly" => "System.Data.DbType.Date",
+            "System.TimeOnly" => "System.Data.DbType.Time",
+            _ => null,
+        };
+    }
+
+    /// <summary>Escapes text for a generated string literal.</summary>
+    public static string Literal(string text)
+    {
+        var builder = new System.Text.StringBuilder("\"");
+        foreach (var c in text)
+        {
+            switch (c)
+            {
+                case '"': builder.Append("\\\""); break;
+                case '\\': builder.Append("\\\\"); break;
+                case '\n': builder.Append("\\n"); break;
+                case '\r': builder.Append("\\r"); break;
+                case '\t': builder.Append("\\t"); break;
+                case '\0': builder.Append("\\0"); break;
+                default: builder.Append(c); break;
+            }
+        }
+
+        return builder.Append("\"").ToString();
+    }
+
+    private static AttributeData FindFieldAttribute(ISymbol member)
+    {
+        foreach (var data in member.GetAttributes())
+        {
+            var ctor = data.AttributeClass;
+            if (ctor is null)
+            {
+                continue;
+            }
+
+            if (ctor.Name != "FieldAttribute")
+            {
+                continue;
+            }
+
+            if (ctor.ContainingNamespace is INamespaceSymbol ns && ns.ToDisplayString() == "Bilrost.Mapping")
+            {
+                return data;
+            }
+        }
+
+        return null;
+    }
+
+    private static string EnumMemberOf(ITypeSymbol enumType, int value)
+    {
+        if (enumType is INamedTypeSymbol named)
+        {
+            foreach (var field in named.GetMembers())
+            {
+                if (field is IFieldSymbol f && f.HasConstantValue && Equals(f.ConstantValue, value))
+                {
+                    return named.ToDisplayString(Display) + "." + f.Name;
+                }
+            }
+        }
+
+        return "System.Data.DbType.Object";
+    }
+
+    private static bool IsAssignable(ISymbol member)
+    {
+        if (member is IFieldSymbol field)
+        {
+            return !field.IsReadOnly && !field.IsStatic;
+        }
+
+        if (member is IPropertySymbol property)
+        {
+            return property.SetMethod is not null && !property.SetMethod.IsStatic;
+        }
+
+        return false;
+    }
+
+    private static string KeywordOf(INamedTypeSymbol type)
+    {
+        foreach (var reference in type.DeclaringSyntaxReferences)
+        {
+            var node = reference.GetSyntax();
+            if (node is RecordDeclarationSyntax record)
+            {
+                return record.ChildTokens().Any(token => token.IsKind(SyntaxKind.StructKeyword))
+                    ? "record struct"
+                    : "record";
+            }
+
+            if (node is StructDeclarationSyntax)
+            {
+                return "struct";
+            }
+
+            if (node is ClassDeclarationSyntax)
+            {
+                return "class";
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsPartial(INamedTypeSymbol type)
+    {
+        foreach (var reference in type.DeclaringSyntaxReferences)
+        {
+            if (reference.GetSyntax() is TypeDeclarationSyntax declaration
+                && declaration.Modifiers.Any(SyntaxKind.PartialKeyword))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
