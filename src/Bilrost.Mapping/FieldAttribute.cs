@@ -1,7 +1,6 @@
 namespace Bilrost.Mapping;
 
 using System.Data;
-using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
 /// Declares one mapped field of a batch record. The same attribute feeds the CSV reader mapper,
@@ -31,8 +30,10 @@ public sealed class FieldAttribute : Attribute
     /// <summary>Database type of the parameter; defaults to the type of the property.</summary>
     public DbType DbType { get; set; } = DbType.Object;
 
-    /// <summary>Parse and format pattern, for example <c>dd/MM/yyyy</c>. Unset means the invariant pattern.</summary>
-    [StringSyntax(StringSyntaxAttribute.DateTimeFormat)]
+    /// <summary>
+    /// Parse and format pattern, for example <c>dd/MM/yyyy</c>. Unset means the invariant pattern.
+    /// The pattern follows the field type: date, time, timespan, numeric, GUID, or enum specifiers.
+    /// </summary>
     public string? Format { get; set; }
 
     /// <summary>Fixed-width column width, in characters. Zero means the field is not fixed-width.</summary>

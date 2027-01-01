@@ -43,7 +43,7 @@ public partial record MappedPerson
 | `Index` | Zero-based position of the field in the record. `-1` means the field is not positional. |
 | `Column` | Database parameter name; defaults to `Name`. |
 | `DbType` | `System.Data.DbType` of the parameter; defaults to the type of the property. |
-| `Format` | Parse and format pattern, such as `dd/MM/yyyy`. Unset means the invariant pattern. |
+| `Format` | Parse and format pattern, such as `dd/MM/yyyy`. Unset means the invariant pattern. The pattern follows the field type: date, time, timespan, numeric, GUID, or enum specifiers. |
 | `Width` | Fixed-width column width in characters. Zero means the field is not fixed-width. |
 | `WriteOnly` | The field is written to the sink and never read from the source. |
 | `ReadOnly` | The field is read from the source and never written to the sink. |
