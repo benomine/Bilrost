@@ -1,8 +1,6 @@
 # Bilrost
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/benomine/Bilrost/main/assets/bilrost-icon.png" alt="Bilrost logo" width="144" />
-</p>
+![Bilrost logo](https://raw.githubusercontent.com/benomine/Bilrost/main/assets/bilrost-logo-small.png)
 
 A **Spring Batch–style batch framework for .NET**, built for `net10.0` and `net11.0` (SDK 11.0.101).
 Job/step execution with persistent metadata, restartability, chunk-oriented processing, retry/skip
