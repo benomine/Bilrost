@@ -80,6 +80,11 @@ Restartability: launching the same job with the same **identifying** `JobParamet
 | `Bilrost.Csv` | CSV reader/writer on **Sep** (span-native CSV engine) |
 | `Bilrost.Excel` | Excel (xlsx) reader/writer on **MiniExcel** |
 | `Bilrost.FixedWidth` | Fixed-width flat files: column spans, spaces **and** tabs as padding, zero-padding columns |
+| `Bilrost.Mapping` | One `[Field]` attribute describing a record field once: position, width, format, column, type |
+| `Bilrost.Csv.SourceGenerators` | Analyzer package emitting the CSV row mapper and `NewCsvReader` from `[Field]` |
+| `Bilrost.FixedWidth.SourceGenerators` | Analyzer package emitting the column set, line mapper, line writer, and both factories from `[Field]` |
+| `Bilrost.Excel.SourceGenerators` | Analyzer package emitting the Excel row mapper and `NewExcelReader` from `[Field]` |
+| `Bilrost.Data.SourceGenerators` | Analyzer package emitting the `DbParameter` array, the value binder, and `NewDbWriter` from `[Field]` |
 | `Bilrost.Telemetry` | OpenTelemetry bridge over `ActivitySource`/`Meter` |
 | `Bilrost.Aspire` | Aspire runtime: `AddBilrostPostgres` / `AddBilrostSqlServer` / `AddBilrostMySql` / `AddBilrostMariaDb` / `AddBilrostSqlite` on `IHostApplicationBuilder`, connection-string-by-name extensions, OpenTelemetry bridge |
 | `Bilrost.Aspire.Hosting` | Aspire AppHost: `AddBilrostPostgres` / `AddBilrostSqlServer` / `AddBilrostMySql` / `AddBilrostMariaDb` / `AddBilrostSqlite` resources, `WithBilrostReference` |

@@ -30,6 +30,7 @@ const sidebars = {
         "guides/samples",
         "guides/aspire",
         "guides/file-formats",
+        "guides/mapping-attributes",
         "guides/testing",
       ],
     },

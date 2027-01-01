@@ -15,6 +15,11 @@ Bilrost is divided into projects/packages by capability:
 | `Bilrost.Csv` | CSV readers and writers |
 | `Bilrost.Excel` | Excel (`.xlsx`) readers and writers |
 | `Bilrost.FixedWidth` | Fixed-width file adapters |
+| `Bilrost.Mapping` | The `[Field]` attribute describing a record field once: position, width, format, column, and database type |
+| `Bilrost.Csv.SourceGenerators` | Analyzer package emitting the CSV row mapper and reader factory from `[Field]` |
+| `Bilrost.FixedWidth.SourceGenerators` | Analyzer package emitting the fixed-width column set, mapper, writer, and factories from `[Field]` |
+| `Bilrost.Excel.SourceGenerators` | Analyzer package emitting the Excel row mapper and reader factory from `[Field]` |
+| `Bilrost.Data.SourceGenerators` | Analyzer package emitting the database parameter array, value binder, and writer factory from `[Field]` |
 | `Bilrost.Telemetry` | OpenTelemetry integration over BCL tracing and metrics |
 | `Bilrost.Dashboard` | Read-only Fluent UI Blazor dashboard for persisted job executions |
 | `Bilrost.Aspire` | Aspire service-side integration |

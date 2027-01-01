@@ -20,6 +20,10 @@ dotnet add package Bilrost.FixedWidth
 The commands are alternatives; add the package for the format used by your job. See the
 [complete package reference](../reference/packages.md) for the other Bilrost packages.
 
+The delegates below are written by hand. When the record carries `[Field]` attributes, the
+[source generators](mapping-attributes.md) emit the same mappers, the fixed-width layout, and the
+database parameters from the attributes.
+
 The examples use this simple item model:
 
 ```csharp
