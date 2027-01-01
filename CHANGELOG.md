@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0](https://github.com/benomine/Bilrost/compare/v1.4.0...v1.5.0) (2027-01-01)
+
+
+### Features
+
+* petit logo pour readme ([5bf1e9a](https://github.com/benomine/Bilrost/commit/5bf1e9ade78a2d32dfe4ab535abb04dfd70e97a53501ce72d72c8e1fbbd009b5))
+* petit logo pour readme ([82fa8de](https://github.com/benomine/Bilrost/commit/82fa8dec182954da63ae842048f16096af1842c2333b3e207d78885e2fd7b646))
+
 ## [1.4.0](https://github.com/benomine/Bilrost/compare/v1.3.0...v1.4.0) (2026-12-31)
 
 
