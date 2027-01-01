@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.0](https://github.com/benomine/Bilrost/compare/v1.5.0...v1.6.0) (2027-01-01)
+
+
+### Features
+
+* **mapping:** coloration syntaxique du Format avec StringSyntax ([3622406](https://github.com/benomine/Bilrost/commit/3622406f5e1097a3a877ea6d27ad92b0a19fcdd12d38ff5f44888b5d963e0854))
+* **mapping:** générer le fixed-width et l'Excel depuis les attributs [Field] ([a5ffcaf](https://github.com/benomine/Bilrost/commit/a5ffcaf34c635c2ccafac5271a1501e43fe86ea902138134dbbfb34a92ecc85f))
+* **mapping:** générer les délégués de parsing et d'écriture depuis les attributs [Field] ([76cdcee](https://github.com/benomine/Bilrost/commit/76cdcee7d348cbeae53d2f2407c52de566cc2e1f4185befb32d868d407b67f72))
+
 ## [1.5.0](https://github.com/benomine/Bilrost/compare/v1.4.0...v1.5.0) (2027-01-01)
 
 
