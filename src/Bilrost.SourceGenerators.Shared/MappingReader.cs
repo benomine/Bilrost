@@ -83,9 +83,9 @@ internal static class MappingReader
         miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes);
 
     /// <summary>Reads one annotated member; returns null when it cannot be mapped.</summary>
-    public static MemberModel Read(GeneratorAttributeSyntaxContext context)
+    public static MemberModel Read(GeneratorSyntaxContext context)
     {
-        var member = context.TargetSymbol;
+        var member = context.SemanticModel.GetDeclaredSymbol(context.Node);
         ITypeSymbol memberType;
         if (member is IFieldSymbol field)
         {
@@ -262,28 +262,64 @@ internal static class MappingReader
         return builder.Append("\"").ToString();
     }
 
+    /// <summary>
+    /// Cheap syntax filter: true when a member carries an attribute named <c>Field</c> or a variant
+    /// ending with <c>Field</c>, such as <c>DateField</c> or <c>GuidField</c>. The symbol check in
+    /// <see cref="FindFieldAttribute"/> then confirms that the attribute derives from the mapping attribute.
+    /// </summary>
+    public static bool HasFieldCandidate(SyntaxNode node)
+    {
+        SyntaxList<AttributeListSyntax> lists = node is PropertyDeclarationSyntax property
+            ? property.AttributeLists
+            : node is FieldDeclarationSyntax field ? field.AttributeLists : default;
+
+        foreach (var list in lists)
+        {
+            foreach (var attribute in list.Attributes)
+            {
+                var name = attribute.Name.ToString();
+                if (name.EndsWith("Attribute"))
+                {
+                    name = name.Substring(0, name.Length - "Attribute".Length);
+                }
+
+                if (name.EndsWith("Field"))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static AttributeData FindFieldAttribute(ISymbol member)
     {
         foreach (var data in member.GetAttributes())
         {
-            var ctor = data.AttributeClass;
-            if (ctor is null)
-            {
-                continue;
-            }
-
-            if (ctor.Name != "FieldAttribute")
-            {
-                continue;
-            }
-
-            if (ctor.ContainingNamespace is INamespaceSymbol ns && ns.ToDisplayString() == "Bilrost.Mapping")
+            if (IsFieldAttribute(data.AttributeClass))
             {
                 return data;
             }
         }
 
         return null;
+    }
+
+    /// <summary>True for <c>[Field]</c> and for the typed variants derived from it, such as <c>[DateField]</c>.</summary>
+    private static bool IsFieldAttribute(INamedTypeSymbol ctor)
+    {
+        for (var type = ctor; type is not null; type = type.BaseType)
+        {
+            if (type.Name == "FieldAttribute"
+                && type.ContainingNamespace is INamespaceSymbol ns
+                && ns.ToDisplayString() == "Bilrost.Mapping")
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static string EnumMemberOf(ITypeSymbol enumType, int value)

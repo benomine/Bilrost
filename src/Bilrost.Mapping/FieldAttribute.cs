@@ -8,7 +8,7 @@ using System.Data;
 /// adapter packages read it and emit the delegates.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false, Inherited = false)]
-public sealed class FieldAttribute : Attribute
+public class FieldAttribute : Attribute
 {
     /// <summary>Names the field with the logical column name used by the source and the sink.</summary>
     /// <param name="name">Column header, Excel key, and default database column name.</param>

@@ -80,5 +80,41 @@ public sealed class GeneratedFormatTests
         await Assert.That(account!.Name).IsEqualTo("Ada");
     }
 
+    [Test]
+    public async Task Typed_field_attributes_are_laid_out_by_the_fixed_width_generator()
+    {
+        var columns = MappedMeasure.FixedWidthColumns;
+
+        await Assert.That(columns.Count).IsEqualTo(2);
+        await Assert.That(columns[0].Start).IsEqualTo(0);
+        await Assert.That(columns[0].Length).IsEqualTo(8);
+        await Assert.That(columns[1].Start).IsEqualTo(8);
+        await Assert.That(columns[1].Length).IsEqualTo(36);
+        await Assert.That(columns.TotalWidth).IsEqualTo(44);
+    }
+
+    [Test]
+    public async Task Typed_field_attributes_round_trip_through_the_fixed_width_writer()
+    {
+        var key = Guid.Parse("6b2a6b2a-6b2a-6b2a-6b2a-6b2a6b2a6b2a");
+        using var stream = new MemoryStream();
+
+        using (var writer = MappedMeasure.NewFixedWidthWriter(stream))
+        {
+            await writer.WriteAsync(new MappedMeasure[]
+            {
+                new MappedMeasure { Total = 1234.56m, Key = key },
+            }, CancellationToken.None);
+        }
+
+        using var reader = MappedMeasure.NewFixedWidthReader(new MemoryStream(stream.ToArray()));
+
+        MappedMeasure? measure = await reader.ReadAsync(CancellationToken.None);
+
+        await Assert.That(measure).IsNotNull();
+        await Assert.That(measure!.Total).IsEqualTo(1234.56m);
+        await Assert.That(measure!.Key).IsEqualTo(key);
+    }
+
     private static MemoryStream Fixed(string content) => new(Encoding.UTF8.GetBytes(content));
 }

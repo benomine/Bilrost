@@ -13,9 +13,8 @@ public sealed class CsvSourceGenerator : IIncrementalGenerator
 {
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        var members = context.SyntaxProvider.ForAttributeWithMetadataName(
-            MappingReader.FieldAttributeName,
-            static (node, _) => node is PropertyDeclarationSyntax || node is FieldDeclarationSyntax,
+        var members = context.SyntaxProvider.CreateSyntaxProvider(
+            static (node, _) => MappingReader.HasFieldCandidate(node),
             static (ctx, ct) => MappingReader.Read(ctx));
 
         context.RegisterSourceOutput(members.Collect(), static (context, members) =>

@@ -43,7 +43,7 @@ public partial record MappedPerson
 | `Index` | Zero-based position of the field in the record. `-1` means the field is not positional. |
 | `Column` | Database parameter name; defaults to `Name`. |
 | `DbType` | `System.Data.DbType` of the parameter; defaults to the type of the property. |
-| `Format` | Parse and format pattern, such as `dd/MM/yyyy`. Unset means the invariant pattern. The pattern follows the field type: date, time, timespan, numeric, GUID, or enum specifiers. |
+| `Format` | Parse and format pattern, such as `dd/MM/yyyy`. Unset means the invariant pattern. The pattern follows the field type: date, time, timespan, numeric, GUID, or enum specifiers. Parsing honors it only for the types that expose `ParseExact` (`DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`). |
 | `Width` | Fixed-width column width in characters. Zero means the field is not fixed-width. |
 | `WriteOnly` | The field is written to the sink and never read from the source. |
 | `ReadOnly` | The field is read from the source and never written to the sink. |
@@ -51,6 +51,38 @@ public partial record MappedPerson
 The attribute arguments are compile-time constants, so they must be literals. `Index` and `Width` drive
 the layout; `Column`, `DbType` and `Format` drive the database binding; `Format` also drives the text
 parsing and rendering, so the same pattern reads and writes the field.
+
+## Typed field attributes
+
+`FieldAttribute` is the base class of seven typed variants that carry the same properties and add
+editor coloring to `Format`, so a pattern is highlighted as the syntax of its own type:
+
+| Attribute | Field type it is meant for | `Format` is colored as |
+|---|---|---|
+| `[DateField]` | `DateOnly` | `DateOnly` patterns, such as `dd/MM/yyyy` |
+| `[TimeField]` | `TimeOnly` | `TimeOnly` patterns, such as `HH:mm:ss` |
+| `[DateTimeField]` | `DateTime` and `DateTimeOffset` | `DateTime` patterns, such as `yyyy-MM-dd HH:mm` |
+| `[TimeSpanField]` | `TimeSpan` | `TimeSpan` patterns, such as `c` |
+| `[NumericField]` | `int`, `decimal`, `double` and friends | numeric format specifiers, such as `N2` |
+| `[GuidField]` | `Guid` | GUID format specifiers, such as `D` |
+| `[EnumField]` | an enum | enum format specifiers, such as `G` |
+
+```csharp
+[NumericField("total", Index = 0, Width = 8)]
+public decimal Total { get; init; }
+
+[GuidField("key", Index = 1, Width = 36)]
+public Guid Key { get; init; }
+```
+
+The generators accept the variants wherever they accept `[Field]`: the reader walks the inheritance
+chain, so every variant is read as a mapping attribute. They add no properties and no defaults, so the
+behavior stays the same. Only the coloring changes.
+
+A `Format` on a numeric, GUID, or enum field shapes the written text of the fixed-width writer, and the
+pattern is only a hint for the editor there. Reading such a field through a pattern is not supported:
+the CSV and fixed-width generators report `BCSV005` or `BFWD006` and skip the field, so leave `Format`
+unset for them and let the invariant parse read the value.
 
 ## What each generator emits
 

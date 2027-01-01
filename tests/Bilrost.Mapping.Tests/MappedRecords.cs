@@ -11,7 +11,7 @@ public partial record MappedPerson
     [Field("name", Index = 1, Width = 20)]
     public string Name { get; init; } = string.Empty;
 
-    [Field("date_of_birth", Index = 2, Column = "dob", Format = "dd/MM/yyyy", Width = 10)]
+    [DateField("date_of_birth", Index = 2, Column = "dob", Format = "dd/MM/yyyy", Width = 10)]
     public DateOnly DateOfBirth { get; init; }
 }
 
@@ -33,4 +33,14 @@ public partial record MappedAccount
 
     [Field("Name", Index = 1, Width = 12)]
     public string Name { get; init; } = string.Empty;
+}
+
+/// <summary>A record mapped by the typed field attributes, so each format string is colored as its own language.</summary>
+public partial record MappedMeasure
+{
+    [NumericField("total", Index = 0, Width = 8)]
+    public decimal Total { get; init; }
+
+    [GuidField("key", Index = 1, Width = 36)]
+    public Guid Key { get; init; }
 }
