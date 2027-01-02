@@ -181,11 +181,14 @@ public partial record MappedCustomer
 |---|---|
 | `DbTable` | Table name, schema-qualified when a schema is declared (`sales.CUSTOMER`). |
 | `DbColumns` | Column names in `Index` order, skipping `WriteOnly` fields. |
+| `DbSchema` / `DbTableName` | Schema declared by `[Table]` (null when absent) and table name, unqualified. |
+| `DbTableColumns` | One `Bilrost.Data.TableColumn` per mapped column: name, `DbType`, declared `Width`, and the `[KeyField]` flag. |
 | `InsertSql` | `INSERT INTO sales.CUSTOMER (CUSTOMER_ID, NAME, DOB) VALUES (@CUSTOMER_ID, @NAME, @DOB)`. |
 | `UpdateSql` | `SET` on the non-key columns, `WHERE` on the key columns. |
 | `DeleteSql` | `DELETE FROM` with a `WHERE` on the key columns. |
 | `SelectSql` | `SELECT` of the `DbColumns` from the table. |
 | `NewDbInsertWriter` / `NewDbUpdateWriter` / `NewDbDeleteWriter` | Writers for the generated statements, with the generated parameters and binder; only `connectionFactory` and `transactional` are passed. |
+| `NewDbCreateTableSql(dialect)` / `NewDbDropTableSql(dialect)` | Idempotent DDL for the table, built by the dialect: each engine types every column with its own column type (`BIGINT`/`INTEGER`, `VARCHAR(30)`/`TEXT`, `UUID`/`UNIQUEIDENTIFIER`/`TEXT`), quotes the identifiers, qualifies the schema, and puts the `[KeyField]` columns in the primary key. |
 
 The text is provider-neutral: identifiers are bare and parameters are named `@name`. Quote it through
 `ISqlDialect` (`QuoteIdentifier`, `Qualify`) when you send it to a database that needs its own
@@ -201,6 +204,22 @@ await insert.CommitAsync(CancellationToken.None);
 The writer is transactional by default, so a chunk is committed with `CommitAsync` at each chunk
 boundary; disposing the writer rolls back what is not committed. `RowsAffected` counts the rows the
 chunk executed.
+
+The table itself comes from the same columns, typed by the engine you write to:
+
+```csharp
+var dialect = new PostgresSqlDialect("bilrost");
+using var setup = new NpgsqlConnection(connectionstring);
+setup.Open();
+
+using var create = new NpgsqlCommand(MappedCustomer.NewDbCreateTableSql(dialect), setup);
+await create.ExecuteNonQueryAsync(CancellationToken.None);
+```
+
+`DbTableColumns` is the shared contract: the name, `DbType`, `Width`, and key flag of every mapped
+field. The dialect turns it into the primary key and the column types, so the same record gives
+`"CUSTOMER_ID" BIGINT` on Postgres, `[CUSTOMER_ID] BIGINT` on SQL Server, and `"CUSTOMER_ID" INTEGER`
+on SQLite. The DDL members are emitted only when the project references `Bilrost.Data`.
 
 ## Diagnostics
 

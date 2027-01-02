@@ -84,15 +84,15 @@ public sealed class RelationalSequenceIdentityTests
 
         public override string QuoteIdentifier(string identifier) => $"\"{identifier}\"";
 
-        protected override string TextType => "TEXT";
+        public override string TextType => "TEXT";
 
-        protected override string VarcharType(int length) => "TEXT";
+        public override string VarcharType(int length) => "TEXT";
 
-        protected override string BigIntType => "INTEGER";
+        public override string BigIntType => "INTEGER";
 
-        protected override string CharType => "CHAR(1)";
+        public override string CharType => "CHAR(1)";
 
-        protected override string TimestampType => "TEXT";
+        public override string TimestampType => "TEXT";
 
         public override IdentityStrategy IdentityStrategy => IdentityStrategy.Sequence;
 

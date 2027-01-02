@@ -30,19 +30,35 @@ public sealed class SqliteSqlDialect : RelationalSqlDialect
 
     /// <summary>Unbounded text for the <c>SHORT_CONTEXT</c> payload: SQLite has no length limits, so
     /// bounded strings are also declared as <c>TEXT</c>.</summary>
-    protected override string TextType => "TEXT";
+    public override string TextType => "TEXT";
 
     /// <inheritdoc/>
-    protected override string VarcharType(int length) => TextType;
+    public override string VarcharType(int length) => TextType;
 
     /// <inheritdoc/>
-    protected override string BigIntType => "INTEGER";
+    public override string BigIntType => "INTEGER";
 
     /// <inheritdoc/>
-    protected override string CharType => "CHAR(1)";
+    public override string CharType => "CHAR(1)";
+
 
     /// <summary>Timestamps are ISO-8601 UTC text, which SQLite sorts and compares lexicographically.</summary>
-    protected override string TimestampType => "TEXT";
+    public override string TimestampType => "TEXT";
+
+    /// <summary>SQLite has no date affinity; a date without a time is ISO-8601 text.</summary>
+    public override string DateType => "TEXT";
+
+    /// <summary>SQLite has no time-of-day affinity; the value is stored as text.</summary>
+    public override string TimeType => "TEXT";
+
+    /// <summary>SQLite has no UUID type; a GUID is stored as its text form.</summary>
+    public override string GuidType => "TEXT";
+
+    /// <summary>Exact numbers use SQLite's NUMERIC affinity, which keeps integers as integers.</summary>
+    public override string DecimalType => "NUMERIC";
+
+    /// <summary>SQLite has no boolean type; the flag is stored as an integer 0/1.</summary>
+    public override string BooleanType => "INTEGER";
 
     /// <summary>SQLite produces row ids from the autoincrement primary key at insert time; the id comes
     /// back through the base class's <c>INSERT ... RETURNING</c> statements.</summary>

@@ -30,20 +30,26 @@ public sealed class SqlServerSqlDialect : RelationalSqlDialect
         => $"[{identifier}]";
 
     /// <summary>Unbounded Unicode text for the <c>SHORT_CONTEXT</c> payload: <c>NVARCHAR(MAX)</c>.</summary>
-    protected override string TextType => "NVARCHAR(MAX)";
+    public override string TextType => "NVARCHAR(MAX)";
 
     /// <inheritdoc/>
-    protected override string VarcharType(int length)
+    public override string VarcharType(int length)
         => $"NVARCHAR({length.ToString(CultureInfo.InvariantCulture)})";
 
     /// <inheritdoc/>
-    protected override string BigIntType => "BIGINT";
+    public override string BigIntType => "BIGINT";
 
     /// <inheritdoc/>
-    protected override string CharType => "CHAR(1)";
+    public override string CharType => "CHAR(1)";
+
+    /// <summary>SQL Server stores a 16-byte identifier as <c>UNIQUEIDENTIFIER</c>.</summary>
+    public override string GuidType => "UNIQUEIDENTIFIER";
+
+    /// <summary>SQL Server stores a true/false flag as <c>BIT</c>.</summary>
+    public override string BooleanType => "BIT";
 
     /// <inheritdoc/>
-    protected override string TimestampType => "DATETIME2";
+    public override string TimestampType => "DATETIME2";
 
     /// <summary>SQL Server produces row ids from named sequences before the insert; there is no
     /// <c>RETURNING</c> clause, so the id comes from <see cref="NextIdSql(string)"/>.</summary>

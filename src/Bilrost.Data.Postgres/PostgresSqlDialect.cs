@@ -29,19 +29,25 @@ public sealed class PostgresSqlDialect : RelationalSqlDialect
     /// Context columns are <c>TEXT</c>: the serialized JSON payload is sent as a string parameter, and
     /// Postgres rejects an uncast text parameter into a <c>JSONB</c> column (SQLSTATE 42804).
     /// </summary>
-    protected override string TextType => "TEXT";
+    public override string TextType => "TEXT";
 
     /// <inheritdoc/>
-    protected override string VarcharType(int length) => $"VARCHAR({length.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
+    public override string VarcharType(int length) => $"VARCHAR({length.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
 
     /// <inheritdoc/>
-    protected override string BigIntType => "BIGINT";
+    public override string BigIntType => "BIGINT";
 
     /// <inheritdoc/>
-    protected override string CharType => "CHAR(1)";
+    public override string CharType => "CHAR(1)";
+
+    /// <summary>Postgres stores a 16-byte identifier as <c>UUID</c>.</summary>
+    public override string GuidType => "UUID";
 
     /// <inheritdoc/>
-    protected override string TimestampType => "TIMESTAMPTZ";
+    public override string DecimalType => "NUMERIC";
+
+    /// <inheritdoc/>
+    public override string TimestampType => "TIMESTAMPTZ";
 
     /// <summary>Postgres produces row ids from a named sequence before the insert.</summary>
     public override IdentityStrategy IdentityStrategy => IdentityStrategy.Sequence;

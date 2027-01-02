@@ -30,19 +30,19 @@ public sealed class MariaDbSqlDialect : RelationalSqlDialect
         => $"`{identifier}`";
 
     /// <summary>Unbounded text for the <c>SHORT_CONTEXT</c> payload.</summary>
-    protected override string TextType => "LONGTEXT";
+    public override string TextType => "LONGTEXT";
 
     /// <inheritdoc/>
-    protected override string VarcharType(int length) => $"VARCHAR({length})";
+    public override string VarcharType(int length) => $"VARCHAR({length})";
 
     /// <inheritdoc/>
-    protected override string BigIntType => "BIGINT";
+    public override string BigIntType => "BIGINT";
 
     /// <inheritdoc/>
-    protected override string CharType => "CHAR(1)";
+    public override string CharType => "CHAR(1)";
 
     /// <summary>Microsecond-precision timestamps; the engine stores UTC instants.</summary>
-    protected override string TimestampType => "DATETIME(6)";
+    public override string TimestampType => "DATETIME(6)";
 
     /// <summary>MySQL generates row ids with <c>AUTO_INCREMENT</c>; the id comes back through
     /// <c>SELECT LAST_INSERT_ID()</c> appended to the insert.</summary>

@@ -16,6 +16,18 @@ public interface ISqlDialect
     /// <summary>Quotes an identifier for this engine.</summary>
     string QuoteIdentifier(string identifier);
 
+    /// <summary>Table name qualified by a schema declared on the record; falls back to <see cref="SchemaName"/> when the record declares none.</summary>
+    string Qualify(string? schema, string table);
+
+    /// <summary>Column type for one mapped field, sized by the declared width when it is known.</summary>
+    string ColumnType(System.Data.DbType dbType, int? width);
+
+    /// <summary>Idempotent CREATE TABLE for a mapped record: one column per field, typed by its database type, with a primary key over its <c>[KeyField]</c> columns.</summary>
+    string CreateTableSql(string? schema, string table, System.Collections.Generic.IReadOnlyList<TableColumn> columns);
+
+    /// <summary>Idempotent DROP TABLE for the table of a mapped record.</summary>
+    string DropTableSql(string? schema, string table);
+
     /// <summary>Idempotent DDL: schema, tables, sequences. Executed in order, one statement per command.</summary>
     IReadOnlyList<string> CreateSchemaSql { get; }
 

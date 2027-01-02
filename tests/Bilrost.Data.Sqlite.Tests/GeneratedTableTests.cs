@@ -86,6 +86,61 @@ public sealed class GeneratedTableTests
         await Assert.That(rows.GetString(2).Substring(0, 10)).IsEqualTo("1892-12-27");
         await Assert.That(await rows.ReadAsync(CancellationToken.None)).IsFalse();
     }
+
+    [Test]
+    public async Task Create_table_sql_is_typed_by_the_target_engine()
+    {
+        var dialect = new SqliteSqlDialect("sales");
+
+        await Assert.That(MappedCustomer.DbTableName).IsEqualTo("CUSTOMER");
+        await Assert.That(MappedCustomer.DbSchema).IsNull();
+        await Assert.That(MappedCustomer.DbTableColumns.Count).IsEqualTo(3);
+        await Assert.That(MappedCustomer.DbTableColumns[0].Name).IsEqualTo("CUSTOMER_ID");
+        await Assert.That(MappedCustomer.DbTableColumns[0].IsKey).IsTrue();
+        await Assert.That(MappedCustomer.DbTableColumns[0].DbType).IsEqualTo(System.Data.DbType.Int32);
+        await Assert.That(MappedCustomer.DbTableColumns[2].DbType).IsEqualTo(System.Data.DbType.Date);
+        await Assert.That(MappedCustomer.NewDbCreateTableSql(dialect)).IsEqualTo(
+            "CREATE TABLE IF NOT EXISTS \"sales_CUSTOMER\" (\"CUSTOMER_ID\" INTEGER, \"NAME\" TEXT, \"DOB\" TEXT, PRIMARY KEY (\"CUSTOMER_ID\"))");
+        await Assert.That(MappedCustomer.NewDbDropTableSql(dialect)).IsEqualTo(
+            "DROP TABLE IF EXISTS \"sales_CUSTOMER\"");
+    }
+
+    [Test]
+    public async Task Generated_create_table_builds_a_real_table()
+    {
+        var dialect = new SqliteSqlDialect("sales");
+        var path = Path.Combine(Path.GetTempPath(), "bilrost-created-" + Guid.NewGuid().ToString("N") + ".db");
+        var connectionString = $"Data Source={path}";
+        var table = dialect.Qualify(MappedCustomer.DbSchema, MappedCustomer.DbTableName);
+
+        using (var setup = new SqliteConnection(connectionString))
+        {
+            setup.Open();
+
+            using var create = new SqliteCommand(MappedCustomer.NewDbCreateTableSql(dialect), setup);
+            await create.ExecuteNonQueryAsync(CancellationToken.None);
+
+            using var insert = setup.CreateCommand();
+            insert.CommandText = $"INSERT INTO {table} (\"CUSTOMER_ID\", \"NAME\", \"DOB\") VALUES (@CUSTOMER_ID, @NAME, @DOB)";
+            insert.Parameters.AddWithValue("@CUSTOMER_ID", 7);
+            insert.Parameters.AddWithValue("@NAME", "Ada");
+            insert.Parameters.AddWithValue("@DOB", new DateOnly(1892, 12, 27));
+            await Assert.That(await insert.ExecuteNonQueryAsync(CancellationToken.None)).IsEqualTo(1);
+
+            using var read = setup.CreateCommand();
+            read.CommandText = $"SELECT \"CUSTOMER_ID\", \"NAME\", \"DOB\" FROM {table}";
+            using var rows = await read.ExecuteReaderAsync(CancellationToken.None);
+
+            await Assert.That(await rows.ReadAsync(CancellationToken.None)).IsTrue();
+            await Assert.That(rows.GetInt32(0)).IsEqualTo(7);
+            await Assert.That(rows.GetString(1)).IsEqualTo("Ada");
+            await Assert.That(rows.GetString(2).Substring(0, 10)).IsEqualTo("1892-12-27");
+            await Assert.That(await rows.ReadAsync(CancellationToken.None)).IsFalse();
+
+            using var drop = new SqliteCommand(MappedCustomer.NewDbDropTableSql(dialect), setup);
+            await drop.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+    }
 }
 
 /// <summary>A record whose generated statements target the CUSTOMER table, keyed by [KeyField].</summary>

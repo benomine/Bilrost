@@ -47,19 +47,61 @@ public abstract class RelationalSqlDialect : ISqlDialect
     public abstract string QuoteIdentifier(string identifier);
 
     /// <summary>Column type for the unbounded <c>SHORT_CONTEXT</c> payload (NVARCHAR(MAX), TEXT).</summary>
-    protected abstract string TextType { get; }
+    public abstract string TextType { get; }
 
     /// <summary>Column type for a bounded string of <paramref name="length"/> characters (VARCHAR(n)).</summary>
-    protected abstract string VarcharType(int length);
+    public abstract string VarcharType(int length);
 
     /// <summary>Column type for 64-bit integers and status counters (BIGINT, INT8, INTEGER).</summary>
-    protected abstract string BigIntType { get; }
+    public abstract string BigIntType { get; }
 
     /// <summary>Column type for a single-character flag, used by <c>IDENTIFYING</c> (CHAR(1)).</summary>
-    protected abstract string CharType { get; }
+    public abstract string CharType { get; }
 
     /// <summary>Column type for timestamps (DATETIME2, TIMESTAMP WITH TIME ZONE, TEXT for Sqlite).</summary>
-    protected abstract string TimestampType { get; }
+    public abstract string TimestampType { get; }
+
+    /// <summary>Column type for exact numbers (DECIMAL(18,2), NUMERIC).</summary>
+    public virtual string DecimalType => "DECIMAL(18,2)";
+
+    /// <summary>Column type for a true/false flag (BOOLEAN, BIT).</summary>
+    public virtual string BooleanType => "BOOLEAN";
+
+    /// <summary>Column type for a 16-byte identifier (UUID, UNIQUEIDENTIFIER, TEXT for Sqlite).</summary>
+    public virtual string GuidType => "TEXT";
+
+    /// <summary>Column type for a date without a time (DATE, TEXT for Sqlite).</summary>
+    public virtual string DateType => "DATE";
+
+    /// <summary>Column type for a time of day (TIME, TEXT for Sqlite).</summary>
+    public virtual string TimeType => "TIME";
+
+    /// <summary>
+    /// Column type for one mapped field: the <paramref name="dbType"/> declared by its
+    /// <c>[Field]</c> attribute, sized by <paramref name="width"/> when the width is known. This is how a
+    /// record's field layout turns into a <c>CREATE TABLE</c> body on this engine.
+    /// </summary>
+    public virtual string ColumnType(System.Data.DbType dbType, int? width) => dbType switch
+    {
+        System.Data.DbType.Byte or System.Data.DbType.SByte or System.Data.DbType.Int16
+            or System.Data.DbType.UInt16 or System.Data.DbType.Int32 or System.Data.DbType.UInt32
+            or System.Data.DbType.Int64 or System.Data.DbType.UInt64 => BigIntType,
+        System.Data.DbType.Decimal or System.Data.DbType.Currency => DecimalType,
+        System.Data.DbType.Boolean => BooleanType,
+        System.Data.DbType.Guid => GuidType,
+        System.Data.DbType.Date => DateType,
+        System.Data.DbType.Time => TimeType,
+        System.Data.DbType.DateTime or System.Data.DbType.DateTimeOffset => TimestampType,
+        System.Data.DbType.String or System.Data.DbType.AnsiString
+            or System.Data.DbType.StringFixedLength or System.Data.DbType.AnsiStringFixedLength
+            when width is > 0 => VarcharType(width.Value),
+        _ => TextType,
+    };
+
+    /// <summary>Table name qualified by a schema declared on the record; falls back to the dialect schema
+    /// when the record declares none.</summary>
+    public virtual string Qualify(string? schema, string table)
+        => string.IsNullOrWhiteSpace(schema) ? Qualify(table) : $"{QuoteIdentifier(schema)}.{QuoteIdentifier(table)}";
 
     /// <summary>How row ids are produced for this engine.</summary>
     public abstract IdentityStrategy IdentityStrategy { get; }
@@ -97,6 +139,42 @@ public abstract class RelationalSqlDialect : ISqlDialect
     /// <summary>Idempotent DROP TABLE wrapper.</summary>
     protected virtual string DropTableSql(string qualifiedTable)
         => $"DROP TABLE IF EXISTS {qualifiedTable}";
+
+    /// <summary>
+    /// Idempotent CREATE TABLE for a mapped record: one column per mapped field, typed by its declared
+    /// database type and width, with a table-level primary key over the fields marked
+    /// <c>[KeyField]</c>. The generated <c>DbColumns</c> of a record feed this directly.
+    /// </summary>
+    public string CreateTableSql(string? schema, string table, IReadOnlyList<TableColumn> columns)
+    {
+        ArgumentNullException.ThrowIfNull(columns);
+
+        var body = new System.Text.StringBuilder();
+        var keys = new List<string>();
+        foreach (var column in columns)
+        {
+            if (body.Length > 0)
+            {
+                body.Append(", ");
+            }
+
+            body.Append(QuoteIdentifier(column.Name)).Append(' ').Append(ColumnType(column.DbType, column.Width));
+            if (column.IsKey)
+            {
+                keys.Add(QuoteIdentifier(column.Name));
+            }
+        }
+
+        if (keys.Count > 0)
+        {
+            body.Append(", PRIMARY KEY (").Append(string.Join(", ", keys)).Append(')');
+        }
+
+        return CreateTableSql(Qualify(schema, table), body.ToString());
+    }
+
+    /// <summary>Idempotent DROP TABLE for the table of a mapped record.</summary>
+    public string DropTableSql(string? schema, string table) => DropTableSql(Qualify(schema, table));
 
     /// <summary>Clause appended to an insert so the generated key comes back in the result set.
     /// SqlServer overrides it with an empty string (sequence strategy).</summary>

@@ -18,11 +18,15 @@ public sealed class DbSourceGenerator : IIncrementalGenerator
             static (node, _) => MappingReader.HasFieldCandidate(node),
             static (ctx, ct) => MappingReader.Read(ctx));
 
-        context.RegisterSourceOutput(members.Collect(), static (context, members) =>
+        var withData = members.Collect().Combine(context.CompilationProvider);
+
+        context.RegisterSourceOutput(withData, static (context, pair) =>
         {
-            foreach (var type in MappingReader.Group(members))
+            var hasDataReference = pair.Right.GetTypeByMetadataName("Bilrost.Data.TableColumn") is not null
+                && pair.Right.GetTypeByMetadataName("Bilrost.Data.ISqlDialect") is not null;
+            foreach (var type in MappingReader.Group(pair.Left))
             {
-                DbEmitter.Emit(context, type);
+                DbEmitter.Emit(context, type, hasDataReference);
             }
         });
     }

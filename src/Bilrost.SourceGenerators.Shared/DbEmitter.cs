@@ -38,9 +38,10 @@ internal static class DbEmitter
         "BDB007", "Update statement has no field to set",
         "Record {0} has only key fields; the UPDATE statement is not emitted", "Bilrost.Mapping", DiagnosticSeverity.Info, true);
 
-    public static void Emit(SourceProductionContext context, TypeModel type)
+    public static void Emit(SourceProductionContext context, TypeModel type, bool hasDataReference)
     {
         var full = type.FullDisplayName;
+        var emitDdl = hasDataReference;
 
         if (type.IsNested)
         {
@@ -111,11 +112,18 @@ internal static class DbEmitter
 
         // Columns in the declared order, skipping write-only fields: what a SELECT reads back.
         var columns = new System.Collections.Generic.List<string>();
+        var tableColumns = new System.Collections.Generic.List<string>();
         foreach (var field in type.Ordered())
         {
             if (!field.WriteOnly && field.Index >= 0)
             {
-                columns.Add(field.Column ?? field.Name);
+                var column = field.Column ?? field.Name;
+                columns.Add(column);
+
+                var columnType = field.DbTypeDisplay ?? MappingReader.DefaultDbType(field.MemberTypeDisplay) ?? "System.Data.DbType.Object";
+                tableColumns.Add("new Bilrost.Data.TableColumn(" + MappingReader.Literal(column) + ", " + columnType + ", "
+                    + (field.Width > 0 ? field.Width.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null")
+                    + ", " + (field.IsKey ? "true" : "false") + ")");
             }
         }
 
@@ -225,6 +233,30 @@ internal static class DbEmitter
         }
 
         code.Append(" };\n\n");
+        if (emitDdl)
+        {
+            code.Append("    /// <summary>Schema declared by <c>[Table]</c>; null when the record declares none.</summary>\n");
+            code.Append("    public static string? DbSchema { get; } = ").Append(type.TableSchema is null ? "null" : MappingReader.Literal(type.TableSchema)).Append(";\n\n");
+            code.Append("    /// <summary>Table name declared by <c>[Table]</c>, without the schema qualification.</summary>\n");
+            code.Append("    public static string DbTableName { get; } = ").Append(MappingReader.Literal(table)).Append(";\n\n");
+            code.Append("    /// <summary>Mapped columns with their database types, widths, and key flags.</summary>\n");
+            code.Append("    public static System.Collections.Generic.IReadOnlyList<Bilrost.Data.TableColumn> DbTableColumns { get; } = new Bilrost.Data.TableColumn[] { ");
+            for (int i = 0; i < tableColumns.Count; i++)
+            {
+                code.Append(i > 0 ? ", " : "").Append(tableColumns[i]);
+            }
+
+            code.Append(" };\n\n");
+            code.Append("    /// <summary>Idempotent CREATE TABLE for this record on the target engine, typed by that engine.</summary>\n");
+            code.Append("    /// <param name=\"dialect\">Dialect of the engine the step writes to.</param>\n");
+            code.Append("    public static string NewDbCreateTableSql(Bilrost.Data.ISqlDialect dialect)\n");
+            code.Append("        => dialect.CreateTableSql(DbSchema, DbTableName, DbTableColumns);\n\n");
+            code.Append("    /// <summary>Idempotent DROP TABLE for this record on the target engine.</summary>\n");
+            code.Append("    /// <param name=\"dialect\">Dialect of the engine the step writes to.</param>\n");
+            code.Append("    public static string NewDbDropTableSql(Bilrost.Data.ISqlDialect dialect)\n");
+            code.Append("        => dialect.DropTableSql(DbSchema, DbTableName);\n\n");
+        }
+
         code.Append("    /// <summary>Statement that inserts one record, named by the declared columns.</summary>\n");
         code.Append("    public static string InsertSql { get; } = ").Append(MappingReader.Literal(insert.ToString())).Append(";\n\n");
         code.Append("    /// <summary>Statement that reads the mapped columns back.</summary>\n");
