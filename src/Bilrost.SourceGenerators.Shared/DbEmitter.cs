@@ -26,6 +26,18 @@ internal static class DbEmitter
         "BDB004", "Field type is not supported",
         "Member {0}.{1} of type {2} has no default database type; set DbType on the [Field] attribute", "Bilrost.Mapping", DiagnosticSeverity.Info, true);
 
+    public static readonly DiagnosticDescriptor MissingKey = new DiagnosticDescriptor(
+        "BDB005", "Table key is missing",
+        "Record {0} has no [KeyField]; the UPDATE and DELETE statements are not emitted", "Bilrost.Mapping", DiagnosticSeverity.Warning, true);
+
+    public static readonly DiagnosticDescriptor MissingTableName = new DiagnosticDescriptor(
+        "BDB006", "Table name is missing",
+        "Record {0} carries no [Table]; the record name is used as the table name", "Bilrost.Mapping", DiagnosticSeverity.Info, true);
+
+    public static readonly DiagnosticDescriptor NothingToSet = new DiagnosticDescriptor(
+        "BDB007", "Update statement has no field to set",
+        "Record {0} has only key fields; the UPDATE statement is not emitted", "Bilrost.Mapping", DiagnosticSeverity.Info, true);
+
     public static void Emit(SourceProductionContext context, TypeModel type)
     {
         var full = type.FullDisplayName;
@@ -63,6 +75,93 @@ internal static class DbEmitter
         {
             return;
         }
+
+        var table = type.TableName ?? type.SimpleName;
+        if (type.TableName is null)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(MissingTableName, type.Type.Locations[0], full));
+        }
+
+        var qualified = type.TableSchema is null ? table : type.TableSchema + "." + table;
+
+        var keys = new System.Collections.Generic.List<FieldModel>();
+        var sets = new System.Collections.Generic.List<FieldModel>();
+        foreach (var field in fields)
+        {
+            if (field.IsKey)
+            {
+                keys.Add(field);
+            }
+            else
+            {
+                sets.Add(field);
+            }
+        }
+
+        var hasKey = keys.Count > 0;
+        if (!hasKey)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(MissingKey, type.Type.Locations[0], full));
+        }
+
+        if (hasKey && sets.Count == 0)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(NothingToSet, type.Type.Locations[0], full));
+        }
+
+        // Columns in the declared order, skipping write-only fields: what a SELECT reads back.
+        var columns = new System.Collections.Generic.List<string>();
+        foreach (var field in type.Ordered())
+        {
+            if (!field.WriteOnly && field.Index >= 0)
+            {
+                columns.Add(field.Column ?? field.Name);
+            }
+        }
+
+        var insert = new StringBuilder("INSERT INTO ").Append(qualified).Append(" (");
+        var values = new StringBuilder(" VALUES (");
+        for (int i = 0; i < fields.Count; i++)
+        {
+            if (i > 0)
+            {
+                insert.Append(", ");
+                values.Append(", ");
+            }
+
+            insert.Append(fields[i].Column ?? fields[i].Name);
+            values.Append("@").Append(fields[i].Column ?? fields[i].Name);
+        }
+
+        insert.Append(")");
+        values.Append(")");
+        insert.Append(values);
+
+        var update = new StringBuilder("UPDATE ").Append(qualified).Append(" SET ");
+        for (int i = 0; i < sets.Count; i++)
+        {
+            if (i > 0)
+            {
+                update.Append(", ");
+            }
+
+            update.Append(sets[i].Column ?? sets[i].Name).Append(" = @").Append(sets[i].Column ?? sets[i].Name);
+        }
+
+        var where = new StringBuilder(" WHERE ");
+        for (int i = 0; i < keys.Count; i++)
+        {
+            if (i > 0)
+            {
+                where.Append(" AND ");
+            }
+
+            where.Append(keys[i].Column ?? keys[i].Name).Append(" = @").Append(keys[i].Column ?? keys[i].Name);
+        }
+
+        var delete = new StringBuilder("DELETE FROM ").Append(qualified).Append(where);
+
+        var select = new StringBuilder("SELECT ").Append(string.Join(", ", columns)).Append(" FROM ").Append(qualified);
 
         var create = new StringBuilder();
         var names = new StringBuilder();
@@ -116,6 +215,51 @@ internal static class DbEmitter
         code.Append("        static (").Append(full).Append(" item, System.Span<System.Data.Common.DbParameter> parameters) =>\n        {\n");
         code.Append(bind);
         code.Append("        };\n\n");
+        code.Append("    /// <summary>Target table of the generated statements, schema-qualified when the record declares a schema.</summary>\n");
+        code.Append("    public static string DbTable { get; } = ").Append(MappingReader.Literal(qualified)).Append(";\n\n");
+        code.Append("    /// <summary>Column names in the declared [Field] order, skipping write-only fields.</summary>\n");
+        code.Append("    public static System.Collections.Generic.IReadOnlyList<string> DbColumns { get; } = new string[] { ");
+        for (int i = 0; i < columns.Count; i++)
+        {
+            code.Append(i > 0 ? ", " : "").Append(MappingReader.Literal(columns[i]));
+        }
+
+        code.Append(" };\n\n");
+        code.Append("    /// <summary>Statement that inserts one record, named by the declared columns.</summary>\n");
+        code.Append("    public static string InsertSql { get; } = ").Append(MappingReader.Literal(insert.ToString())).Append(";\n\n");
+        code.Append("    /// <summary>Statement that reads the mapped columns back.</summary>\n");
+        code.Append("    public static string SelectSql { get; } = ").Append(MappingReader.Literal(select.ToString())).Append(";\n\n");
+
+        if (hasKey)
+        {
+            code.Append("    /// <summary>Statement that deletes the record matching the key columns.</summary>\n");
+            code.Append("    public static string DeleteSql { get; } = ").Append(MappingReader.Literal(delete.ToString())).Append(";\n\n");
+            code.Append("    /// <summary>Creates the writer of the generated INSERT statement.</summary>\n");
+            code.Append("    /// <param name=\"connectionFactory\">Opens the connection once for the step.</param>\n");
+            code.Append("    /// <param name=\"transactional\">When true, a transaction is opened on the connection.</param>\n");
+            code.Append("    public static Bilrost.Items.DbBatchItemWriter<").Append(full).Append("> NewDbInsertWriter(\n");
+            code.Append("        System.Func<System.Data.Common.DbConnection> connectionFactory, bool transactional = true)\n");
+            code.Append("        => new Bilrost.Items.DbBatchItemWriter<").Append(full).Append(">(connectionFactory, InsertSql, DbParameters, DbBinder, transactional);\n\n");
+            code.Append("    /// <summary>Creates the writer of the generated DELETE statement.</summary>\n");
+            code.Append("    /// <param name=\"connectionFactory\">Opens the connection once for the step.</param>\n");
+            code.Append("    /// <param name=\"transactional\">When true, a transaction is opened on the connection.</param>\n");
+            code.Append("    public static Bilrost.Items.DbBatchItemWriter<").Append(full).Append("> NewDbDeleteWriter(\n");
+            code.Append("        System.Func<System.Data.Common.DbConnection> connectionFactory, bool transactional = true)\n");
+            code.Append("        => new Bilrost.Items.DbBatchItemWriter<").Append(full).Append(">(connectionFactory, DeleteSql, DbParameters, DbBinder, transactional);\n\n");
+        }
+
+        if (hasKey && sets.Count > 0)
+        {
+            code.Append("    /// <summary>Statement that updates the non-key columns of the record matching the key columns.</summary>\n");
+            code.Append("    public static string UpdateSql { get; } = ").Append(MappingReader.Literal(update.Append(where).ToString())).Append(";\n\n");
+            code.Append("    /// <summary>Creates the writer of the generated UPDATE statement.</summary>\n");
+            code.Append("    /// <param name=\"connectionFactory\">Opens the connection once for the step.</param>\n");
+            code.Append("    /// <param name=\"transactional\">When true, a transaction is opened on the connection.</param>\n");
+            code.Append("    public static Bilrost.Items.DbBatchItemWriter<").Append(full).Append("> NewDbUpdateWriter(\n");
+            code.Append("        System.Func<System.Data.Common.DbConnection> connectionFactory, bool transactional = true)\n");
+            code.Append("        => new Bilrost.Items.DbBatchItemWriter<").Append(full).Append(">(connectionFactory, UpdateSql, DbParameters, DbBinder, transactional);\n\n");
+        }
+
         code.Append("    /// <summary>Creates the writer for the mapped statement, with the generated parameters and binder.</summary>\n");
         code.Append("    /// <param name=\"connectionFactory\">Opens the connection once for the step.</param>\n");
         code.Append("    /// <param name=\"sql\">Statement text, cached once.</param>\n");

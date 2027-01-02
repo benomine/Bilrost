@@ -18,6 +18,7 @@ internal sealed class FieldModel
     public int Width;
     public bool WriteOnly;
     public bool ReadOnly;
+    public bool IsKey;
     public bool Assignable;
     public ITypeSymbol MemberType;
     public string MemberTypeDisplay;
@@ -31,6 +32,8 @@ internal sealed class MemberModel
     public bool IsPartial;
     public bool IsNested;
     public FieldModel Field;
+    public string TableName;
+    public string TableSchema;
 }
 
 /// <summary>All annotated members of one mapped record.</summary>
@@ -40,7 +43,9 @@ internal sealed class TypeModel
     public string Keyword;
     public bool IsPartial;
     public bool IsNested;
-    public readonly List<FieldModel> Fields = new List<FieldModel>();
+    public string TableName;
+    public string TableSchema;
+    public readonly List<FieldModel> Fields = [];
 
     public string FullDisplayName => Type.ToDisplayString(MappingReader.Display);
     public string Accessibility => AccessibilityOf(Type);
@@ -118,11 +123,14 @@ internal static class MappingReader
             return null;
         }
 
-        var model = new FieldModel();
-        model.MemberName = member.Name;
-        model.MemberType = memberType;
-        model.MemberTypeDisplay = memberType.ToDisplayString(Display);
-        model.Assignable = IsAssignable(member);
+        var model = new FieldModel
+        {
+            MemberName = member.Name,
+            MemberType = memberType,
+            MemberTypeDisplay = memberType.ToDisplayString(Display),
+            Assignable = IsAssignable(member),
+            IsKey = IsKeyAttribute(data.AttributeClass)
+        };
         foreach (var argument in data.ConstructorArguments)
         {
             model.Name = argument.Value as string;
@@ -157,6 +165,8 @@ internal static class MappingReader
             }
         }
 
+        var table = FindTableAttribute(type);
+
         return new MemberModel
         {
             Type = type,
@@ -164,6 +174,8 @@ internal static class MappingReader
             IsPartial = IsPartial(type),
             IsNested = type.ContainingType is not null,
             Field = model,
+            TableName = FirstArgumentOf(table),
+            TableSchema = NamedArgumentOf(table, "Schema"),
         };
     }
 
@@ -187,6 +199,8 @@ internal static class MappingReader
                     Keyword = member.Keyword,
                     IsPartial = member.IsPartial,
                     IsNested = member.IsNested,
+                    TableName = member.TableName,
+                    TableSchema = member.TableSchema,
                 };
                 map[member.Type] = type;
                 order.Add(type);
@@ -320,6 +334,67 @@ internal static class MappingReader
         }
 
         return false;
+    }
+
+    /// <summary>True for <c>[KeyField]</c>, the variant that marks a table key field.</summary>
+    private static bool IsKeyAttribute(INamedTypeSymbol ctor)
+    {
+        return ctor is INamedTypeSymbol named
+            && named.Name == "KeyFieldAttribute"
+            && named.ContainingNamespace is INamespaceSymbol ns
+            && ns.ToDisplayString() == "Bilrost.Mapping";
+    }
+
+    /// <summary>The <c>[Table]</c> attribute of the record, when it declares one.</summary>
+    private static AttributeData FindTableAttribute(INamedTypeSymbol type)
+    {
+        foreach (var data in type.GetAttributes())
+        {
+            if (data.AttributeClass is INamedTypeSymbol named
+                && named.Name == "TableAttribute"
+                && named.ContainingNamespace is INamespaceSymbol ns
+                && ns.ToDisplayString() == "Bilrost.Mapping")
+            {
+                return data;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Reads the positional name of an attribute as a string.</summary>
+    private static string FirstArgumentOf(AttributeData data)
+    {
+        if (data is null)
+        {
+            return null;
+        }
+
+        foreach (var argument in data.ConstructorArguments)
+        {
+            return argument.Value as string;
+        }
+
+        return null;
+    }
+
+    /// <summary>Reads one named argument of an attribute as a string.</summary>
+    private static string NamedArgumentOf(AttributeData data, string key)
+    {
+        if (data is null)
+        {
+            return null;
+        }
+
+        foreach (var named in data.NamedArguments)
+        {
+            if (named.Key == key)
+            {
+                return named.Value.Value as string;
+            }
+        }
+
+        return null;
     }
 
     private static string EnumMemberOf(ITypeSymbol enumType, int value)

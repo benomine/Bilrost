@@ -154,6 +154,54 @@ Generated members: `DbParameters` (`Func<DbConnection, DbParameter[]>`), `DbBind
 `NewDbWriter(Func<DbConnection> connectionFactory, string sql, bool transactional = true)`.
 A `DateOnly` field binds as a `DateTime` at midnight, matching the `Date` parameter type.
 
+## Table and generated statements
+
+`[Table]` names the table the record maps to, on the record itself, and `[KeyField]` marks the fields
+that form its primary key. The database generator then emits the four statements, built from the
+declared columns in `Index` order:
+
+```csharp
+using Bilrost.Mapping;
+
+[Table("CUSTOMER", Schema = "sales")]
+public partial record MappedCustomer
+{
+    [KeyField("id", Index = 0, Column = "CUSTOMER_ID")]
+    public int Id { get; init; }
+
+    [Field("name", Index = 1, Column = "NAME")]
+    public string Name { get; init; } = string.Empty;
+
+    [DateField("date_of_birth", Index = 2, Column = "DOB", Format = "dd/MM/yyyy")]
+    public DateOnly DateOfBirth { get; init; }
+}
+```
+
+| Member | Content |
+|---|---|
+| `DbTable` | Table name, schema-qualified when a schema is declared (`sales.CUSTOMER`). |
+| `DbColumns` | Column names in `Index` order, skipping `WriteOnly` fields. |
+| `InsertSql` | `INSERT INTO sales.CUSTOMER (CUSTOMER_ID, NAME, DOB) VALUES (@CUSTOMER_ID, @NAME, @DOB)`. |
+| `UpdateSql` | `SET` on the non-key columns, `WHERE` on the key columns. |
+| `DeleteSql` | `DELETE FROM` with a `WHERE` on the key columns. |
+| `SelectSql` | `SELECT` of the `DbColumns` from the table. |
+| `NewDbInsertWriter` / `NewDbUpdateWriter` / `NewDbDeleteWriter` | Writers for the generated statements, with the generated parameters and binder; only `connectionFactory` and `transactional` are passed. |
+
+The text is provider-neutral: identifiers are bare and parameters are named `@name`. Quote it through
+`ISqlDialect` (`QuoteIdentifier`, `Qualify`) when you send it to a database that needs its own
+delimiters, and keep the parameter names as they are. `UpdateSql` and `DeleteSql` are emitted only when
+the record declares a key, and `UpdateSql` also needs at least one non-key field.
+
+```csharp
+using var insert = MappedCustomer.NewDbInsertWriter(() => new SqliteConnection(connectionstring));
+await insert.WriteAsync(chunk, CancellationToken.None);
+await insert.CommitAsync(CancellationToken.None);
+```
+
+The writer is transactional by default, so a chunk is committed with `CommitAsync` at each chunk
+boundary; disposing the writer rolls back what is not committed. `RowsAffected` counts the rows the
+chunk executed.
+
 ## Diagnostics
 
 Each generator reports a warning when the attributes cannot form a layout for its format, so the gap
@@ -165,6 +213,9 @@ shows up in the build log instead of as a missing member:
 | `BFWD001`..`BFWD006` | Fixed-width: record not partial, nested record, missing `Index`, missing `Width`, field not assignable, field type not supported. |
 | `BXLS001`..`BXLS004` | Excel: record not partial, nested record, field not assignable, field type not supported. |
 | `BDB001`..`BDB004` | Database: record not partial, nested record, missing `Index`, field type not supported. |
+| `BDB005` | Database: the record declares no `[KeyField]`, so `UpdateSql`, `DeleteSql` and their writers are not emitted. |
+| `BDB006` | Database: the record declares no `[Table]`, so the statements use the record name as the table. |
+| `BDB007` | Database: every field is a key, so there is nothing to update and `UpdateSql` is not emitted. |
 
 Fields that a format cannot map are skipped, so a record can carry fields used only by some of the
 formats. For example, a field without `Width` is ignored by the fixed-width generator, and a field

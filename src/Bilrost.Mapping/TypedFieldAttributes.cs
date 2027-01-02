@@ -104,3 +104,15 @@ public sealed class EnumFieldAttribute : FieldAttribute
     [StringSyntax(StringSyntaxAttribute.EnumFormat)]
     public new string? Format { get => base.Format; set => base.Format = value; }
 }
+
+/// <summary>
+/// <c>[Field]</c> for a primary key field. It carries the same properties as <see cref="FieldAttribute"/>,
+/// and marks the field as part of the table key: the table generator puts it in the <c>WHERE</c> clause
+/// of the UPDATE and DELETE statements, and in the primary key of the created table.
+/// </summary>
+public sealed class KeyFieldAttribute : FieldAttribute
+{
+    /// <summary>Names the field with the logical column name used by the source and the sink.</summary>
+    /// <param name="name">Column header, Excel key, and default database column name.</param>
+    public KeyFieldAttribute(string name) : base(name) { }
+}

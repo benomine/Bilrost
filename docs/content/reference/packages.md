@@ -19,7 +19,7 @@ Bilrost is divided into projects/packages by capability:
 | `Bilrost.Csv.SourceGenerators` | Analyzer package emitting the CSV row mapper and reader factory from `[Field]` |
 | `Bilrost.FixedWidth.SourceGenerators` | Analyzer package emitting the fixed-width column set, mapper, writer, and factories from `[Field]` |
 | `Bilrost.Excel.SourceGenerators` | Analyzer package emitting the Excel row mapper and reader factory from `[Field]` |
-| `Bilrost.Data.SourceGenerators` | Analyzer package emitting the database parameter array, value binder, and writer factory from `[Field]` |
+| `Bilrost.Data.SourceGenerators` | Analyzer package emitting the database parameter array, value binder, writer factories, and the INSERT, UPDATE, DELETE, and SELECT statements from `[Field]`, `[KeyField]`, and `[Table]` |
 | `Bilrost.Telemetry` | OpenTelemetry integration over BCL tracing and metrics |
 | `Bilrost.Dashboard` | Read-only Fluent UI Blazor dashboard for persisted job executions |
 | `Bilrost.Aspire` | Aspire service-side integration |
