@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/benomine/Bilrost/compare/v1.6.0...v1.7.0) (2027-01-02)
+
+
+### Features
+
+* **data:** crée la table d'un enregistrement mappé avec le dialecte ([4bcfc18](https://github.com/benomine/Bilrost/commit/4bcfc1882620d467fabb3a611eab3e1e59d3a98ca4fa5e8c9b57a7d581afdc0b))
+
 ## [1.6.0](https://github.com/benomine/Bilrost/compare/v1.5.0...v1.6.0) (2027-01-01)
 
 
